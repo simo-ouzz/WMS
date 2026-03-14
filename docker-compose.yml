@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wms-postgres
+    environment:
+      POSTGRES_DB: wmssls_test
+      POSTGRES_USER: wmssls
+      POSTGRES_PASSWORD: Wmssls@2026!
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wmssls -d wmssls_test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: wms-web
+    volumes:
+      - .:/app
+      - static_volume:/app/assets
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=wmssls_test
+      - DB_USER=wmssls
+      - DB_PASSWORD=Wmssls@2026!
+      - DJANGO_SETTINGS_MODULE=prolog.settings
+      - DJANGO_SECRET_KEY=iw@m4xnf4))^gf-d_g5w*b(e!er78!6=$5p8n@77mg(&^r7a99
+      - DJANGO_DEBUG=False
+      - DJANGO_ALLOWED_HOSTS=72.62.182.194,localhost,web,wms-web
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+
+  nginx:
+    image: nginx:alpine
+    container_name: wms-nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - static_volume:/app/static:ro
+    ports:
+      - "8081:80"
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
+  static_volume:

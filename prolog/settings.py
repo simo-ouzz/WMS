@@ -14,21 +14,14 @@ import os
 from pathlib import Path 
 from django.contrib.messages import constants as messages
 from .juzmin import JAZZMIN_SETTINGS
+import socket
 
-# Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'iw@m4xnf4))^gf-d_g5w*b(e!er78!6=$5p8n@77mg(&^r7a99')
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'iw@m4xnf4))^gf-d_g5w*b(e!er78!6=$5p8n@77mg(&^r7a99'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = ['127.0.0.1','localhost','192.168.8.161','192.168.43.127','192.168.1.3','192.168.11.111','168.231.111.101']
+ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost,192.168.8.161,192.168.43.127,192.168.1.3,192.168.11.111,168.231.111.101,72.62.182.194').split(',')
 
 LOGGING = {
     'version': 1,
@@ -139,11 +132,11 @@ CORS_ALLOW_ALL_METHODS = True
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': 'wmssls_test',
-        'USER': 'wmssls',
-        'PASSWORD': 'Wmssls@2026!',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': os.environ.get('DB_NAME', 'wmssls_test'),
+        'USER': os.environ.get('DB_USER', 'wmssls'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'Wmssls@2026!'),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
 
