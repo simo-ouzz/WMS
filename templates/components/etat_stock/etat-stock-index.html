@@ -1,0 +1,788 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        
+        <!-- Masquer le header généré par base.html pour cette page -->
+        <style>
+            .container-fluid > .row:first-child {
+                display: none !important;
+            }
+            
+            /* Corriger le chevauchement de l'icône de sélection DataTables avec le contenu de la première colonne */
+            /* DataTables Select ajoute l'icône directement dans la première colonne, donc on ajoute un padding à gauche */
+            #datatable-buttons5 tbody td:first-child {
+                padding-left: 35px !important;
+                position: relative;
+            }
+            
+            #datatable-buttons5 thead th:first-child {
+                padding-left: 35px !important;
+            }
+            
+            /* Positionner l'icône de sélection à gauche sans chevaucher le contenu */
+            #datatable-buttons5 tbody td.select-checkbox:first-child:before,
+            #datatable-buttons5 thead th.select-checkbox:first-child:before {
+                left: 8px !important;
+                top: 50% !important;
+                transform: translateY(-50%);
+                z-index: 1;
+            }
+            
+            /* S'assurer que le contenu de la première colonne ne chevauche pas l'icône */
+            #datatable-buttons5 tbody td:first-child > span,
+            #datatable-buttons5 tbody td:first-child {
+                margin-left: 0;
+                padding-left: 28px !important;
+            }
+        </style>
+
+{% endblock extra_css %}
+
+{% block content %}                        
+<div class="row">
+    <div class="col-12">
+        <!-- Page Header Ultra-Compact (Une seule ligne) -->
+        <div class="row mb-1" style="margin-top: -0.5rem;">
+            <div class="col-12">
+                <div class="page-title-box d-flex align-items-center justify-content-between flex-wrap gap-2 py-1" style="min-height: 36px;">
+                    <!-- Partie gauche: Titre + Breadcrumbs fusionnés -->
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 class="mb-0" style="font-size: 15px; font-weight: 600; line-height: 1.2;">État de Stock</h5>
+                        <span class="text-muted" style="font-size: 12px;">|</span>
+                        <ol class="breadcrumb m-0" style="font-size: 12px; line-height: 1.2;">
+                            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" style="text-decoration: none;">Accueil</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'etat_stock' %}" style="text-decoration: none;">État de Stock</a></li>
+                            <li class="breadcrumb-item active">Liste produits</li>
+                        </ol>
+                        <span class="text-muted" style="font-size: 12px;">|</span>
+                        <span class="text-muted" style="font-size: 12px;">WMS > État Stock</span>
+                    </div>
+                    <!-- Partie droite: Bouton toggle -->
+                    <div class="d-flex align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="toggle-kpi-actions" title="Masquer/Afficher KPI et Actions" style="padding: 3px 8px; min-height: 28px;">
+                            <i class="mdi mdi-eye" id="toggle-icon" style="font-size: 15px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section KPI Compacte (Masquable) -->
+        <div class="row mb-2" id="kpi-actions-section">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body py-2">
+                        <div class="row align-items-center g-2">
+                            <!-- KPI Stats Compact -->
+                            <div class="col-12">
+                                <div class="row g-2">
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-primary rounded">
+                                            <span class="avatar-title rounded-circle bg-primary text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-package-variant font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-total-articles" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Total Articles</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-success rounded">
+                                            <span class="avatar-title rounded-circle bg-success text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-check-circle font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-quantite-dispo" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Disponible</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-warning rounded">
+                                            <span class="avatar-title rounded-circle bg-warning text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-lock font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-quantite-reservee" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Réservée</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-info rounded">
+                                            <span class="avatar-title rounded-circle bg-info text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-cellphone font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-quantite-transfert" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Transfert Mobile</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-secondary rounded">
+                                            <span class="avatar-title rounded-circle bg-secondary text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-chart-bar font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-quantite-totale" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Quantité Totale</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-danger rounded">
+                                            <span class="avatar-title rounded-circle bg-danger text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-alert-circle font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-articles-expires" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Expirés</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtres Compact -->
+        <div class="row mb-2">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-light py-2">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h6 class="card-title mb-0" style="font-size: 14px;">
+                                <i class="mdi mdi-filter-variant me-1"></i>
+                                Filtres de recherche
+                            </h6>
+                            <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#filtresAvancesStock" aria-expanded="false" aria-controls="filtresAvancesStock">
+                                <small><i class="mdi mdi-chevron-down me-1"></i>Filtres avancés</small>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body py-2">
+                        <!-- Filtres Primaires (Toujours visibles) -->
+                        <div class="row g-2 mb-2">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold"><i class="mdi mdi-tag-outline me-1"></i>Référence Article</label>
+                        <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-reference" placeholder="Rechercher...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold"><i class="mdi mdi-map-marker-outline me-1"></i>Emplacement</label>
+                        <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-emplacement" placeholder="Rechercher...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold"><i class="mdi mdi-filter-outline me-1"></i>Statut Emplacement</label>
+                        <select class="form-select form-select-sm border-primary filter-primary" id="filter-statut-emplacement">
+                            <option value="">Tous</option>
+                            <option value="ACTIVER">Activer</option>
+                            <option value="DESACTIVER">Désactiver</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-primary btn-sm w-100 me-2" id="btn-apply-filters" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                            <i class="mdi mdi-filter me-1"></i> Appliquer
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                            <i class="mdi mdi-refresh"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filtres Secondaires (Collapsible) -->
+                <div class="mb-3">
+                    <button class="btn btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#filtresSecondairesStock" aria-expanded="false" aria-controls="filtresSecondairesStock">
+                        <i class="mdi mdi-chevron-down me-1"></i> <small>Filtres secondaires</small>
+                    </button>
+                    <div class="collapse mt-2" id="filtresSecondairesStock">
+                        <div class="row g-2">
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Désignation</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-designation" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>N° Lot</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-n-lot" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>DLC début</small></label>
+                                <input type="date" class="form-control form-control-sm" id="filter-dlc-debut">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>DLC fin</small></label>
+                                <input type="date" class="form-control form-control-sm" id="filter-dlc-fin">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Code barre</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-code-barre" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Famille</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-famille" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Compte</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-compte" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Qte dispo min</small></label>
+                                <input type="number" class="form-control form-control-sm" id="filter-qte-dispo-min" placeholder="Min...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Qte dispo max</small></label>
+                                <input type="number" class="form-control form-control-sm" id="filter-qte-dispo-max" placeholder="Max...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Qte réservée min</small></label>
+                                <input type="number" class="form-control form-control-sm" id="filter-qte-reservee-min" placeholder="Min...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Qte réservée max</small></label>
+                                <input type="number" class="form-control form-control-sm" id="filter-qte-reservee-max" placeholder="Max...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filtres Avancés (Collapsible) -->
+                <div class="collapse mt-2" id="filtresAvancesStock">
+                        <div class="row g-2">
+                            <div class="col-md-2">
+                                <label class="form-label"><small>LPN</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-lpn" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Statut LPN</small></label>
+                                <select class="form-select form-select-sm" id="filter-statut-lpn">
+                                    <option value="">Tous</option>
+                                    <option value="DISPONIBLE">Disponible</option>
+                                    <option value="AFFECTE">Affecté</option>
+                                    <option value="CONSUME">Consommé</option>
+                                    <option value="RESERVE">Réservé</option>
+                                    <option value="EXPIRE">Expiré</option>
+                                    <option value="GENERE_WEB">Généré (Web)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body py-1">
+                <!-- Conteneur personnalisé pour header DataTables sur une ligne -->
+                <div id="datatable-buttons5-header-custom" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2" style="min-height: 32px;">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h6 class="mb-0" style="font-size: 14px; font-weight: 600;">Liste produits</h6>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                <table id="datatable-buttons5" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                    <thead>
+                        
+                    <tr>
+                        <th>Reference Article</th>
+                        <th>Désignation</th>
+                        <th>N LOT</th>
+                        <th>DLC</th>
+                        <th>CAB</th>
+                        <th>Famille</th>
+                        <th>Compte</th>
+                        <th>Qte dispo</th>
+                        <th>Qte reserver</th>
+                        <th>Qte réservée Transfert</th>
+                        <th>Total</th>
+                        <th>Emplacement</th>
+                        <th>STATUT</th>
+                        <th>LPN</th>
+                        <th>Statut LPN</th>
+                        <th class="text-end min-w-100px">Transfer</th>
+                        <th class="text-end min-w-100px">Action</th>
+                        
+                    </tr>
+                    </thead>
+
+
+                    <tbody>
+                    
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div> <!-- end col -->
+</div> 
+
+                        
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- Required datatable js -->
+        
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+    <script>
+        // Function to load KPI data
+        function loadKPIData() {
+            $.ajax({
+                url: '/stock/kpi-data/',
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    if (data.status === 'success') {
+                        // Mise à jour des KPI
+                        $('#kpi-total-articles').text(data.total_articles || 0);
+                        $('#kpi-quantite-dispo').text(data.quantite_totale_dispo || 0);
+                        $('#kpi-quantite-reservee').text(data.quantite_totale_reservee || 0);
+                        $('#kpi-quantite-transfert').text(data.quantite_totale_reservee_transfert || 0);
+                        $('#kpi-quantite-totale').text(data.quantite_totale || 0);
+                        $('#kpi-articles-expires').text(data.articles_expires || 0);
+                        
+                        // Articles par statut
+                        $('#kpi-articles-disponibles').text((data.articles_disponibles || 0) + ' articles');
+                        $('#kpi-articles-reserves').text((data.articles_reserves || 0) + ' articles');
+                        $('#kpi-articles-transfert').text((data.articles_transfert || 0) + ' articles');
+                        $('#kpi-articles-proches-expiration').text((data.articles_proches_expiration || 0) + ' proches expiration');
+                    } else {
+                        console.log('Erreur dans les données KPI:', data.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('Erreur lors du chargement des KPI:', error);
+                    // Valeurs par défaut
+                    $('#kpi-total-articles').text('0');
+                    $('#kpi-quantite-dispo').text('0');
+                    $('#kpi-quantite-reservee').text('0');
+                    $('#kpi-quantite-transfert').text('0');
+                    $('#kpi-quantite-totale').text('0');
+                    $('#kpi-articles-expires').text('0');
+                }
+            });
+        }
+        
+        $(document).ready(function() {
+            // Load KPI data on page load
+            loadKPIData();
+            
+            // Refresh KPI data every 30 seconds
+            setInterval(loadKPIData, 30000);
+            
+            // Toggle KPI/Actions section
+            $('#toggle-kpi-actions').on('click', function() {
+                const section = $('#kpi-actions-section');
+                const icon = $('#toggle-icon');
+                if (section.is(':visible')) {
+                    section.slideUp(300);
+                    icon.removeClass('mdi-eye').addClass('mdi-eye-off');
+                    // Sauvegarder la préférence
+                    localStorage.setItem('etat-stock-kpi-hidden', 'true');
+                } else {
+                    section.slideDown(300);
+                    icon.removeClass('mdi-eye-off').addClass('mdi-eye');
+                    localStorage.setItem('etat-stock-kpi-hidden', 'false');
+                }
+            });
+            
+            // Restaurer l'état masqué si nécessaire
+            if (localStorage.getItem('etat-stock-kpi-hidden') === 'true') {
+                $('#kpi-actions-section').hide();
+                $('#toggle-icon').removeClass('mdi-eye').addClass('mdi-eye-off');
+            }
+            
+            $("#datatable").DataTable({ language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } }, drawCallback: function() { $(".dataTables_paginate > .pagination").addClass("pagination-rounded") } });
+            var a = $("#datatable-buttons5").DataTable({
+                order: [[0, 'asc']],
+                pagingType: 'full_numbers',
+                lengthChange: true,
+                lengthMenu: [[10, 25, 50, 100, 100000000], [10, 25, 50, 100, "All"]],
+                stateSave: true,
+                processing: true,
+                serverSide: true,
+                dom: '<"top"lfB>rtip',
+                sAjaxSource: "/stock/data/",
+                
+                initComplete: function() {
+                    // Réorganiser les éléments DataTables sur une seule ligne
+                    setTimeout(function() {
+                        const wrapper = $('#datatable-buttons5_wrapper');
+                        const customHeader = $('#datatable-buttons5-header-custom');
+                        const topRow = wrapper.find('.row:first');
+                        
+                        if (customHeader.length) {
+                            const lengthDiv = wrapper.find('.dataTables_length');
+                            const filterDiv = wrapper.find('.dataTables_filter');
+                            const buttonsDiv = wrapper.find('.dt-buttons');
+                            
+                            if (lengthDiv.length) {
+                                lengthDiv.appendTo(customHeader);
+                            }
+                            if (filterDiv.length) {
+                                filterDiv.appendTo(customHeader);
+                            }
+                            if (buttonsDiv.length) {
+                                buttonsDiv.appendTo(customHeader);
+                            }
+                            
+                            if (topRow.length && topRow.children().length === 0) {
+                                topRow.hide();
+                            }
+                        }
+                    }, 50);
+                }, 
+                
+                buttons: ["copy", "excel", "pdf", "colvis"],
+                columns: [
+                    {name: "Reference Article", data: 0},
+                    {name: "Désignation", data: 1},
+                    {name: "N LOT", data: 2},
+                    {name: "DLC", data: 3},
+                    {name: "Code barre", data: 4},
+                    {name: "Famille", data: 5},
+                    {name: "Compte", data: 6},
+                    {name: "Qte dispo", data: 7},
+                    {name: "Qte reserver", data: 8},
+                    {name: "Qte réservée Transfert", data: 9},  // Nouvelle colonne
+                    {name: "Total", data: 14},  // total (colonne 14 dans la vue)
+                    {name: "Emplacement", data: 10},  // Index ajusté (+1)
+                    {name: "Statut emplacement", data: 11},  // Index ajusté (+1)
+                    {name: "LPN", data: 12},  // Index ajusté (+1)
+                    {name: "Statut LPN", data: 13},  // Index ajusté (+1)
+                    {name: "Transfer", data: 15},  // Index ajusté (+1)
+                    {name: "Action", data: 16},  // Index ajusté (+1)
+                ],
+        
+                language: {
+                    paginate: { previous: "<i class='mdi mdi-chevron-left'></i>", next: "<i class='mdi mdi-chevron-right'></i>" }
+                },
+                drawCallback: function () {
+                    $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+                    
+                    // Réappliquer après chaque draw
+                    const wrapper = $('#datatable-buttons5_wrapper');
+                    const customHeader = $('#datatable-buttons5-header-custom');
+                    const topRow = wrapper.find('.row:first');
+                    
+                    if (customHeader.length && topRow.is(':visible')) {
+                        const lengthDiv = wrapper.find('.dataTables_length');
+                        const filterDiv = wrapper.find('.dataTables_filter');
+                        const buttonsDiv = wrapper.find('.dt-buttons');
+                        
+                        if (lengthDiv.parent().is(topRow)) {
+                            lengthDiv.appendTo(customHeader);
+                        }
+                        if (filterDiv.parent().is(topRow)) {
+                            filterDiv.appendTo(customHeader);
+                        }
+                        if (buttonsDiv.parent().is(topRow)) {
+                            buttonsDiv.appendTo(customHeader);
+                        }
+                        
+                        if (topRow.children().length === 0) {
+                            topRow.hide();
+                        }
+                    }
+                },
+                
+                fnServerParams: function(aoData) {
+                    // Ajouter tous les filtres personnalisés
+                    aoData.push({ "name": "reference", "value": $('#filter-reference').val() });
+                    aoData.push({ "name": "designation", "value": $('#filter-designation').val() });
+                    aoData.push({ "name": "n_lot", "value": $('#filter-n-lot').val() });
+                    aoData.push({ "name": "dlc_debut", "value": $('#filter-dlc-debut').val() });
+                    aoData.push({ "name": "dlc_fin", "value": $('#filter-dlc-fin').val() });
+                    aoData.push({ "name": "code_barre", "value": $('#filter-code-barre').val() });
+                    aoData.push({ "name": "famille", "value": $('#filter-famille').val() });
+                    aoData.push({ "name": "compte", "value": $('#filter-compte').val() });
+                    aoData.push({ "name": "qte_dispo_min", "value": $('#filter-qte-dispo-min').val() });
+                    aoData.push({ "name": "qte_dispo_max", "value": $('#filter-qte-dispo-max').val() });
+                    aoData.push({ "name": "qte_reservee_min", "value": $('#filter-qte-reservee-min').val() });
+                    aoData.push({ "name": "qte_reservee_max", "value": $('#filter-qte-reservee-max').val() });
+                    aoData.push({ "name": "emplacement", "value": $('#filter-emplacement').val() });
+                    aoData.push({ "name": "statut_emplacement", "value": $('#filter-statut-emplacement').val() });
+                    aoData.push({ "name": "lpn", "value": $('#filter-lpn').val() });
+                    aoData.push({ "name": "statut_lpn", "value": $('#filter-statut-lpn').val() });
+                },
+                                    
+                columnDefs: [
+                    {
+                        targets: 0,  // Reference Article - Corriger le chevauchement avec l'icône de sélection
+                        render: function (data, type, row) {
+                            if (type !== 'display') return data;
+                            if (!data) return '';
+                            // Le padding est géré par CSS pour éviter le chevauchement avec l'icône de sélection
+                            return '<span style="display: inline-block;">' + data + '</span>';
+                        }
+                    },
+                    {
+                        targets: 7,  // Qte dispo - Section 4.2
+                        render: function (data, type, row) {
+                            if (type !== 'display') return data;
+                            
+                            var qteDispo = data || 0;
+                            var qteReserveeTransfert = row[9] || 0; // quantite_reserver_transfert (colonne 9 dans la vue)
+                            
+                            var display = '<span class="badge bg-success">' + qteDispo + '</span>';
+                            
+                            // Afficher un indicateur si des transferts sont en cours
+                            if (qteReserveeTransfert > 0) {
+                                display += '<br><small class="text-warning">' +
+                                          '<i class="mdi mdi-cellphone"></i> ' + qteReserveeTransfert + ' en transfert</small>';
+                            }
+                            
+                            return display;
+                        }
+                    },
+                    {
+                        targets: 8,  // Nouvelle colonne Qte réservée Transfert - Section 4.1
+                        render: function (data, type, row) {
+                            if (type !== 'display') return data || 0;
+                            
+                            var qteReserveeTransfert = data || 0;
+                            
+                            if (qteReserveeTransfert > 0) {
+                                return '<span class="badge bg-warning" title="Quantité réservée pour transfert mobile en cours">' +
+                                       '<i class="mdi mdi-cellphone"></i> ' + qteReserveeTransfert + '</span>';
+                            }
+                            
+                            return '<span class="text-muted">-</span>';
+                        }
+                    },
+                    {
+                        targets: 12, // Statut emplacement (index ajusté +1)
+                        render: function (data, type, row) {
+                            if (type !== 'display') return data;
+                            var statut = (data || '').toString().toUpperCase();
+                            var cls = statut === 'ACTIVER' || statut === 'ACTIVE' ? 'bg-success' : 'bg-danger';
+                            var label = data || '-';
+                            return '<span class="badge '+cls+'">'+label+'</span>';
+                        }
+                    },
+                    {
+                        targets: 1,
+                        render: function (data, type, row) {
+                            if (type !== 'display') return data;
+                            if (!data) return '';
+                            var safe = data.replace(/"/g, '&quot;');
+                            var truncated = data.length > 30 ? data.substring(0, 30) + '...' : data;
+                            var readLink = data.length > 30 ? ' <a href="#" class="designation-read" data-full="' + safe + '">(lire)</a>' : '';
+                            return '<span class="designation-cell" style="display:inline-block;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + safe + '">' + truncated + '</span>' + readLink;
+                        }
+                    },
+                    {
+                        targets: 13, // Colonne LPN (index ajusté +1)
+                        render: function (data, type, row) {
+                            // Pour l'affichage, on retourne le badge
+                            if (type === 'display') {
+                                if (data && data !== null && data !== '' && data !== 'null') {
+                                return '<span class="badge bg-primary">' + data + '</span>';
+                            }
+                            return '-';
+                        }
+                            // Pour les autres types (sort, filter, etc.), on retourne la valeur brute
+                            return data || '';
+                        }
+                    },
+                    {
+                        targets: 14, // Statut LPN (index ajusté +1)
+                        render: function (data, type, row) {
+                            if (type !== 'display') return data;
+                            if (!data || data === 'SANS_LPN') return '';
+                            var statut = (data || '').toString().toUpperCase();
+                            var cls = 'bg-secondary';
+                            var label = data;
+                            // Couleurs selon statut SAP WM
+                            if (statut === 'DISPONIBLE') {
+                                cls = 'bg-success'; // Vert : pré-imprimé, disponible
+                                label = 'Disponible';
+                            } else if (statut === 'AFFECTE') {
+                                cls = 'bg-warning'; // Orange : en cours d'utilisation
+                                label = 'Affecté';
+                            } else if (statut === 'CONSUME') {
+                                cls = 'bg-info'; // Bleu : utilisé dans le stock
+                                label = 'Consommé';
+                            } else if (statut === 'RESERVE') {
+                                cls = 'bg-primary'; // Bleu foncé : réservé
+                                label = 'Réservé';
+                            } else if (statut === 'EXPIRE') {
+                                cls = 'bg-danger'; // Rouge : expiré
+                                label = 'Expiré';
+                            } else if (statut === 'GENERE_WEB') {
+                                cls = 'bg-secondary'; // Gris : généré à la volée (non pré-imprimé)
+                                label = 'Généré (Web)';
+                            } else {
+                                // LPN généré à la volée (pas dans le pool)
+                                cls = 'bg-secondary';
+                                label = 'Généré';
+                            }
+                            return '<span class="badge '+cls+'" title="Statut LPN: '+statut+'">'+label+'</span>';
+                        }
+                    },
+                    {
+                        targets: 15, // Colonne Transfer - Section 4.4 (index ajusté +1)
+                        render: function (data, type, row) {
+                            if (type !== 'display') return data;
+                            
+                            var transferId = data;
+                            var urlTransferArticle = "/stock/" + transferId + "/transfere";
+                            var urlTransferLpn = "/stock/" + transferId + "/transfere-lpn";
+                            
+                            // La colonne LPN est à l'index 12 dans le tableau row selon la définition des colonnes (ajusté)
+                            var lpnValue = row[12];
+                            var qteReserveeTransfert = row[9] || 0; // quantite_reserver_transfert (colonne 9 dans la vue)
+                            
+                            var buttons = '';
+                            
+                            // Badge d'alerte si transfert en cours - Section 4.4
+                            if (qteReserveeTransfert > 0) {
+                                buttons += '<span class="badge bg-warning me-1" title="Transfert mobile en cours">' +
+                                          '<i class="mdi mdi-cellphone"></i></span>';
+                            }
+                            
+                            // Bouton Transfert Article (toujours disponible)
+                            buttons += '<a href="' + urlTransferArticle + '" class="me-2 text-primary" ' +
+                                      'data-toggle="tooltip" title="Transférer par article" data-bs-toggle="tooltip">' +
+                                      '<i class="mdi mdi-package-variant font-size-18"></i></a>';
+                            
+                            // Bouton Transfert LPN (uniquement si LPN présent et non vide)
+                            var hasLpn = lpnValue && String(lpnValue).trim() !== '' && 
+                                        String(lpnValue).toLowerCase() !== 'null' && 
+                                        String(lpnValue).toLowerCase() !== 'undefined';
+                            if (hasLpn) {
+                                buttons += '<a href="' + urlTransferLpn + '" class="me-2 text-success" ' +
+                                          'data-toggle="tooltip" title="Transférer le LPN complet" data-bs-toggle="tooltip">' +
+                                          '<i class="mdi mdi-transfer-right font-size-18"></i></a>';
+                            }
+                            
+                            return buttons;
+                        },
+                    },
+                    {
+                        targets: 16, // Colonne Action - Section 4.3 (index ajusté +1)
+                        render: function (data, type, row) {
+                            var transferId = row[15]; // ID du stock (colonne 15 dans la vue, ajusté)
+                            var emplacementCode = row[10]; // reference_emplacement__reference_emplacement (colonne 10, ajusté)
+                            var articleRef = row[0]; // reference_article__reference_article (colonne 0)
+                            var lpnValue = row[12]; // Colonne LPN (colonne 12, ajusté)
+                            var qteReserveeTransfert = row[9] || 0; // quantite_reserver_transfert (colonne 9 dans la vue)
+                            
+                            var buttons = '';
+                            
+                            // Afficher les transferts en cours si existants - Section 4.3
+                            if (qteReserveeTransfert > 0) {
+                                buttons += '<a href="/mobile/transfert/liste/?stock_id=' + transferId + '" ' +
+                                          'class="btn btn-sm btn-warning me-1" ' +
+                                          'title="Voir les transferts en cours pour ce stock">' +
+                                          '<i class="mdi mdi-cellphone"></i> ' + qteReserveeTransfert + '</a>';
+                            }
+                            
+                            // Bouton Générer LPN (uniquement si pas de LPN)
+                            if (!lpnValue) {
+                                var urlLpn = "/stock/generer_lpn/?emplacement_code=" + encodeURIComponent(emplacementCode) + 
+                                            "&article_ref=" + encodeURIComponent(articleRef);
+                                buttons += '<a href="' + urlLpn + '" class="btn btn-sm btn-info me-1" ' +
+                                          'title="Générer LPN pour cet emplacement">' +
+                                          '<i class="mdi mdi-qrcode-plus"></i></a>';
+                            }
+                            
+                            return buttons || '-';
+                        },
+                    },
+                ],
+                select: {
+                    style: 'single', // 'single' for single row selection, 'multi' for multiple row selection
+                    selector: 'td:first-child' // Utiliser la première colonne comme sélecteur
+                  },
+                
+            });
+            
+            // Appliquer filtres
+            $('#btn-apply-filters').on('click', function() {
+                a.ajax.reload();
+            });
+            
+            // Réinitialiser les filtres
+            $('#btn-reset-filters').on('click', function() {
+                // Réinitialiser tous les champs de filtre
+                $('#filter-reference').val('');
+                $('#filter-designation').val('');
+                $('#filter-n-lot').val('');
+                $('#filter-dlc-debut').val('');
+                $('#filter-dlc-fin').val('');
+                $('#filter-code-barre').val('');
+                $('#filter-famille').val('');
+                $('#filter-compte').val('');
+                $('#filter-qte-dispo-min').val('');
+                $('#filter-qte-dispo-max').val('');
+                $('#filter-qte-reservee-min').val('');
+                $('#filter-qte-reservee-max').val('');
+                $('#filter-emplacement').val('');
+                $('#filter-statut-emplacement').val('');
+                $('#filter-lpn').val('');
+                $('#filter-statut-lpn').val('');
+                
+                // Recharger le tableau avec les filtres réinitialisés
+                a.ajax.reload();
+            });
+            
+            // Lecture désignation complète
+            $(document).on('click', '.designation-read', function(e) {
+                e.preventDefault();
+                var full = $(this).data('full') || '';
+                $('#designationModalBody').text(full);
+                var modal = new bootstrap.Modal(document.getElementById('designationModal'));
+                modal.show();
+            });
+        });
+    </script>
+<!-- Modal désignation complète -->
+<div class="modal fade" id="designationModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Désignation complète</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <p id="designationModalBody" class="mb-0"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock extra_javascript %}

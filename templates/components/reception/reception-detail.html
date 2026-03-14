@@ -1,0 +1,1712 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />     
+
+{% endblock extra_css %}
+{% block preloader %}
+     {% include 'partials/preloader.html' %} 
+{% endblock preloader %}
+{% block content %}
+
+<!-- Bouton de retour -->
+<div class="row mb-3">
+    <div class="col-12">
+        <a href="{% url 'reception' %}" class="btn btn-outline-secondary btn-lg mb-2" aria-label="Retour à la liste des réceptions" style="min-width: 44px; min-height: 44px;">
+            <i class="mdi mdi-arrow-left me-1"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+<!-- Boutons d'action rapide -->
+{% if object.statut_reception == "En cours" or object.statut_reception == "Cloturer" %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body bg-light">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div>
+                        <h5 class="mb-0">
+                            <i class="mdi mdi-clipboard-check-outline text-warning me-2"></i>
+                            Étapes suivantes de la réception
+                        </h5>
+                        <small class="text-muted">Accédez aux contrôles et rangement</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if object.statut_reception == "En cours" and not reception_mobile_reception and has_unvalidated_products %}
+                        <button type="button" class="btn btn-outline-primary btn-lg d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalLancerReceptionPDA">
+                            <i class="mdi mdi-cellphone me-2"></i> Lancer sur PDA
+                        </button>
+                        {% elif reception_mobile_reception %}
+                        <a class="btn btn-primary btn-lg d-flex align-items-center" href="{% url 'reception_mobile_detail' pk=reception_mobile_reception.id %}" role="button">
+                            <i class="mdi mdi-cellphone-cog me-2"></i> Détails Réception PDA
+                        </a>
+                        {% endif %}
+                        <a class="btn btn-primary btn-lg d-flex align-items-center" href="{% url 'rangement_detail' pk=object.id %}" role="button" onclick="desactiverBouton(this)">
+                            <i class="mdi mdi-archive-outline me-2"></i> Rangement
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<!-- En-tête de la réception -->
+{% if reception_mobile %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="mdi mdi-cellphone-android text-info me-2"></i>Statut rangement par PDA</h5>
+                    {% if pda_counts.total > 0 %}
+                    <small class="text-muted">{{ pda_percent_done }}% complété</small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body py-2">
+                <div class="d-flex align-items-center" style="gap: .75rem; flex-wrap: nowrap; overflow-x: auto;">
+                    <span class="fw-semibold text-muted">Statut</span>
+                    <span class="badge px-3 py-2
+                        {% if reception_mobile.statut_reception_pda == 'Cloturer' %}bg-success
+                        {% elif reception_mobile.statut_reception_pda == 'En cours' %}bg-warning text-white
+                        {% elif reception_mobile.statut_reception_pda == 'En attente' %}bg-info text-white
+                        {% else %}bg-secondary{% endif %}">
+                        {{ reception_mobile.statut_reception_pda|default:"-" }}
+                    </span>
+                    {% if pda_counts.total > 0 %}
+                        <span class="text-muted">|</span>
+                        <span class="badge rounded-pill bg-secondary text-white px-3 py-2">Créé: <strong>{{ pda_counts.Creer }}</strong></span>
+                        <span class="badge rounded-pill bg-info text-white px-3 py-2">En attente: <strong>{{ pda_counts_en_attente }}</strong></span>
+                        <span class="badge rounded-pill bg-warning text-white px-3 py-2">En cours: <strong>{{ pda_counts_en_cours }}</strong></span>
+                        <span class="badge rounded-pill bg-success px-3 py-2">Rangés: <strong>{{ pda_counts.RANGER }}</strong></span>
+                        <span class="badge rounded-pill bg-dark px-3 py-2">Total: <strong>{{ pda_counts.total }}</strong></span>
+                        <span class="text-muted">|</span>
+                        <span class="badge rounded-pill bg-primary px-3 py-2">{{ pda_percent_done }}% complété</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<!-- Card KPI Mobile Réception -->
+{% if reception_mobile_reception %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="mdi mdi-cellphone-android text-info me-2"></i>
+                        Statut réception par PDA
+                    </h5>
+                    {% if reception_pda_counts.total > 0 %}
+                    <small class="text-muted">{{ reception_percent_done }}% complété</small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body py-2">
+                <div class="d-flex align-items-center" style="gap: .75rem; flex-wrap: nowrap; overflow-x: auto;">
+                    <span class="fw-semibold text-muted">Statut</span>
+                    <span class="badge px-3 py-2
+                        {% if reception_mobile_reception.statut_reception_mobile == 'Cloturer' %}bg-success text-white
+                        {% elif reception_mobile_reception.statut_reception_mobile == 'En cours' %}bg-warning text-white
+                        {% elif reception_mobile_reception.statut_reception_mobile == 'En attente' %}bg-info text-white
+                        {% else %}bg-secondary{% endif %}">
+                        {{ reception_mobile_reception.statut_reception_mobile|default:"-" }}
+                    </span>
+                    {% if reception_pda_counts.total > 0 %}
+                        <span class="text-muted">|</span>
+                        <span class="badge rounded-pill bg-info text-white px-3 py-2">
+                            En attente: <strong>{{ reception_pda_counts.en_attente }}</strong>
+                        </span>
+                        <span class="badge rounded-pill bg-warning text-white px-3 py-2">
+                            En cours: <strong>{{ reception_pda_counts.en_cours }}</strong>
+                        </span>
+                        <span class="badge rounded-pill bg-success px-3 py-2">
+                            Réceptionnées: <strong>{{ reception_pda_counts.receptionner }}</strong>
+                        </span>
+                        <span class="badge rounded-pill bg-dark px-3 py-2">
+                            Total: <strong>{{ reception_pda_counts.total }}</strong>
+                        </span>
+                        <span class="text-muted">|</span>
+                        <span class="badge rounded-pill bg-primary px-3 py-2">
+                            {{ reception_percent_done }}% complété
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-gradient-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="mdi mdi-package-variant me-2"></i>
+                        Informations de la Réception
+                    </h4>
+                    <span class="badge {% if object.statut_reception == 'Creer' %}bg-secondary
+                                      {% elif object.statut_reception == 'En cours' %}bg-warning
+                                      {% elif object.statut_reception == 'Cloturer' %}bg-success
+                                      {% else %}bg-info{% endif %} fs-6 px-3 py-2">
+                        <i class="mdi mdi-{% if object.statut_reception == 'Cloturer' %}check-circle
+                                          {% elif object.statut_reception == 'En cours' %}clock-outline
+                                          {% else %}file-document-outline{% endif %} me-1"></i>
+                        {{object.statut_reception}}
+                    </span>
+                </div>
+                
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <div class="info-box p-3 bg-light rounded">
+                            <p class="mb-1 text-muted">
+                                <i class="mdi mdi-identifier text-primary me-2"></i>
+                                <strong>N° de Réception</strong>
+                            </p>
+                            <h5 class="mb-0">{{object.id}}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-box p-3 bg-light rounded">
+                            <p class="mb-1 text-muted">
+                                <i class="mdi mdi-tag text-info me-2"></i>
+                                <strong>Référence</strong>
+                            </p>
+                            <h5 class="mb-0">{{object.reference_reception}}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-box p-3 bg-light rounded">
+                            <p class="mb-1 text-muted">
+                                <i class="mdi mdi-file-document text-success me-2"></i>
+                                <strong>N° de BL</strong>
+                            </p>
+                            <h5 class="mb-0">{{object.reference_reception_2}}</h5>
+                        </div>
+                    </div>
+                </div>
+                
+                <a class="btn btn-link text-decoration-none" data-bs-toggle="collapse" href="#collapseDetailsReception" aria-expanded="false">
+                    <i class="mdi mdi-chevron-down me-1"></i> Voir plus de détails
+                </a>
+                
+                <div class="collapse" id="collapseDetailsReception">
+                    <hr>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Category</span>
+                                <strong>{{object.category_reception}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Date de Facture</span>
+                                <strong>{{object.date_prevu_reception}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Date de réception</span>
+                                <strong>{{object.date_reception}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Quantité Total Prévue</span>
+                                <strong>{{object.total_quantiter}}</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Nom Fournisseur</span>
+                                <strong>{{object.nom_fournisseur}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Type Fournisseur</span>
+                                <strong>{{object.nom_fournisseur.type_fournisseur}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Nombre Palette</span>
+                                <strong>{{object.nbr_palette}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Quantité Total Reçue</span>
+                                <strong>{{object.total_quantiter_recue}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Origine</span>
+                                <strong>{{object.origine_reception}}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if object.statut_reception == "Creer" %}
+                <hr>
+                <div class="mt-3">
+                    <a class="btn btn-primary" href="{% url 'reception_update' reception.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-pencil me-2"></i>Modifier la réception
+                    </a>
+                </div>
+                {% endif %}
+                
+                {% include 'components/ui/messages.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Détail de la réception -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">
+                        <i class="mdi mdi-format-list-bulleted text-primary me-2"></i>
+                        Détail de la Réception
+                    </h4>
+                    {% if object.statut_reception == "Creer" or object.statut_reception == "En cours" %}
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addnewmember">
+                        <i class="mdi mdi-plus-circle me-2"></i> Ajouter un article
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+
+
+                <!-- Modal to add article -->
+                <div class="modal fade" id="addnewmember" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content shadow-lg">
+                            <div class="modal-header bg-success text-white">
+                                <h5 class="modal-title">
+                                    <i class="mdi mdi-plus-circle me-2"></i> Ajouter un article
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                            </div>
+                            <div class="modal-body">
+                        <form id="reception-form">
+                            {% csrf_token %}
+                            <input type="hidden" 
+                                   id="instance" 
+                                   name="instance" 
+                                   value="{{ instance }}"
+                                   aria-label="Identifiant de la réception">
+
+                            <!-- Champ Référence -->
+                            <div class="mb-3">
+                                <label for="ref_ar" class="form-label fw-bold">
+                                    <i class="mdi mdi-barcode-scan text-primary me-2" aria-hidden="true"></i>
+                                    Référence Article
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input list="references" 
+                                       id="ref_ar" 
+                                       name="ref_ar" 
+                                       class="form-control form-control-lg" 
+                                       required 
+                                       aria-required="true"
+                                       aria-describedby="ref_ar_help"
+                                       placeholder="Sélectionnez ou saisissez une référence">
+                                <small id="ref_ar_help" class="form-text text-muted">
+                                    Saisissez la référence de l'article ou sélectionnez-la dans la liste
+                                </small>
+                                <datalist id="references">
+                                    {% for article in list_reference %}
+                                    <option value="{{ article.reference_article }}"
+                                            data-tracabilite="{{ article.tracabilite|upper }}"
+                                            data-designation="{{ article.designation_article }}"
+                                            data-famille="{{ article.famille }}"
+                                            data-codbar="{{ article.cod_bar1 }}"
+                                            data-controle_lot="{{ article.controle_lot_par_prevu|yesno:'Oui,Non' }}">
+                                    {% endfor %}
+                                </datalist>
+                            </div>
+
+                            <!-- Détails Article -->
+                            <div class="card mb-3 border-info" id="article-details" style="display:none;">
+                                <div class="card-header bg-info text-white">
+                                    <i class="mdi mdi-information me-2"></i>Informations de l'article sélectionné
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <p class="mb-1 text-muted"><small>Désignation</small></p>
+                                            <p id="designation" class="fw-bold text-primary mb-0">-</p>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <p class="mb-1 text-muted"><small>Famille</small></p>
+                                            <p id="famille" class="fw-bold text-info mb-0">-</p>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <p class="mb-1 text-muted"><small>Code-barres</small></p>
+                                            <p id="codbar" class="fw-bold text-secondary mb-0">-</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <p class="mb-1 text-muted"><small>Traçabilité</small></p>
+                                            <p id="tracabilite" class="fw-bold text-warning mb-0">-</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <p class="mb-1 text-muted"><small>Contrôle Lot</small></p>
+                                            <p id="controle-lot" class="fw-bold mb-0">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Groupe Champs Conditionnels -->
+                            <div id="tracability-fields">
+                                <!-- Champ N° LOT -->
+                                <div class="mb-3" id="nlot-field" style="display:none;">
+                                    <label for="nlot" class="form-label fw-bold">
+                                        <i class="mdi mdi-identifier text-warning me-2" aria-hidden="true"></i>
+                                        N° LOT
+                                        <span class="text-danger" aria-label="obligatoire">*</span>
+                                    </label>
+                                    <input type="text" 
+                                           id="nlot" 
+                                           name="nlot" 
+                                           class="form-control" 
+                                           required
+                                           aria-required="true"
+                                           aria-describedby="nlot_help"
+                                           placeholder="Numéro de lot">
+                                    <small id="nlot_help" class="form-text text-muted">
+                                        Numéro de lot obligatoire pour cet article
+                                    </small>
+                                </div>
+
+                                <!-- Champ DLC -->
+                                <div class="mb-3" id="dlc-field" style="display:none;">
+                                    <label for="dlc" class="form-label fw-bold">
+                                        <i class="mdi mdi-calendar-clock text-danger me-2" aria-hidden="true"></i>
+                                        DLC (Date Limite de Consommation)
+                                        <span class="text-danger" aria-label="obligatoire">*</span>
+                                    </label>
+                                    <input type="date" 
+                                           id="dlc" 
+                                           name="dlc" 
+                                           class="form-control"
+                                           required
+                                           aria-required="true"
+                                           aria-describedby="dlc_help">
+                                    <small id="dlc_help" class="form-text text-muted">
+                                        Date limite de consommation obligatoire pour cet article
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Quantité prévue -->
+                            <div class="mb-3">
+                                <label for="quantite_prevue" class="form-label fw-bold">
+                                    <i class="mdi mdi-numeric text-success me-2" aria-hidden="true"></i>
+                                    Quantité prévue
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input type="number" 
+                                       id="quantite_prevue" 
+                                       name="quantite_prevue" 
+                                       class="form-control" 
+                                       min="0" 
+                                       value="0" 
+                                       required
+                                       aria-required="true"
+                                       aria-describedby="quantite_help"
+                                       placeholder="Entrez la quantité">
+                                <small id="quantite_help" class="form-text text-muted">
+                                    Quantité prévue pour cette réception
+                                </small>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="mdi mdi-close me-1"></i> Annuler
+                        </button>
+                        <button type="button" class="btn btn-success" id="submit_reception">
+                            <i class="mdi mdi-check me-1"></i> Enregistrer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+     <!-- Modal to update article -->
+     <div class="modal fade" id="addnewmember0" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="exampleModalLabel">
+                        <i class="mdi mdi-pencil me-2"></i> Réception Article
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                        <form method="POST" id="reception-update-form">
+                            {% csrf_token %}
+                            <input id="instance0" 
+                                   type="hidden"
+                                   class="form-control"
+                                   aria-label="Identifiant de la réception">
+                            <input id="id_reception" 
+                                   type="hidden"
+                                   value="{{instance}}" 
+                                   class="form-control"
+                                   aria-label="Identifiant de la réception">
+                            <div class="mb-3">
+                                <label for="ref_ar0" class="form-label fw-bold">
+                                    <i class="mdi mdi-barcode-scan text-primary me-2" aria-hidden="true"></i>
+                                    Référence Article
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input list="brow" 
+                                       id="ref_ar0" 
+                                       name="ref_ar0"
+                                       class="form-control"
+                                       required
+                                       aria-required="true"
+                                       readonly
+                                       aria-label="Référence de l'article à modifier">
+                                <datalist id="brow">
+                                    {% for i in list_reference %}
+                                    <option value="{{ i }}">
+                                    {% endfor %}
+                                </datalist> 
+                            </div>  
+                            <div class="mb-3">
+                                <label for="quantite_prevue0" class="form-label fw-bold">
+                                    <i class="mdi mdi-numeric text-info me-2" aria-hidden="true"></i>
+                                    Quantité prévue
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input type='number' 
+                                       id="quantite_prevue0" 
+                                       name="quantite_prevue0"
+                                       class="form-control"
+                                       required
+                                       aria-required="true"
+                                       min="0"
+                                       step="1"
+                                       aria-label="Quantité prévue pour cet article">
+                            </div>
+                            <div class="mb-3">
+                                <label for="quantite_recue0" class="form-label fw-bold">
+                                    <i class="mdi mdi-check-circle text-success me-2" aria-hidden="true"></i>
+                                    Quantité reçue
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input type="number" 
+                                       id="quantite_recue0" 
+                                       name="quantite_recue0"
+                                       class="form-control"
+                                       required
+                                       aria-required="true"
+                                       min="0"
+                                       step="1"
+                                       aria-label="Quantité réellement reçue">
+                                <small class="form-text text-muted">La quantité reçue doit être égale à la somme des quantités conforme et non conforme</small>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                            <div class="mb-3">
+                                        <label for="quantite_conforme0" class="form-label fw-bold">
+                                            <i class="mdi mdi-check-circle-outline text-success me-2" aria-hidden="true"></i>
+                                            Quantité conforme
+                                            <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                        <input type="number" 
+                                               id="quantite_conforme0" 
+                                               name="quantite_conforme0"
+                                       class="form-control"
+                                               required
+                                               aria-required="true"
+                                               min="0"
+                                               step="1"
+                                               aria-label="Quantité conforme">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="quantite_non_conforme0" class="form-label fw-bold">
+                                            <i class="mdi mdi-close-circle-outline text-danger me-2" aria-hidden="true"></i>
+                                            Quantité non conforme
+                                            <span class="text-danger" aria-label="obligatoire">*</span>
+                                        </label>
+                                        <input type="number" 
+                                               id="quantite_non_conforme0" 
+                                               name="quantite_non_conforme0"
+                                               class="form-control"
+                                               required
+                                               aria-required="true"
+                                               min="0"
+                                               step="1"
+                                               aria-label="Quantité non conforme">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-info" id="validation-message" style="display: none;">
+                                <i class="mdi mdi-information me-2"></i>
+                                <span id="validation-text"></span>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="mdi mdi-close me-1"></i> Annuler
+                        </button>
+                        <button type="button" class="btn btn-primary" id="submit_reception_update">
+                            <i class="mdi mdi-check me-1"></i> Mettre à jour
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+                <!-- Filtres -->
+                <div class="card mb-2">
+                    <div class="card-header bg-light py-2">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h6 class="card-title mb-0" style="font-size: 14px;">
+                                <i class="mdi mdi-filter-variant me-1"></i>
+                                Filtres de recherche
+                            </h6>
+                            <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#filtresAvancesReceptionDetail" aria-expanded="false" aria-controls="filtresAvancesReceptionDetail">
+                                <small><i class="mdi mdi-chevron-down me-1"></i>Filtres avancés</small>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body py-2">
+                        <!-- Filtres primaires alignés -->
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="mdi mdi-tag-outline me-1"></i>Référence Article</label>
+                                <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-reference" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="mdi mdi-shield-search me-1"></i>Tracabilité</label>
+                                <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-tracabilite" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="mdi mdi-filter-outline me-1"></i>Statut</label>
+                                <select class="form-select form-select-sm border-primary filter-primary" id="filter-statut">
+                                    <option value="">Tous</option>
+                                    <option value="Creer">Créé</option>
+                                    <option value="Valider">Validé</option>
+                                    <option value="Suprimer">Supprimé</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end justify-content-end gap-2">
+                                <button type="button" class="btn btn-primary btn-sm w-100" id="btn-apply-filters" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                    <i class="mdi mdi-filter me-1"></i> Appliquer
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres">
+                                    <i class="mdi mdi-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Filtres avancés -->
+                        <div class="collapse mt-2" id="filtresAvancesReceptionDetail">
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <label class="form-label">Désignation</label>
+                                    <input type="text" class="form-control form-control-sm" id="filter-designation" placeholder="Rechercher...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">CAB</label>
+                                    <input type="text" class="form-control form-control-sm" id="filter-cab" placeholder="Rechercher...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">DLC début</label>
+                                    <input type="date" class="form-control form-control-sm" id="filter-dlc-debut">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">DLC fin</label>
+                                    <input type="date" class="form-control form-control-sm" id="filter-dlc-fin">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Qte prévue min</label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-qte-prevue-min" placeholder="Min...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Qte prévue max</label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-qte-prevue-max" placeholder="Max...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Qte recue min</label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-qte-recue-min" placeholder="Min...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Qte recue max</label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-qte-recue-max" placeholder="Max...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Contrôle Qualité</label>
+                                    <input type="text" class="form-control form-control-sm" id="filter-controle-qualite" placeholder="Rechercher...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-2">
+                    <div class="card-body py-1">
+                        <div id="datatable-buttons-header-custom" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2" style="min-height: 32px;">
+                            <div class="d-flex align-items-center gap-2 flex-wrap" id="datatable-buttons-header-left">
+                                <h6 class="mb-0" style="font-size: 14px; font-weight: 600;">Articles de la Réception</h6>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1 justify-content-center" id="datatable-buttons-header-middle"></div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end" id="datatable-buttons-header-right"></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="datatable-buttons" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                                <thead>
+                                    <tr>
+                                        <th>Référence Article</th>
+                                        <th>Désignation</th>
+                                        <th>CAB</th>
+                                        <th>Tracabilité</th>
+                                        <th>N LOT</th>
+                                        <th>DLC</th>
+                                        <th>Date fabrication</th>
+                                        <th>Quantité prévu</th>
+                                        <th>Quantité recus</th>
+                                        <th>Ecart</th>
+                                        <th>Qte Conforme</th>
+                                        <th>Qte Non Conforme</th>
+                                        <th>Statut</th>
+                                        <th>Suivi Mobile</th>
+                                        <th>OPERATEUR</th>
+                                        {% if object.statut_reception == "Creer" or object.statut_reception == "En cours" %}
+                                        <th>Action</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in products %}
+                                    <tr>
+                                        <td>{{ product.reference_article}}</td>
+                                        <td><span class="designation-ellipsis" data-full="{{ product.reference_article.designation_article }}">{{ product.reference_article.designation_article}}</span></td>
+                                        <td>{{ product.reference_article.cod_bar1}}</td>
+                                        <td>{{ product.reference_article.tracabilite}}</td>
+                                        <td>{{ product.n_lot}}</td> 
+                                        <td>{{ product.dlc_article|date:"d/m/y"}}</td>
+                                        <td>{{ product.date_prod_article}}</td>
+                                        <td>
+                                            <span class="badge bg-info text-white fw-bold">{{ product.quantite_prevue}}</span>
+                                        </td>
+                                        <td>
+                                            {% if product.quantite_recue == product.quantite_prevue %}
+                                                <span class="badge bg-success text-white fw-bold">{{ product.quantite_recue}}</span>
+                                            {% elif product.quantite_recue < product.quantite_prevue %}
+                                                <span class="badge bg-warning text-white fw-bold">{{ product.quantite_recue}}</span>
+                                            {% else %}
+                                                <span class="badge bg-primary text-white fw-bold">{{ product.quantite_recue}}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if product.ecart_product > 0 %}
+                                                <span class="badge bg-success text-white fw-bold">+{{ product.ecart_product }}</span>
+                                            {% elif product.ecart_product < 0 %}
+                                                <span class="badge bg-danger text-white fw-bold">{{ product.ecart_product }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary text-white fw-bold">{{ product.ecart_product }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success text-white fw-bold">{{ product.quantite_conforme_mobile|default:0 }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger text-white fw-bold">{{ product.quantite_non_conforme_mobile|default:0 }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge {% if product.statut_product == 'Creer' %}bg-secondary
+                                                          {% elif product.statut_product == 'Valider' %}bg-success
+                                                          {% elif product.statut_product == 'Suprimer' %}bg-danger
+                                                          {% else %}bg-info{% endif %}">
+                                                {{ product.statut_product }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if product.statut_reception_mobile %}
+                                            <span class="badge 
+                                                {% if product.statut_reception_mobile == 'Receptionner' %}bg-success
+                                                {% elif product.statut_reception_mobile == 'En cours' %}bg-warning
+                                                {% else %}bg-info{% endif %}">
+                                                {{ product.statut_reception_mobile }}
+                                            </span>
+                                            {% else %}
+                                            <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if product.operateur_pda %}
+                                            <span class="badge bg-primary">
+                                                <i class="mdi mdi-cellphone me-1"></i>
+                                                {{ product.operateur_pda.username }}
+                                                {% if product.operateur_pda.first_name or product.operateur_pda.last_name %}
+                                                    ({{ product.operateur_pda.first_name }} {{ product.operateur_pda.last_name }})
+                                                {% endif %}
+                                            </span>
+                                            {% elif product.operateur_web %}
+                                            <span class="badge bg-info">
+                                                <i class="mdi mdi-monitor me-1"></i>
+                                                {{ product.operateur_web.username }}
+                                                {% if product.operateur_web.first_name or product.operateur_web.last_name %}
+                                                    ({{ product.operateur_web.first_name }} {{ product.operateur_web.last_name }})
+                                                {% endif %}
+                                            </span>
+                                            {% else %}
+                                            <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        {% if object.statut_reception == "Creer" or object.statut_reception == "En cours" %}
+                                        <td>
+                                            <a onclick="fonction1('{{product.id}}','{{product.reference_article}}','{{ product.quantite_prevue}}','{{product.quantite_recue}}','{{product.quantite_conforme_mobile|default:0}}','{{product.quantite_non_conforme_mobile|default:0}}','{{product.controle_qualite|default:""}}')" class="me-3 text-primary" data-bs-toggle="modal" data-bs-target="#addnewmember0" title="Modifier" data-original-title="Edit"><i class="mdi mdi-pencil font-size-18"></i></a>
+                                            {% if product.statut_product == "Creer" %}
+                                                {% if object.statut_reception == "En cours" %}
+                                                <a href="{% url 'update_statut' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Valider" data-original-title="Edit"><i class="mdi mdi-check font-size-18"></i></a>
+                                                {% endif %}
+                                                <a href="{% url 'delete_statut' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Suprimer" data-original-title="Delete"><i class="mdi mdi-trash-can font-size-18"></i></a>
+                                                &nbsp;&nbsp;&nbsp;
+                                                <a href="{% url 'dupliquer_detail' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Dupliquer" data-original-title="Edite"><i class="mdi mdi-content-duplicate font-size-18"></i></a>
+                                            {% elif product.statut_product == "Suprimer" %}
+                                                <a href="{% url 'create_statut' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Retour" data-original-title="Edit"><i class="mdi mdi-undo font-size-18"></i></a>
+                                            {% endif %}
+                                        </td>
+                                        {% endif %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                                        
+                                        {% if object.statut_reception == "En cours" and has_unvalidated_products %}
+                                        <hr class="my-3">
+                                        <div class="d-flex justify-content-end">
+                                            <a class="btn btn-primary btn-lg" href="{% url 'valider_tout_reception' object.id %}" role="button" onclick="desactiverBouton(this)">
+                                                <i class="mdi mdi-check-circle-outline me-2"></i>Valider détails réception
+                                            </a>
+                                        </div>
+                                        {% endif%}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+<!-- Boutons d'action principaux -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body bg-light">
+                <div class="d-flex justify-content-center align-items-center flex-wrap gap-3">
+                    {% if object.statut_reception == "Creer" %}
+                    <a class="btn btn-primary btn-lg px-5" href="{% url 'reception_valider' reception.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-play-circle-outline me-2"></i> Lancer la réception
+                    </a>
+                    {% elif object.statut_reception == "En cours" %}
+                    <a class="btn btn-info btn-lg px-5" href="{% url 'bon_reception_dechargement' reception.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-file-document-outline me-2"></i> Bon de déchargement
+                    </a>
+                    {% include 'components/ui/messages.html' %}
+                    {% endif%}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Lancer Réception PDA -->
+{% if object.statut_reception == "En cours" and not reception_mobile_reception and has_unvalidated_products %}
+<div class="modal fade" id="modalLancerReceptionPDA" tabindex="-1" aria-labelledby="modalLancerReceptionPDALabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLancerReceptionPDALabel">Sélectionner une PDA</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{% url 'lancer_reception_mobile_pda' object.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Utilisateur PDA</label>
+                        <select class="form-control" name="pda_user_id" required>
+                            <option value="" disabled selected>Choisir un utilisateur PDA</option>
+                            {% for u in pda_users %}
+                                <option value="{{ u.id }}">{{ u.username }}{% if u.first_name or u.last_name %} - {{ u.first_name }} {{ u.last_name }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <small class="text-muted">Cela crée/actualise les tâches PDA de réception pour cette réception et les assigne à l'utilisateur sélectionné.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Lancer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Section Clôturation -->
+{% if object.statut_reception == "En cours" %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0">
+                    <i class="mdi mdi-lock-check me-2"></i>
+                    Clôturation de la Réception
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted">Une fois clôturée, la réception ne pourra plus être modifiée.</p>
+                <a class="btn btn-warning btn-lg" href="{% url 'reception_cloturer' reception.id %}" role="button" onclick="desactiverBouton(this)">
+                    <i class="mdi mdi-check-circle me-2"></i> Clôturer la Réception
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Section Documents -->
+{% if object.statut_reception == "Cloturer" %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="mdi mdi-file-document me-2"></i>
+                    Documents
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted mb-4">Téléchargez le bon de réception</p>
+                <a class="btn btn-success btn-lg" href="{% url 'bon_reception' reception.id %}" role="button" onclick="desactiverBouton(this)">
+                    <i class="mdi mdi-download me-2"></i> Télécharger le Bon de Réception
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+                        
+                      
+{% endblock content %}	
+
+{% block extra_javascript %}
+
+        <script>
+
+    function fonction1(var1, var2, var3, var4, var5, var6, var7){
+        // var1: product.id
+        // var2: reference_article
+        // var3: quantite_prevue
+        // var4: quantite_recue
+        // var5: quantite_conforme_mobile
+        // var6: quantite_non_conforme_mobile
+        // var7: controle_qualite (pour compatibilité)
+        
+        $('#instance0').val(var1);
+        $('#ref_ar0').val(var2);
+        $('#quantite_prevue0').val(var3 || 0);
+        
+        var qteRecue = parseFloat(var4) || 0;
+        var qteConforme = parseFloat(var5) || 0;
+        var qteNonConforme = parseFloat(var6) || 0;
+        
+        // Initialiser les valeurs
+        $('#quantite_recue0').val(qteRecue);
+        $('#quantite_conforme0').val(qteConforme);
+        $('#quantite_non_conforme0').val(qteNonConforme);
+        
+        // Initialiser la valeur précédente pour le suivi des changements
+        previousQteRecue = qteRecue;
+        
+        // Réinitialiser le message de validation
+        $('#validation-message').hide();
+        
+        // Valider les quantités initiales
+        setTimeout(function() {
+            validateQuantities();
+        }, 100);
+    };
+
+
+  $(document).ready(function() {  
+    $('#submit_reception').on('click', function() {
+        var $btn = $(this);
+        $instance = $('#instance').val();
+        $ref_ar = $('#ref_ar').val();
+        $quantite_prevue = $('#quantite_prevue').val();
+        $nlot = $('#nlot').val() || '';
+        $dlc = $('#dlc').val() || '';
+        
+        // Validation des champs de base
+        if ($quantite_prevue == "" || $ref_ar == "" ) {
+            showErrorToast(Messages.error.fieldsRequired);
+            return false;
+        }
+        
+        // Validation conditionnelle pour traçabilité
+        var selectedOption = document.querySelector(`#references option[value="${$ref_ar}"]`);
+        if (selectedOption) {
+            var tracabilite = selectedOption.dataset.tracabilite || '';
+            if (tracabilite.includes('LOT') && !$nlot) {
+                showErrorToast(Messages.error.lotRequired);
+                return false;
+            }
+            if (tracabilite.includes('DLC') && !$dlc) {
+                showErrorToast(Messages.error.dlcRequired);
+                return false;
+            }
+        }
+        
+        // Désactiver le bouton et afficher le loading
+        var originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin me-1"></i>Enregistrement...');
+        showLoading(Messages.info.saving);
+        
+        $.ajax({
+            type: "POST",
+            url: '/reception/create_product',
+            dataType: 'json',
+            data: {
+                instance: $instance,
+                ref_ar: $ref_ar,
+                quantite_prevue: $quantite_prevue,
+                nlot: $nlot,
+                dlc: $dlc,
+                csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                console.log('Article ajouté avec succès', response);
+                hideLoading();
+                
+                // Vérifier si la réponse est JSON
+                var data = typeof response === 'string' ? JSON.parse(response) : response;
+                
+                if (!data.success) {
+                    showErrorToast(data.message || Messages.error.actionFailed);
+                    $btn.prop('disabled', false).html(originalHtml);
+                    return;
+                }
+                
+                // Afficher le message de succès avec les détails de l'article
+                var successMessage = 'Article ajouté avec succès : ' + 
+                    data.product.reference + ' - ' + 
+                    data.product.designation + ' (Qté: ' + data.product.quantite_prevue + ')';
+                
+                if (typeof showSuccessToast === 'function') {
+                    showSuccessToast(successMessage);
+                } else {
+                    console.warn('showSuccessToast non disponible');
+                }
+                
+                // NE PAS fermer le modal - le garder ouvert
+                // Le formulaire reste affiché pour ajouter un autre article
+                
+                // Réinitialiser le formulaire immédiatement
+                var form = document.getElementById('reception-form');
+                if (form) {
+                    form.reset();
+                    console.log('Formulaire réinitialisé');
+                }
+                $('#article-details').hide();
+                $('#nlot-field').hide();
+                $('#dlc-field').hide();
+                $('#nlot').removeAttr('required');
+                $('#dlc').removeAttr('required');
+                
+                // Réactiver le bouton
+                $btn.prop('disabled', false).html(originalHtml);
+                
+                // Ajouter la nouvelle ligne au début du tableau
+                if (data.row_html) {
+                    var $tbody = $('#datatable-buttons tbody');
+                    if ($tbody.length) {
+                        // Si DataTable est initialisé, le détruire
+                        if ($.fn.DataTable && $.fn.DataTable.isDataTable('#datatable-buttons')) {
+                            var table = $('#datatable-buttons').DataTable();
+                            table.destroy();
+                            console.log('DataTable détruit');
+                            // Désenvelopper la table du wrapper existant
+                            const wrapper = $('#datatable-buttons').closest('.dataTables_wrapper');
+                            if (wrapper.length) {
+                                wrapper.before($('#datatable-buttons'));
+                                wrapper.remove();
+                            }
+                        }
+                        
+                        // Ajouter la nouvelle ligne au début
+                        $tbody.prepend(data.row_html);
+                        console.log('Nouvelle ligne ajoutée au tableau');
+                        console.log('Nombre de lignes dans tbody:', $tbody.find('tr').length);
+                        
+                        // Réinitialiser DataTable avec les options personnalisées après un court délai
+                setTimeout(function() {
+                            try {
+                                // Réinitialiser avec les fonctions personnalisées qui incluent toutes les options
+                                initReceptionDetailDataTable();
+                                initReceptionDetailFilters();
+                                console.log('DataTable réinitialisé avec succès');
+                            } catch (e) {
+                                console.error('Erreur lors de la réinitialisation de DataTable:', e);
+                                // Ne pas recharger la page, juste logger l'erreur
+                                // L'utilisateur peut continuer à utiliser le formulaire
+                            }
+                        }, 200);
+                    } else {
+                        console.error('Tbody non trouvé');
+                        // Ne pas recharger la page, juste logger l'erreur
+                    }
+                } else {
+                    console.warn('Pas de row_html dans la réponse', data);
+                    // Fallback: recharger la page seulement si row_html n'est vraiment pas présent
+                    setTimeout(function() {
+                        window.location.reload();
+                }, 1000);
+                }
+            },
+            error: function(xhr, status, error) {
+                hideLoading();
+                $btn.prop('disabled', false).html(originalHtml);
+            }
+        });
+       
+    });
+
+    // Variable pour suivre quel champ est en cours de modification (évite les boucles infinies)
+    var isUpdating = false;
+    // Variable globale pour suivre la quantité reçue précédente
+    var previousQteRecue = 0;
+    
+    // Quand quantité reçue change
+    $('#quantite_recue0').on('input change', function() {
+        if (isUpdating) return;
+        isUpdating = true;
+        
+        var qteRecue = parseFloat($(this).val()) || 0;
+        if (qteRecue < 0) {
+            qteRecue = 0;
+            $(this).val(0);
+        }
+        
+        var qteConforme = parseFloat($('#quantite_conforme0').val()) || 0;
+        var qteNonConforme = parseFloat($('#quantite_non_conforme0').val()) || 0;
+        
+        // Si previousQteRecue n'est pas encore initialisé ou invalide, l'initialiser avec la somme actuelle
+        if (previousQteRecue === 0 || previousQteRecue === null || previousQteRecue === undefined) {
+            var sommeActuelle = qteConforme + qteNonConforme;
+            if (sommeActuelle > 0) {
+                previousQteRecue = sommeActuelle;
+            } else {
+                previousQteRecue = qteRecue;
+            }
+        }
+        
+        var difference = qteRecue - previousQteRecue;
+        
+        // Ne faire le calcul automatique que si la différence est significative
+        if (Math.abs(difference) > 0.01) {
+            if (difference > 0) {
+                // Si quantité reçue augmente : ajouter le surplus à conforme
+                qteConforme = qteConforme + difference;
+                $('#quantite_conforme0').val(qteConforme);
+            } else if (difference < 0) {
+                // Si quantité reçue diminue : consommer d'abord depuis conforme, puis non conforme
+                var reduction = Math.abs(difference);
+                
+                // Réduire d'abord la quantité conforme
+                if (qteConforme >= reduction) {
+                    qteConforme = qteConforme - reduction;
+                    $('#quantite_conforme0').val(qteConforme);
+                } else {
+                    // Si conforme n'est pas suffisant, réduire le reste depuis non conforme
+                    var reste = reduction - qteConforme;
+                    qteConforme = 0;
+                    $('#quantite_conforme0').val(0);
+                    
+                    if (qteNonConforme >= reste) {
+                        qteNonConforme = qteNonConforme - reste;
+                        $('#quantite_non_conforme0').val(qteNonConforme);
+                    } else {
+                        qteNonConforme = 0;
+                        $('#quantite_non_conforme0').val(0);
+                    }
+                }
+            }
+        } else {
+            // Si pas de différence significative, s'assurer que la somme correspond
+            var somme = qteConforme + qteNonConforme;
+            if (Math.abs(somme - qteRecue) > 0.01) {
+                // Ajuster pour que la somme corresponde
+                if (qteRecue > 0 && somme > 0) {
+                    // Ajuster proportionnellement
+                    var ratio = qteRecue / somme;
+                    qteConforme = Math.round(qteConforme * ratio);
+                    qteNonConforme = qteRecue - qteConforme;
+                } else {
+                    // Par défaut, tout en conforme
+                    qteConforme = qteRecue;
+                    qteNonConforme = 0;
+                }
+                $('#quantite_conforme0').val(qteConforme);
+                $('#quantite_non_conforme0').val(qteNonConforme);
+            }
+        }
+        
+        // Mettre à jour previousQteRecue pour le prochain changement
+        previousQteRecue = qteRecue;
+        validateQuantities();
+        isUpdating = false;
+    });
+    
+    // Quand quantité conforme change : ajuster non conforme
+    $('#quantite_conforme0').on('input change', function() {
+        if (isUpdating) return;
+        isUpdating = true;
+        
+        var qteRecue = parseFloat($('#quantite_recue0').val()) || 0;
+        var qteConforme = parseFloat($(this).val()) || 0;
+        
+        if (qteConforme < 0) {
+            qteConforme = 0;
+            $(this).val(0);
+        }
+        
+        // Si conforme dépasse la quantité reçue, limiter à quantité reçue
+        if (qteConforme > qteRecue) {
+            qteConforme = qteRecue;
+            $(this).val(qteRecue);
+        }
+        
+        // Calculer automatiquement non conforme = quantité reçue - quantité conforme
+        var qteNonConforme = Math.max(0, qteRecue - qteConforme);
+        $('#quantite_non_conforme0').val(qteNonConforme);
+        
+        validateQuantities();
+        isUpdating = false;
+    });
+    
+    // Quand quantité non conforme change : ajuster conforme
+    $('#quantite_non_conforme0').on('input change', function() {
+        if (isUpdating) return;
+        isUpdating = true;
+        
+        var qteRecue = parseFloat($('#quantite_recue0').val()) || 0;
+        var qteNonConforme = parseFloat($(this).val()) || 0;
+        
+        if (qteNonConforme < 0) {
+            qteNonConforme = 0;
+            $(this).val(0);
+        }
+        
+        // Si non conforme dépasse la quantité reçue, limiter à quantité reçue
+        if (qteNonConforme > qteRecue) {
+            qteNonConforme = qteRecue;
+            $(this).val(qteRecue);
+        }
+        
+        // Calculer automatiquement conforme = quantité reçue - quantité non conforme
+        var qteConforme = Math.max(0, qteRecue - qteNonConforme);
+        $('#quantite_conforme0').val(qteConforme);
+        
+        validateQuantities();
+        isUpdating = false;
+    });
+    
+    function validateQuantities() {
+        var qteRecue = parseFloat($('#quantite_recue0').val()) || 0;
+        var qteConforme = parseFloat($('#quantite_conforme0').val()) || 0;
+        var qteNonConforme = parseFloat($('#quantite_non_conforme0').val()) || 0;
+        var $validationMsg = $('#validation-message');
+        var $validationText = $('#validation-text');
+        
+        // Vérifier que toutes les quantités sont >= 0
+        if (qteRecue < 0 || qteConforme < 0 || qteNonConforme < 0) {
+            $validationMsg.removeClass('alert-info alert-success').addClass('alert-danger');
+            $validationText.html('<strong>Erreur :</strong> Toutes les quantités doivent être supérieures ou égales à 0.');
+            $validationMsg.show();
+            return false;
+        }
+        
+        // Vérifier que la somme correspond
+        var somme = qteConforme + qteNonConforme;
+        if (Math.abs(somme - qteRecue) > 0.01) { // Tolérance pour les erreurs de virgule flottante
+            $validationMsg.removeClass('alert-info alert-success').addClass('alert-warning');
+            $validationText.html('<strong>Attention :</strong> La somme des quantités conforme (' + qteConforme + ') et non conforme (' + qteNonConforme + ') = ' + somme + ' doit être égale à la quantité reçue (' + qteRecue + ').');
+            $validationMsg.show();
+            return false;
+        }
+        
+        // Tout est correct
+        $validationMsg.removeClass('alert-danger alert-warning').addClass('alert-success');
+        $validationText.html('<strong>Valide :</strong> Les quantités sont correctes.');
+        $validationMsg.show();
+        return true;
+    }
+
+    $('#submit_reception_update').on('click', function() {
+        var $btn = $(this);
+        $id_reception = $('#id_reception').val();
+        $instance = $('#instance0').val();
+        $ref_ar = $('#ref_ar0').val();
+        $quantite_prevue = parseFloat($('#quantite_prevue0').val()) || 0;
+        $quantite_recue = parseFloat($('#quantite_recue0').val()) || 0;
+        $quantite_conforme = parseFloat($('#quantite_conforme0').val()) || 0;
+        $quantite_non_conforme = parseFloat($('#quantite_non_conforme0').val()) || 0;
+        
+        // Validation des champs obligatoires
+        if (!$ref_ar || $quantite_prevue === "" || $quantite_prevue < 0) {
+            showErrorToast('La référence article et la quantité prévue sont obligatoires et doivent être >= 0.');
+            return false;
+        }
+        
+        // Validation des quantités >= 0
+        if ($quantite_recue < 0 || $quantite_conforme < 0 || $quantite_non_conforme < 0) {
+            showErrorToast('Toutes les quantités doivent être supérieures ou égales à 0.');
+            return false;
+        }
+        
+        // Validation de la somme
+        var somme = $quantite_conforme + $quantite_non_conforme;
+        if (Math.abs(somme - $quantite_recue) > 0.01) {
+            showErrorToast('La somme des quantités conforme (' + $quantite_conforme + ') et non conforme (' + $quantite_non_conforme + ') = ' + somme + ' doit être égale à la quantité reçue (' + $quantite_recue + ').');
+            return false;
+        }
+        
+        // Désactiver le bouton et afficher le loading
+        var originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin me-1"></i>Modification...');
+        showLoading(Messages.info.saving);
+        
+        $.ajax({
+            type: "POST",
+            url: '/reception/update_product',
+            dataType: 'json',
+            data: {
+                instance: $instance,
+                ref_ar: $ref_ar,
+                quantite_prevue: $quantite_prevue,
+                quantite_recue: $quantite_recue,
+                quantite_conforme: $quantite_conforme,
+                quantite_non_conforme: $quantite_non_conforme,
+                csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                hideLoading();
+                
+                // Vérifier si la réponse est JSON
+                var data = typeof response === 'string' ? JSON.parse(response) : response;
+                
+                if (!data.success) {
+                    showErrorToast(data.message || 'Erreur lors de la mise à jour');
+                    $btn.prop('disabled', false).html(originalHtml);
+                    return;
+                }
+                
+                showSuccessToast(data.message || Messages.success.articleUpdated || 'Article mis à jour avec succès');
+                setTimeout(function() {
+                    window.location = '/reception/'+$id_reception;
+                }, 1000);
+            },
+            error: function(xhr, status, error) {
+                hideLoading();
+                $btn.prop('disabled', false).html(originalHtml);
+                var errorMsg = 'Erreur lors de la mise à jour';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                } else if (xhr.responseText) {
+                    try {
+                        var errorData = JSON.parse(xhr.responseText);
+                        if (errorData.message) {
+                            errorMsg = errorData.message;
+                        }
+                    } catch(e) {
+                        // Si ce n'est pas du JSON, utiliser le texte brut
+                        errorMsg = xhr.responseText || errorMsg;
+                    }
+                }
+                showErrorToast(errorMsg);
+            }
+        });
+       
+    });
+    });
+
+
+        </script>
+
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        <!-- Required datatable js -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+
+<script>
+// Variable globale pour stocker les filtres personnalisés
+var receptionDetailCustomFilters = [];
+
+// Réorganiser les contrôles DataTables dans le header personnalisé
+function rearrangeReceptionDetailHeader() {
+    const wrapper = $('#datatable-buttons_wrapper');
+    const customHeader = $('#datatable-buttons-header-custom');
+    const topContainer = wrapper.find('div.top');
+    if (customHeader.length && topContainer.length) {
+        const lengthDiv = topContainer.find('.dataTables_length');
+        const filterDiv = topContainer.find('.dataTables_filter');
+        const buttonsDiv = topContainer.find('.dt-buttons');
+        const middle = $('#datatable-buttons-header-middle');
+        const right = $('#datatable-buttons-header-right');
+        
+        if (middle.length) {
+            if (lengthDiv.length) { lengthDiv.appendTo(middle); }
+            if (filterDiv.length) { filterDiv.appendTo(middle); }
+        }
+        if (right.length && buttonsDiv.length) {
+            buttonsDiv.appendTo(right);
+        }
+        
+        topContainer.hide();
+    }
+}
+
+// Détruire et réinitialiser la DataTable avec le layout custom
+function initReceptionDetailDataTable() {
+    // Détruire si déjà initialisée
+    if ($.fn.DataTable && $.fn.DataTable.isDataTable('#datatable-buttons')) {
+        $('#datatable-buttons').DataTable().destroy();
+        // Désenvelopper la table du wrapper existant
+        const wrapper = $('#datatable-buttons').closest('.dataTables_wrapper');
+        if (wrapper.length) {
+            wrapper.before($('#datatable-buttons'));
+            wrapper.remove();
+        }
+    }
+    // Réinitialiser la table avec dom custom
+    // Compter le nombre de colonnes pour identifier les colonnes importantes
+    var totalColumns = $('#datatable-buttons thead th').length;
+    var actionColumnIndex = totalColumns - 1; // Dernière colonne (Action si elle existe)
+    var statutColumnIndex = 12; // Colonne Statut (index 12)
+    
+    var columnDefs = [
+        {
+            // Date fabrication - masquée en premier (priorité la plus basse)
+            targets: [6], // Date fabrication
+            responsivePriority: 20000
+        },
+        {
+            // DLC - masquée en deuxième
+            targets: [5], // DLC
+            responsivePriority: 15000
+        },
+        {
+            // Colonnes à masquer en priorité sur mobile (peuvent être cachées)
+            targets: [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 13, 14],
+            responsivePriority: 10000
+        },
+        {
+            // Colonne Statut - toujours visible (priorité élevée)
+            targets: [statutColumnIndex],
+            responsivePriority: 2
+        }
+    ];
+    
+    // Ajouter la configuration pour la colonne Action si elle existe
+    // La colonne Action est la dernière colonne (index totalColumns - 1)
+    if (totalColumns > 15) {
+        columnDefs.push({
+            // Colonne Action - toujours visible (priorité maximale)
+            targets: actionColumnIndex,
+            responsivePriority: 1
+        });
+    }
+    
+    $('#datatable-buttons').DataTable({
+        pagingType: 'full_numbers',
+        lengthChange: true,
+        lengthMenu: [[10, 25, 50, 100, 100000000], [10, 25, 50, 100, "All"]],
+        stateSave: true,
+        responsive: true,
+        dom: '<"top"lfB>rtip',
+        buttons: ["copy", "excel", "pdf", "colvis"],
+        columnDefs: columnDefs,
+        drawCallback: function() {
+            rearrangeReceptionDetailHeader();
+        }
+    });
+    rearrangeReceptionDetailHeader();
+}
+
+// Fonction pour initialiser les filtres de la DataTable
+function initReceptionDetailFilters() {
+    if ($.fn.DataTable && $.fn.DataTable.isDataTable('#datatable-buttons')) {
+        var receptionDetailTable = $('#datatable-buttons').DataTable();
+        
+        rearrangeReceptionDetailHeader();
+        
+        // Appliquer filtres
+        $('#btn-apply-filters').off('click').on('click', function() {
+                // Réinitialiser les filtres personnalisés précédents
+                $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(filter) {
+                    return receptionDetailCustomFilters.indexOf(filter) === -1;
+                });
+                receptionDetailCustomFilters = [];
+                
+                // Référence Article (colonne 0)
+                receptionDetailTable.column(0).search($('#filter-reference').val());
+                // Désignation (colonne 1)
+                receptionDetailTable.column(1).search($('#filter-designation').val());
+                // CAB (colonne 2)
+                receptionDetailTable.column(2).search($('#filter-cab').val());
+                // Tracabilité (colonne 3)
+                receptionDetailTable.column(3).search($('#filter-tracabilite').val());
+                // N° Lot (colonne 4)
+                receptionDetailTable.column(4).search($('#filter-n-lot').val());
+                
+                // DLC (colonne 5) - filtre par date
+                var dlcDebut = $('#filter-dlc-debut').val();
+                var dlcFin = $('#filter-dlc-fin').val();
+                if (dlcDebut || dlcFin) {
+                    var dlcFilter = function(settings, data, dataIndex) {
+                        var dlcCell = data[5]; // Colonne DLC
+                        if (!dlcCell || dlcCell === '-' || dlcCell.trim() === '') return false;
+                        
+                        try {
+                            // Convertir la date de la cellule (format DD/MM/YY)
+                            var parts = dlcCell.split('/');
+                            if (parts.length !== 3) return false;
+                            var year = 2000 + parseInt(parts[2]);
+                            if (year < 2000) year += 100; // Gérer les années 2000+
+                            var cellDate = new Date(year, parseInt(parts[1]) - 1, parseInt(parts[0]));
+                            
+                            if (dlcDebut) {
+                                var debutDate = new Date(dlcDebut);
+                                if (cellDate < debutDate) return false;
+                            }
+                            if (dlcFin) {
+                                var finDate = new Date(dlcFin);
+                                finDate.setHours(23, 59, 59, 999); // Fin de journée
+                                if (cellDate > finDate) return false;
+                            }
+                            return true;
+                        } catch(e) {
+                            return false;
+                        }
+                    };
+                    $.fn.dataTable.ext.search.push(dlcFilter);
+                    receptionDetailCustomFilters.push(dlcFilter);
+                }
+                
+                // Quantité prévue (colonne 7)
+                var qtePrevueMin = $('#filter-qte-prevue-min').val();
+                var qtePrevueMax = $('#filter-qte-prevue-max').val();
+                if (qtePrevueMin || qtePrevueMax) {
+                    var qtePrevueFilter = function(settings, data, dataIndex) {
+                        var qte = parseFloat(data[7]) || 0;
+                        if (qtePrevueMin && qte < parseFloat(qtePrevueMin)) return false;
+                        if (qtePrevueMax && qte > parseFloat(qtePrevueMax)) return false;
+                        return true;
+                    };
+                    $.fn.dataTable.ext.search.push(qtePrevueFilter);
+                    receptionDetailCustomFilters.push(qtePrevueFilter);
+                }
+                
+                // Quantité recue (colonne 8)
+                var qteRecueMin = $('#filter-qte-recue-min').val();
+                var qteRecueMax = $('#filter-qte-recue-max').val();
+                if (qteRecueMin || qteRecueMax) {
+                    var qteRecueFilter = function(settings, data, dataIndex) {
+                        var qte = parseFloat(data[8]) || 0;
+                        if (qteRecueMin && qte < parseFloat(qteRecueMin)) return false;
+                        if (qteRecueMax && qte > parseFloat(qteRecueMax)) return false;
+                        return true;
+                    };
+                    $.fn.dataTable.ext.search.push(qteRecueFilter);
+                    receptionDetailCustomFilters.push(qteRecueFilter);
+                }
+                
+                // Contrôle Qualité (colonne 10)
+                receptionDetailTable.column(10).search($('#filter-controle-qualite').val());
+                // Statut (colonne 11)
+                receptionDetailTable.column(11).search($('#filter-statut').val());
+                
+                receptionDetailTable.draw();
+            });
+            
+            // Réinitialiser les filtres
+            $('#btn-reset-filters').on('click', function() {
+                // Réinitialiser tous les champs de filtre
+                $('#filter-reference').val('');
+                $('#filter-designation').val('');
+                $('#filter-cab').val('');
+                $('#filter-tracabilite').val('');
+                $('#filter-n-lot').val('');
+                $('#filter-dlc-debut').val('');
+                $('#filter-dlc-fin').val('');
+                $('#filter-qte-prevue-min').val('');
+                $('#filter-qte-prevue-max').val('');
+                $('#filter-qte-recue-min').val('');
+                $('#filter-qte-recue-max').val('');
+                $('#filter-controle-qualite').val('');
+                $('#filter-statut').val('');
+                
+                // Réinitialiser les recherches de colonnes
+                receptionDetailTable.columns().search('');
+                
+                // Réinitialiser les filtres personnalisés
+                $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(filter) {
+                    return receptionDetailCustomFilters.indexOf(filter) === -1;
+                });
+                receptionDetailCustomFilters = [];
+                
+                // Redessiner le tableau
+                receptionDetailTable.draw();
+            });
+        }
+    }
+
+
+$(document).ready(function() {
+    // Forcer l'initialisation avec layout custom (écrase datatables.init.js)
+    initReceptionDetailDataTable();
+    initReceptionDetailFilters();
+    $('#datatable-buttons').on('draw.dt', rearrangeReceptionDetailHeader);
+    
+    // Réinitialiser les filtres après ajout d'un article
+    $(document).on('ajaxSuccess', function() {
+        setTimeout(function() {
+            initReceptionDetailDataTable();
+            initReceptionDetailFilters();
+        }, 200);
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('reception-form');
+    const refInput = document.getElementById('ref_ar');
+    const tracabilityFields = document.getElementById('tracability-fields');
+    const nlotField = document.getElementById('nlot-field');
+    const dlcField = document.getElementById('dlc-field');
+
+    refInput.addEventListener('change', function() {
+        const option = document.querySelector(`#references option[value="${this.value}"]`);
+        const detailsCard = document.getElementById('article-details');
+        
+        if (option) {
+            // Mise à jour des informations de base
+            document.getElementById('designation').textContent = option.dataset.designation || '-';
+            document.getElementById('famille').textContent = option.dataset.famille || '-';
+            document.getElementById('codbar').textContent = option.dataset.codbar || '-';
+            document.getElementById('tracabilite').textContent = option.dataset.tracabilite || '-';
+            document.getElementById('controle-lot').textContent = option.dataset.controle_lot || '-';
+            
+            detailsCard.style.display = 'block';
+            
+            // Gestion CONDITIONNELLE des champs
+            const tracabilite = option.dataset.tracabilite || '';
+            
+            // Afficher N° LOT si traçabilité contient "LOT"
+            const showNlot = tracabilite.includes('LOT');
+            nlotField.style.display = showNlot ? 'block' : 'none';
+            document.getElementById('nlot').required = showNlot;
+            if (!showNlot) document.getElementById('nlot').value = '';
+            
+            // Afficher DLC si traçabilité contient "DLC"
+            const showDlc = tracabilite.includes('DLC');
+            dlcField.style.display = showDlc ? 'block' : 'none';
+            document.getElementById('dlc').required = showDlc;
+            if (!showDlc) document.getElementById('dlc').value = '';
+            
+        } else {
+            // Reset si aucune référence valide
+            detailsCard.style.display = 'none';
+            nlotField.style.display = 'none';
+            dlcField.style.display = 'none';
+            document.getElementById('nlot').value = '';
+            document.getElementById('dlc').value = '';
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const tracabilite = document.getElementById('tracabilite').textContent;
+        
+        // Validation conditionnelle côté client
+        if (tracabilite.includes('LOT') && !formData.get('nlot')) {
+            showErrorToast(Messages.error.lotRequired);
+            return;
+        }
+        
+        if (tracabilite.includes('DLC') && !formData.get('dlc')) {
+            showErrorToast('La date limite de consommation est obligatoire');
+            return;
+        }
+
+        fetch('/reception/create_product', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccessToast(Messages.success.articleAdded);
+                setTimeout(function() {
+                    window.location.reload();
+                }, 1000);
+            } else {
+                showErrorToast(data.message || Messages.error.actionFailed);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showErrorToast(Messages.error.unknownError);
+        });
+    });
+});
+
+</script>
+{% endblock extra_javascript %}
+

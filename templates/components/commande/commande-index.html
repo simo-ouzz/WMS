@@ -1,0 +1,736 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />   
+{% endblock extra_css %}
+
+{% block content %}                        
+
+                        <!-- Page Header Ultra-Compact (Une seule ligne) -->
+                        <div class="row mb-1" style="margin-top: -0.5rem;">
+                            <div class="col-12">
+                                <div class="page-title-box d-flex align-items-center justify-content-between flex-wrap gap-2 py-1" style="min-height: 36px;">
+                                    <!-- Partie gauche: Titre + Breadcrumbs fusionnés -->
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <h5 class="mb-0" style="font-size: 15px; font-weight: 600; line-height: 1.2;">Liste des Commandes</h5>
+                                        <span class="text-muted" style="font-size: 12px;">|</span>
+                                        <ol class="breadcrumb m-0" style="font-size: 12px; line-height: 1.2;">
+                                            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" style="text-decoration: none;">Accueil</a></li>
+                                            <li class="breadcrumb-item"><a href="{% url 'commande' %}" style="text-decoration: none;">Commandes</a></li>
+                                            <li class="breadcrumb-item active">Liste des Commandes</li>
+                                        </ol>
+                                        <span class="text-muted" style="font-size: 12px;">|</span>
+                                        <span class="text-muted" style="font-size: 12px;">WMS > Commandes</span>
+                                    </div>
+                                    <!-- Partie droite: Bouton toggle -->
+                                    <div class="d-flex align-items-center">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="toggle-kpi-actions" title="Masquer/Afficher KPI et Actions" style="padding: 3px 8px; min-height: 28px;">
+                                            <i class="mdi mdi-eye" id="toggle-icon" style="font-size: 15px;"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Section KPI et Actions Compacte (Masquable) -->
+                        <div class="row mb-2" id="kpi-actions-section">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body py-2">
+                                        <div class="row align-items-center g-2">
+                                            <!-- KPI Stats Compact -->
+                                            <div class="col-lg-9 col-md-8">
+                                                <div class="row g-2">
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border rounded">
+                                                            <span class="avatar-title rounded-circle bg-light text-dark font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-plus-circle font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-creer" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">Créées</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-warning rounded">
+                                                            <span class="avatar-title rounded-circle bg-warning text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-clock-outline font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-en-cours" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">En Cours</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-dark rounded">
+                                                            <span class="avatar-title rounded-circle bg-dark text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-playlist-check font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-a-preparer" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">À Préparer</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-warning rounded">
+                                                            <span class="avatar-title rounded-circle bg-warning text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-cog font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-en-preparation" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">En Préparation</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-info rounded">
+                                                            <span class="avatar-title rounded-circle bg-info text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-checkbox-marked-circle font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-preparee" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">Préparées</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-primary rounded">
+                                                            <span class="avatar-title rounded-circle bg-primary text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-truck font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-livraison" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">Livraison</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-success rounded">
+                                                            <span class="avatar-title rounded-circle bg-success text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-check-circle font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-livrer" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">Livrées</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Actions Rapides Compact -->
+                                            <div class="col-lg-3 col-md-4">
+                                                <div class="d-flex gap-2 justify-content-end">
+                                                    <a class="btn btn-success btn-sm" href="{% url 'nouvelle_commande' %}" role="button" onclick="desactiverBouton(this)">
+                                                        <i class="mdi mdi-plus me-1"></i>Nouvelle
+                                                    </a>
+                                                    <a class="btn btn-primary btn-sm" href="{% url 'consolider' %}" role="button" onclick="desactiverBouton(this)">
+                                                        <i class="mdi mdi-package-variant-closed me-1"></i>Consolider
+                                                    </a>
+                                                    <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#importModal">
+                                                        <i class="mdi mdi-upload me-1"></i>Importer
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Import Modal -->
+                        <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="importModalLabel">Importer Commande Santoy</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form enctype="multipart/form-data" method="POST" action="{% url 'import_santoy' %}">
+                                                        {% csrf_token %}
+                                                        {{ form|crispy }}
+                                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" name="form" class="btn btn-primary" onclick="return confirm('Êtes-vous sûr de vouloir importer ce fichier ?');">
+                                                    <i class="mdi mdi-upload me-1"></i>Importer
+                                                </button>
+                                            </div>
+                                                    </form>
+                                                    {% include 'components/ui/messages.html' %}
+                                    </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                        <!-- Filtres Compact -->
+                        <div class="row mb-2">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header bg-light py-2">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <h6 class="card-title mb-0" style="font-size: 14px;">
+                                                <i class="mdi mdi-filter-variant me-1"></i>
+                                                Filtres de recherche
+                                            </h6>
+                                            <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#filtresSecondairesCommande" aria-expanded="false" aria-controls="filtresSecondairesCommande">
+                                                <small><i class="mdi mdi-chevron-down me-1"></i>Filtres avancés</small>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body py-2">
+                                        <!-- Filtres Primaires (Toujours visibles) -->
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold"><i class="mdi mdi-filter-outline me-1"></i>Statut</label>
+                                                <select class="form-select form-select-sm border-primary filter-primary" id="filter-statut">
+                                                    <option value="">Tous</option>
+                                                    <option value="Creer">Créé</option>
+                                                    <option value="En cours">En cours</option>
+                                                    <option value="A Preparer">À préparer</option>
+                                                    <option value="En Preparation">En préparation</option>
+                                                    <option value="Preparer">Préparé</option>
+                                                    <option value="Livraison">Livraison</option>
+                                                    <option value="Livrer">Livré</option>
+                                                    <option value="Suprimer">Supprimé</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold"><i class="mdi mdi-tag-outline me-1"></i>N° Commande</label>
+                                                <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-n-commande" placeholder="Rechercher...">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold"><i class="mdi mdi-account-outline me-1"></i>Client</label>
+                                                <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-client" placeholder="Rechercher...">
+                                            </div>
+                                            <div class="col-md-3 d-flex align-items-end">
+                                                <button type="button" class="btn btn-primary btn-sm w-100 me-2" id="btn-apply-filters" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                                    <i class="mdi mdi-filter me-1"></i> Appliquer
+                                                </button>
+                                                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                                    <i class="mdi mdi-refresh"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Filtres Secondaires (Collapsible) -->
+                                        <div class="collapse mt-2" id="filtresSecondairesCommande">
+                                                <div class="row g-2">
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>ID</small></label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-id" placeholder="ID...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>N° Commande Client</small></label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-n-commande-client" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date création début</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-creation-debut">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date création fin</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-creation-fin">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date prévue début</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-prevue-debut">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date prévue fin</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-prevue-fin">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date chargement début</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-chargement-debut">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date chargement fin</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-chargement-fin">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Sous Client</small></label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-sous-client" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Compte</small></label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-compte" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Quantité min</small></label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-quantite-min" placeholder="Min...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Quantité max</small></label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-quantite-max" placeholder="Max...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Quantité préparée min</small></label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-quantite-preparee-min" placeholder="Min...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Quantité préparée max</small></label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-quantite-preparee-max" placeholder="Max...">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            
+                        <!-- Data Table Section -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body py-1">
+                                        <!-- Conteneur personnalisé pour header DataTables sur une ligne -->
+                                        <div id="datatable-commande-header-custom" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2" style="min-height: 32px;">
+                                            <div class="d-flex align-items-center gap-2 flex-wrap" id="datatable-commande-header-left">
+                                                <h6 class="mb-0" style="font-size: 14px; font-weight: 600;">Liste des Commandes</h6>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1 justify-content-center" id="datatable-commande-header-middle"></div>
+                                            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end" id="datatable-commande-header-right"></div>
+                                        </div>
+                                        <div class="table-responsive">
+                                        <table id="datatable-commande" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                                            <thead>
+                                            <tr>
+                                                <th>id</th>
+                                                <th>Référence commande</th>
+                                                <th>N° de commande</th>
+                                                <th>Client</th>
+                                                <th>Date Creation</th>  
+                                                <th>Date Prevue</th>
+                                                <th>Date de chargement</th>
+                                                <th>Destination</th>
+                                                <th>Compte</th>
+                                                <th>Quantité</th>
+                                                <th>Quantité Préparé</th>
+                                                <th>Statut</th>
+                                                <th>Action</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                                    <!-- Data loaded via AJAX -->
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> <!-- end col -->
+                        </div> 
+                        <!-- end row -->
+                        
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- Required datatable js -->
+        
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        <script>
+        let commandeTable;
+        
+        // Function to load KPI data
+        function loadKPIData() {
+            $.ajax({
+                url: '/commande/kpi-data/',
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    if (data.status === 'success') {
+                        // Mise à jour des statuts individuels
+                        $('#statut-creer').text(data.statut_creer || 0);
+                        $('#statut-en-cours').text(data.statut_en_cours || 0);
+                        $('#statut-a-preparer').text(data.statut_a_preparer || 0);
+                        $('#statut-en-preparation').text(data.statut_en_preparation || 0);
+                        $('#statut-preparee').text(data.statut_preparee || 0);
+                        $('#statut-livraison').text(data.statut_livraison || 0);
+                        $('#statut-livrer').text(data.statut_livrer || 0);
+                    } else {
+                        console.log('Erreur dans les données KPI:', data.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('Erreur lors du chargement des KPI:', error);
+                    // Valeurs par défaut pour les statuts
+                    $('#statut-creer').text('0');
+                    $('#statut-en-cours').text('0');
+                    $('#statut-a-preparer').text('0');
+                    $('#statut-en-preparation').text('0');
+                    $('#statut-preparee').text('0');
+                    $('#statut-livraison').text('0');
+                    $('#statut-livrer').text('0');
+                }
+            });
+        }
+        
+        // Function to filter by status (for DataTable search)
+        function filterByStatus(status) {
+            if (commandeTable) {
+                commandeTable.column(11).search(status).draw();
+            }
+        }
+        
+        // Function to clear all filters (for DataTable search)
+        function clearFilters() {
+            if (commandeTable) {
+                commandeTable.search('').columns().search('').draw();
+            }
+        }
+        
+        $(document).ready(function() {
+            // Load KPI data on page load
+            loadKPIData();
+            
+            // Refresh KPI data every 30 seconds
+            setInterval(loadKPIData, 30000);
+            
+            // Toggle KPI/Actions section
+            $('#toggle-kpi-actions').on('click', function() {
+                const section = $('#kpi-actions-section');
+                const icon = $('#toggle-icon');
+                if (section.is(':visible')) {
+                    section.slideUp(300);
+                    icon.removeClass('mdi-eye').addClass('mdi-eye-off');
+                    // Sauvegarder la préférence
+                    localStorage.setItem('commande-kpi-hidden', 'true');
+                } else {
+                    section.slideDown(300);
+                    icon.removeClass('mdi-eye-off').addClass('mdi-eye');
+                    localStorage.setItem('commande-kpi-hidden', 'false');
+                }
+            });
+            
+            // Restaurer l'état masqué si nécessaire
+            if (localStorage.getItem('commande-kpi-hidden') === 'true') {
+                $('#kpi-actions-section').hide();
+                $('#toggle-icon').removeClass('mdi-eye').addClass('mdi-eye-off');
+            }
+            
+            $("#datatable").DataTable({ 
+                language: { 
+                    paginate: { 
+                        previous: "<i class='mdi mdi-chevron-left'>", 
+                        next: "<i class='mdi mdi-chevron-right'>" 
+                    } 
+                }, 
+                drawCallback: function() { 
+                    $(".dataTables_paginate > .pagination").addClass("pagination-rounded") 
+                } 
+            });
+            
+            commandeTable = $("#datatable-commande").DataTable({
+                order: [[0, 'desc']],
+                pagingType: 'full_numbers',
+                lengthChange: true,
+                lengthMenu: [[10, 25, 50, 100, 100000000], [10, 25, 50, 100, "All"]],
+                stateSave: true,
+                processing: true,
+                serverSide: true,
+                responsive: true,
+                dom: '<"top"lfB>rtip',
+                sAjaxSource: "/commande/data/",
+                
+                initComplete: function() {
+                    // Réorganiser les éléments DataTables sur une seule ligne
+                    setTimeout(function() {
+                        const wrapper = $('#datatable-commande_wrapper');
+                        const customHeader = $('#datatable-commande-header-custom');
+                        const topContainer = wrapper.find('div.top'); // conteneur DataTables pour lfB
+                        
+                        if (customHeader.length && topContainer.length) {
+                            const lengthDiv = topContainer.find('.dataTables_length');
+                            const filterDiv = topContainer.find('.dataTables_filter');
+                            const buttonsDiv = topContainer.find('.dt-buttons');
+                            const middle = $('#datatable-commande-header-middle');
+                            const right = $('#datatable-commande-header-right');
+                            
+                            if (middle.length) {
+                                if (lengthDiv.length) { lengthDiv.appendTo(middle); }
+                                if (filterDiv.length) { filterDiv.appendTo(middle); }
+                            }
+                            if (right.length && buttonsDiv.length) {
+                                buttonsDiv.appendTo(right);
+                            }
+                            
+                            // Masquer le conteneur top d'origine
+                            topContainer.hide();
+                        }
+                    }, 50);
+                },
+                fnServerParams: function(aoData) {
+                    // Ajouter tous les filtres personnalisés
+                    aoData.push({ "name": "id", "value": $('#filter-id').val() });
+                    aoData.push({ "name": "n_commande", "value": $('#filter-n-commande').val() });
+                    aoData.push({ "name": "n_commande_client", "value": $('#filter-n-commande-client').val() });
+                    aoData.push({ "name": "client", "value": $('#filter-client').val() });
+                    aoData.push({ "name": "date_creation_debut", "value": $('#filter-date-creation-debut').val() });
+                    aoData.push({ "name": "date_creation_fin", "value": $('#filter-date-creation-fin').val() });
+                    aoData.push({ "name": "date_prevue_debut", "value": $('#filter-date-prevue-debut').val() });
+                    aoData.push({ "name": "date_prevue_fin", "value": $('#filter-date-prevue-fin').val() });
+                    aoData.push({ "name": "date_chargement_debut", "value": $('#filter-date-chargement-debut').val() });
+                    aoData.push({ "name": "date_chargement_fin", "value": $('#filter-date-chargement-fin').val() });
+                    aoData.push({ "name": "sous_client", "value": $('#filter-sous-client').val() });
+                    aoData.push({ "name": "compte", "value": $('#filter-compte').val() });
+                    aoData.push({ "name": "quantite_min", "value": $('#filter-quantite-min').val() });
+                    aoData.push({ "name": "quantite_max", "value": $('#filter-quantite-max').val() });
+                    aoData.push({ "name": "quantite_preparee_min", "value": $('#filter-quantite-preparee-min').val() });
+                    aoData.push({ "name": "quantite_preparee_max", "value": $('#filter-quantite-preparee-max').val() });
+                    aoData.push({ "name": "statut", "value": $('#filter-statut').val() });
+                },
+                buttons: ["copy", "excel", "pdf", "colvis"],
+                columns: [
+                    {name: "id", data: 0},
+                    {name: "Référence commande", data: 1},
+                    {name: "N° de commande", data: 2},
+                    {name: "Client", data: 3},
+                    {name: "Date Creation", data: 4},
+                    {name: "Date Prevue", data: 5},
+                    {name: "Date de chargement", data: 6},
+                    {name: "Destination", data: 7},
+                    {name: "Compte", data: 8},
+                    {name: "Quantité", data: 9},
+                    {name: "Quantité Préparé", data: 10},
+                    {name: "Statut", data: 11},
+                    {name: "Action", data: 0},
+                ],
+        
+                language: {
+                    paginate: { 
+                        previous: "<i class='mdi mdi-chevron-left'></i>", 
+                        next: "<i class='mdi mdi-chevron-right'></i>" 
+                    },
+                    processing: "Traitement en cours...",
+                    search: "Rechercher:",
+                    lengthMenu: "Afficher _MENU_ entrées",
+                    info: "Affichage de _START_ à _END_ sur _TOTAL_ entrées",
+                    infoEmpty: "Aucune donnée disponible",
+                    infoFiltered: "(filtré à partir de _MAX_ entrées au total)",
+                    zeroRecords: "Aucun enregistrement correspondant trouvé"
+                },
+                drawCallback: function () {
+                    $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+                    
+                    // Réappliquer après chaque draw
+                    const wrapper = $('#datatable-commande_wrapper');
+                    const customHeader = $('#datatable-commande-header-custom');
+                    const topContainer = wrapper.find('div.top');
+                    
+                    if (customHeader.length && topContainer.length) {
+                        const lengthDiv = topContainer.find('.dataTables_length');
+                        const filterDiv = topContainer.find('.dataTables_filter');
+                        const buttonsDiv = topContainer.find('.dt-buttons');
+                        const middle = $('#datatable-commande-header-middle');
+                        const right = $('#datatable-commande-header-right');
+                        
+                        if (middle.length) {
+                            if (lengthDiv.length) { lengthDiv.appendTo(middle); }
+                            if (filterDiv.length) { filterDiv.appendTo(middle); }
+                        }
+                        if (right.length && buttonsDiv.length) {
+                            buttonsDiv.appendTo(right);
+                        }
+                        
+                        // Masquer le conteneur top d'origine
+                        topContainer.hide();
+                    }
+                },
+                
+                columnDefs: [
+                    {
+                        targets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                        responsivePriority: 10000  // Priorité basse - peuvent être cachées
+                    },
+                    {
+                        targets: 4,
+                        render: function (data, type, row) {
+                            if (!data) return '-';
+                            
+                            // Formater la date au format YYYY/MM/DD HH:MM
+                            try {
+                                var date = new Date(data);
+                                if (isNaN(date.getTime())) {
+                                    return data; // Retourner la valeur originale si la date n'est pas valide
+                                }
+                                
+                                var year = date.getFullYear();
+                                var month = String(date.getMonth() + 1).padStart(2, '0');
+                                var day = String(date.getDate()).padStart(2, '0');
+                                var hours = String(date.getHours()).padStart(2, '0');
+                                var minutes = String(date.getMinutes()).padStart(2, '0');
+                                
+                                return year + '/' + month + '/' + day + ' ' + hours + ':' + minutes;
+                            } catch (e) {
+                                return data; // Retourner la valeur originale en cas d'erreur
+                            }
+                        },
+                    },
+                    {
+                        targets: 5,
+                        render: function (data, type, row) {
+                            if (!data) return '-';
+                            
+                            // Formater la date au format YYYY/MM/DD
+                            try {
+                                var date = new Date(data);
+                                if (isNaN(date.getTime())) {
+                                    return data; // Retourner la valeur originale si la date n'est pas valide
+                                }
+                                
+                                var year = date.getFullYear();
+                                var month = String(date.getMonth() + 1).padStart(2, '0');
+                                var day = String(date.getDate()).padStart(2, '0');
+                                
+                                return year + '/' + month + '/' + day;
+                            } catch (e) {
+                                return data; // Retourner la valeur originale en cas d'erreur
+                            }
+                        },
+                    },
+                    {
+                        targets: 11,
+                        responsivePriority: 1,  // Priorité maximale - toujours visible
+                        render: function (data, type, row) {
+                            var statutcommande = data;
+                            var statut = '';
+                            if (statutcommande === 'Creer') {
+                                statut = '<span class="badge bg-light text-dark font-size-12">'+statutcommande +'</span>';
+                            }
+                            if (statutcommande === 'Suprimer') {
+                                statut = '<span class="badge bg-danger text-white font-size-12">'+statutcommande +'</span>';
+                            }
+                            if (statutcommande === 'En cours') {
+                                statut = '<span class="badge bg-secondary text-white font-size-12">'+statutcommande +'</span>';
+                            }
+                            if (statutcommande === 'A Preparer') {
+                                statut = '<span class="badge bg-dark text-white font-size-12">'+statutcommande +'</span>';
+                            }
+                            if (statutcommande === 'En Preparation') {
+                                statut = '<span class="badge bg-warning text-white font-size-12">'+statutcommande +'</span>';
+                            }
+                            if (statutcommande === 'Preparer') {
+                                statut = '<span class="badge bg-info text-white font-size-12">'+statutcommande +'</span>';
+                            }
+                            if (statutcommande === 'Livraison') {
+                                statut = '<span class="badge bg-primary text-white font-size-12">'+statutcommande +'</span>';
+                            }
+                            if (statutcommande === 'Livrer') {
+                                statut = '<span class="badge bg-success text-white font-size-12">'+statutcommande +'</span>';
+                            }
+                            return statut;
+                        },
+                    },
+                    {
+                        targets: 12,
+                        responsivePriority: 1,  // Priorité maximale - toujours visible
+                        render: function (data, type, row) {
+                            var commandeId = data;
+                            var actionsHtml = '';
+                            var urldetail = "/commande/" + commandeId;
+                            var urlupdate = "/commande/" + commandeId + "/update";
+                            var urldelete = "/commande/delete/" + commandeId;
+                            var urlpreparation = "/commande/" + commandeId + "/preparation";
+
+                            var detail = '<a href="' + urldetail + '" class="me-2 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Détail"><i class="mdi mdi-eye font-size-16"></i></a>';
+                            
+                            actionsHtml += detail;
+                            if (row[11] === 'Creer') {
+                                var update = '<a href="' + urlupdate + '" class="me-2 text-warning" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="mdi mdi-pencil font-size-16"></i></a>';
+                                actionsHtml += update;
+
+                                var deletereception = '<a href="' + urldelete + '" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="top" title="Supprimer" onclick="return confirm(\'Êtes-vous sûr de vouloir supprimer cette commande ?\')"><i class="mdi mdi-trash-can font-size-16"></i></a>';
+                                actionsHtml += deletereception;
+                            }
+                            if (row[11] === 'A Preparer' || row[11] === 'En Preparation' || row[11] === 'Preparer' || row[11] === 'Livraison' || row[11] === 'Livrer') {
+                                var preparationdetail = '<a href="' + urlpreparation + '" class="me-2 text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Détail Préparation"><i class="mdi mdi-playlist-check font-size-16"></i></a>';
+                                actionsHtml += preparationdetail;
+                            }
+                            return actionsHtml;
+                        },
+                    },
+        ],
+                
+                select: {
+                    style: 'single'
+                  },
+                
+                initComplete: function() {
+                    // Initialize tooltips
+                    $('[data-bs-toggle="tooltip"]').tooltip();
+                }
+            });
+        
+            // Initialize tooltips on draw
+            commandeTable.on('draw', function() {
+                $('[data-bs-toggle="tooltip"]').tooltip();
+            });
+            
+            // Position buttons like in original configuration
+            commandeTable.buttons().container().appendTo("#datatable-buttons5_wrapper .col-md-6:eq(0)");
+            
+            // Appliquer filtres
+            $('#btn-apply-filters').on('click', function() {
+                commandeTable.ajax.reload();
+            });
+            
+            // Réinitialiser les filtres
+            $('#btn-reset-filters').on('click', function() {
+                // Réinitialiser tous les champs de filtre
+                $('#filter-id').val('');
+                $('#filter-n-commande').val('');
+                $('#filter-n-commande-client').val('');
+                $('#filter-client').val('');
+                $('#filter-date-creation-debut').val('');
+                $('#filter-date-creation-fin').val('');
+                $('#filter-date-prevue-debut').val('');
+                $('#filter-date-prevue-fin').val('');
+                $('#filter-date-chargement-debut').val('');
+                $('#filter-date-chargement-fin').val('');
+                $('#filter-sous-client').val('');
+                $('#filter-compte').val('');
+                $('#filter-quantite-min').val('');
+                $('#filter-quantite-max').val('');
+                $('#filter-quantite-preparee-min').val('');
+                $('#filter-quantite-preparee-max').val('');
+                $('#filter-statut').val('');
+                
+                // Recharger le tableau avec les filtres réinitialisés
+                commandeTable.ajax.reload();
+            });
+        });
+    </script>
+{% endblock extra_javascript %}

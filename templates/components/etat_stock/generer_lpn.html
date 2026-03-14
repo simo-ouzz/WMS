@@ -1,0 +1,182 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <a href="{% url 'etat_stock' %}" class="btn btn-secondary">
+                        <i class="mdi mdi-arrow-left"></i> Retour à l'état de stock
+                    </a>
+                    <h4 class="card-title mb-0">Générer un LPN</h4>
+                    <div></div> <!-- Spacer pour centrer le titre -->
+                </div>
+                {% if article_ref_source or article_designation_source %}
+                <div class="alert alert-info mb-3">
+                    <strong>Article source :</strong>
+                    {{ article_ref_source|default:"-" }}
+                    {% if article_designation_source %}
+                        - {{ article_designation_source }}
+                    {% endif %}
+                </div>
+                {% endif %}
+                <div class="row text-center">
+                    <div class="col-md-4 col-lg-3 col-6 mb-3">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <div class="d-flex align-items-center justify-content-start gap-3">
+                                <i class="mdi mdi-map-marker-radius text-primary" style="font-size: 28px;"></i>
+                                <div class="text-start">
+                                    <div class="text-muted small mb-0">Emplacement</div>
+                                    <div class="h5 mb-0">{{ selected_emplacement_code|default:"-" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-lg-3 col-6 mb-3">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <div class="d-flex align-items-center justify-content-start gap-3">
+                                <i class="mdi mdi-office-building text-primary" style="font-size: 28px;"></i>
+                                <div class="text-start">
+                                    <div class="text-muted small mb-0">Entrepôt</div>
+                                    <div class="h6 mb-0">{{ selected_entrepot|default:"-" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-lg-3 col-6 mb-3">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <div class="d-flex align-items-center justify-content-start gap-3">
+                                <i class="mdi mdi-warehouse text-info" style="font-size: 28px;"></i>
+                                <div class="text-start">
+                                    <div class="text-muted small mb-0">Type</div>
+                                    <div class="h6 mb-0">{{ selected_type_emplacement|default:"-" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-lg-3 col-6 mb-3">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <div class="d-flex align-items-center justify-content-start gap-3">
+                                <i class="mdi mdi-map text-secondary" style="font-size: 28px;"></i>
+                                <div class="text-start">
+                                    <div class="text-muted small mb-0">Zone</div>
+                                    <div class="h6 mb-0">{{ selected_zone|default:"-" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-lg-3 col-6 mb-3">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <div class="d-flex align-items-center justify-content-start gap-3">
+                                <i class="mdi mdi-format-list-bulleted text-warning" style="font-size: 28px;"></i>
+                                <div class="text-start">
+                                    <div class="text-muted small mb-0">Lignes dispo</div>
+                                    <div class="h6 mb-0">{{ total_lignes }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-lg-3 col-6 mb-3">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <div class="d-flex align-items-center justify-content-start gap-3">
+                                <i class="mdi mdi-scale-balance text-success" style="font-size: 28px;"></i>
+                                <div class="text-start">
+                                    <div class="text-muted small mb-0">Quantité totale</div>
+                                    <div class="h6 mb-0">{{ total_qte }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-lg-3 col-6 mb-3">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <div class="d-flex align-items-center justify-content-start gap-3">
+                                <i class="mdi mdi-tag-multiple text-danger" style="font-size: 28px;"></i>
+                                <div class="text-start">
+                                    <div class="text-muted small mb-0">Articles distincts</div>
+                                    <div class="h6 mb-0">{{ total_articles }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if stocks %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Articles sur l'emplacement</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="emplacement" value="{{ selected_emplacement }}">
+                    <input type="hidden" name="emplacement_code" value="{{ selected_emplacement_code }}">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAll" checked title="Sélectionner tout"></th>
+                                    <th>Article</th>
+                                    <th>Désignation</th>
+                                    <th>CAB</th>
+                                    <th>Famille</th>
+                                    <th>Compte</th>
+                                    <th>Lot</th>
+                                    <th>DLC</th>
+                                    <th>Dispo</th>
+                                    <th>Qté à mettre sur le LPN</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in stocks %}
+                                <tr>
+                                    <td><input type="checkbox" name="stock_ids" value="{{ s.id }}" class="stock-checkbox" checked></td>
+                                    <td>{{ s.reference_article.reference_article }}</td>
+                                    <td><span class="designation-ellipsis" data-full="{{ s.reference_article.designation_article }}">{{ s.reference_article.designation_article }}</span></td>
+                                    <td>{{ s.reference_article.cod_bar1|default:"-" }}</td>
+                                    <td>{{ s.reference_article.famille_article.nom_famille|default:"-" }}</td>
+                                    <td>{{ s.reference_article.famille_article.compte.name_compte|default:"-" }}</td>
+                                    <td>{{ s.n_lot|default:"-" }}</td>
+                                    <td>{% if s.dlc %}{{ s.dlc|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                                    <td>{{ s.quantiter_dispo }}</td>
+                                    <td>
+                                        <input type="number" min="1" max="{{ s.quantiter_dispo }}" class="form-control" name="qty_{{ s.id }}" value="{{ s.quantiter_dispo }}">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="submit" class="btn btn-primary mt-2">Générer un LPN pour la sélection</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock content %}
+
+{% block extra_javascript %}
+<script>
+    $(document).ready(function() {
+        // Select all functionality
+        $('#selectAll').on('change', function() {
+            $('.stock-checkbox').prop('checked', $(this).prop('checked'));
+        });
+        
+        // Update select all checkbox when individual checkboxes change
+        $('.stock-checkbox').on('change', function() {
+            var totalCheckboxes = $('.stock-checkbox').length;
+            var checkedCheckboxes = $('.stock-checkbox:checked').length;
+            $('#selectAll').prop('checked', totalCheckboxes === checkedCheckboxes);
+        });
+    });
+</script>
+{% endblock extra_javascript %}

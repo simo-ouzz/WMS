@@ -1,0 +1,1205 @@
+{% load static %}
+{% block content %}
+					<!-- Page Header -->
+					<div class="row">
+						<div class="col-12">
+							<div class="page-title-box d-sm-flex align-items-center justify-content-between">
+								<h4 class="mb-sm-0 font-size-18">Dashboard WMS</h4>
+								<div class="page-title-right">
+									<ol class="breadcrumb m-0">
+										<li class="breadcrumb-item"><a href="javascript: void(0);">WMS</a></li>
+										<li class="breadcrumb-item active">Dashboard</li>
+									</ol>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- end page title -->
+
+					<!-- ---- 1. Première rangée - anciens KPI ---- -->
+					<div class="row mb-4">
+						<div class="col-md-4">
+							<div class="card">
+								<div class="card-body">
+									<div class="d-flex">
+										<div class="flex-1 overflow-hidden">
+											<p class="text-truncate font-size-14 mb-2">Nombre de Réceptions</p>
+											<h4 class="mb-0">{{nbr_reception}}</h4>
+										</div>
+										<div class="text-primary ms-auto"><i class="ri-stack-line font-size-24"></i></div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="card">
+								<div class="card-body">
+									<div class="d-flex">
+										<div class="flex-1 overflow-hidden">
+											<p class="text-truncate font-size-14 mb-2">Nombre de Commandes</p>
+											<h4 class="mb-0">{{nbr_commande}}</h4>
+										</div>
+										<div class="text-primary ms-auto"><i class="ri-store-2-line font-size-24"></i></div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="card">
+								<div class="card-body">
+									<div class="d-flex">
+										<div class="flex-1 overflow-hidden">
+											<p class="text-truncate font-size-14 mb-2">Nombre de Retours</p>
+											<h4 class="mb-0">{{nbr_retour}}</h4>
+										</div>
+										<div class="text-primary ms-auto"><i class="ri-briefcase-4-line font-size-24"></i></div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="card">
+								<div class="card-body">
+									<div class="d-flex">
+										<div class="flex-1 overflow-hidden">
+											<p class="text-truncate font-size-14 mb-2">Nombre de Réceptions en cours ...</p>
+											<h4 class="mb-0">{{nbr_reception_en_cours}}</h4>
+										</div>
+										<div class="text-primary ms-auto"><i class="ri-briefcase-4-line font-size-24"></i></div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="card">
+								<div class="card-body">
+									<div class="d-flex">
+										<div class="flex-1 overflow-hidden">
+											<p class="text-truncate font-size-14 mb-2">Nombre de Commandes en cours ...</p>
+											<h4 class="mb-0">{{nbr_commande_en_cours}}</h4>
+										</div>
+										<div class="text-primary ms-auto"><i class="ri-briefcase-4-line font-size-24"></i></div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="card">
+								<div class="card-body">
+									<div class="d-flex">
+										<div class="flex-1 overflow-hidden">
+											<p class="text-truncate font-size-14 mb-2">Nombre de retour en cours ...</p>
+											<h4 class="mb-0">{{nbr_retour_en_cours}}</h4>
+										</div>
+										<div class="text-primary ms-auto"><i class="ri-briefcase-4-line font-size-24"></i></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- ---- 2. KPI Stock ---- -->
+					<div class="row mb-4">
+						<div class="col-12"><h5 class="mb-3"><i class="ri-stock-line me-2 text-primary"></i>KPI Stock et Articles</h5></div>
+						<div class="col-xl-3 col-md-6">
+							<div class="card card-animate border-start border-success border-4"><div class="card-body">
+								<div class="d-flex align-items-center">
+									<div class="flex-grow-1">
+										<p class="text-muted mb-1">Articles en Stock</p>
+										<h4 class="fs-22 fw-semibold mb-0 articles-en-stock">0</h4>
+									</div>
+									<i class="ri-stock-line text-success" style="font-size: 2.5rem; opacity: 0.2;"></i>
+								</div>
+								<span class="badge bg-success-subtle text-success mt-2">Disponibles</span>
+							</div></div>
+						</div>
+						<div class="col-xl-3 col-md-6">
+							<div class="card card-animate border-start border-danger border-4"><div class="card-body">
+								<div class="d-flex align-items-center">
+									<div class="flex-grow-1">
+										<p class="text-muted mb-1">Rupture de Stock</p>
+										<h4 class="fs-22 fw-semibold mb-0 articles-rupture-stock">0</h4>
+									</div>
+									<i class="ri-error-warning-line text-danger" style="font-size: 2.5rem; opacity: 0.2;"></i>
+								</div>
+								<span class="badge bg-danger-subtle text-danger mt-2">Attention</span>
+							</div></div>
+						</div>
+						<div class="col-xl-3 col-md-6">
+							<div class="card card-animate border-start border-warning border-4"><div class="card-body">
+								<div class="d-flex align-items-center">
+									<div class="flex-grow-1">
+										<p class="text-muted mb-1">Stock Critique</p>
+										<h4 class="fs-22 fw-semibold mb-0 articles-stock-critique">0</h4>
+									</div>
+									<i class="ri-alert-line text-warning" style="font-size: 2.5rem; opacity: 0.2;"></i>
+								</div>
+								<span class="badge bg-warning-subtle text-warning mt-2">Sous sécurité</span>
+							</div></div>
+						</div>
+						<div class="col-xl-3 col-md-6">
+							<div class="card card-animate border-start border-info border-4"><div class="card-body">
+								<div class="d-flex align-items-center">
+									<div class="flex-grow-1">
+										<p class="text-muted mb-1">Articles Tracés</p>
+										<h4 class="fs-22 fw-semibold mb-0 articles-trace">0</h4>
+									</div>
+									<i class="ri-qr-code-line text-info" style="font-size: 2.5rem; opacity: 0.2;"></i>
+								</div>
+								<span class="badge bg-info-subtle text-info mt-2">Avec lot/DLC</span>
+							</div></div>
+						</div>
+					</div>
+					
+					<!-- ---- 3. KPI Performance ---- -->
+					<div class="row mb-4">
+						<div class="col-12"><h5 class="mb-3"><i class="ri-bar-chart-box-line me-2 text-primary"></i>KPI Performance</h5></div>
+						<div class="col-xl-3 col-md-6">
+							<div class="card card-animate border-start border-primary border-4"><div class="card-body">
+								<div class="d-flex align-items-center">
+									<div class="flex-grow-1">
+										<p class="text-muted mb-1">Qté Réceptionnée</p>
+										<h4 class="fs-22 fw-semibold mb-0 quantite-totale-receptionnee">0</h4>
+									</div>
+									<i class="ri-download-line text-primary" style="font-size: 2.5rem; opacity: 0.2;"></i>
+								</div>
+								<span class="badge bg-primary-subtle text-primary mt-2">Unités</span>
+							</div></div>
+						</div>
+						<div class="col-xl-3 col-md-6">
+							<div class="card card-animate border-start border-success border-4"><div class="card-body">
+								<div class="d-flex align-items-center">
+									<div class="flex-grow-1">
+										<p class="text-muted mb-1">Qté Préparée</p>
+										<h4 class="fs-22 fw-semibold mb-0 quantite-totale-preparee">0</h4>
+									</div>
+									<i class="ri-upload-line text-success" style="font-size: 2.5rem; opacity: 0.2;"></i>
+								</div>
+								<span class="badge bg-success-subtle text-success mt-2">Unités</span>
+							</div></div>
+						</div>
+						<div class="col-xl-3 col-md-6">
+							<div class="card card-animate border-start border-danger border-4"><div class="card-body">
+								<div class="d-flex align-items-center">
+									<div class="flex-grow-1">
+										<p class="text-muted mb-1">Articles sous Min</p>
+										<h4 class="fs-22 fw-semibold mb-0 articles-sous-min">0</h4>
+									</div>
+									<i class="ri-arrow-down-line text-danger" style="font-size: 2.5rem; opacity: 0.2;"></i>
+								</div>
+								<span class="badge bg-danger-subtle text-danger mt-2">Alertes</span>
+							</div></div>
+						</div>
+						<div class="col-xl-3 col-md-6">
+							<div class="card card-animate border-start border-warning border-4"><div class="card-body">
+								<div class="d-flex align-items-center">
+									<div class="flex-grow-1">
+										<p class="text-muted mb-1">Valeur des Produits (Prix × Qté)</p>
+										<h4 class="fs-22 fw-semibold mb-0 valeur-stock">0 MAD</h4>
+									</div>
+									<i class="ri-money-dollar-circle-line text-warning" style="font-size: 2.5rem; opacity: 0.2;"></i>
+								</div>
+								<span class="badge bg-warning-subtle text-warning mt-2">Estimation</span>
+							</div></div>
+						</div>
+					</div>
+
+					<!-- ---- 3. Répartition par statut ---- -->
+					<div class="row mb-4">
+						<div class="col-12">
+							<div class="card">
+								<div class="card-header">
+									<h4 class="card-title mb-0">
+										<i class="ri-bar-chart-fill me-2"></i>
+										Répartition par Statut
+									</h4>
+								</div>
+								<div class="card-body">
+									<!-- Réceptions Status -->
+									<div class="mb-4">
+										<h5 class="mb-3">
+											<i class="ri-stack-line me-2 text-primary"></i>
+											Réceptions
+										</h5>
+										<div class="row">
+											<div class="col-md-3 col-sm-6 mb-3">
+												<div class="card border border-primary">
+													<div class="card-body text-center">
+														<i class="ri-file-add-line text-primary mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-primary receptions-creer">0</h3>
+														<p class="text-muted mb-0">Créées</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-md-3 col-sm-6 mb-3">
+												<div class="card border border-warning">
+													<div class="card-body text-center">
+														<i class="ri-time-line text-warning mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-warning receptions-en-cours">0</h3>
+														<p class="text-muted mb-0">En Cours</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-md-3 col-sm-6 mb-3">
+												<div class="card border border-success">
+													<div class="card-body text-center">
+														<i class="ri-check-double-line text-success mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-success receptions-cloturer">0</h3>
+														<p class="text-muted mb-0">Clôturées</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-md-3 col-sm-6 mb-3">
+												<div class="card border border-info">
+													<div class="card-body text-center">
+														<i class="ri-archive-line text-info mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-info receptions-archiver">0</h3>
+														<p class="text-muted mb-0">Archivées</p>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									
+									<hr class="my-4">
+									
+									<!-- Commandes Status -->
+									<div>
+										<h5 class="mb-3">
+											<i class="ri-store-2-line me-2 text-primary"></i>
+											Commandes
+										</h5>
+										<div class="row">
+											<div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+												<div class="card border border-primary">
+													<div class="card-body text-center">
+														<i class="ri-file-add-line text-primary mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-primary commandes-creer">0</h3>
+														<p class="text-muted mb-0">Créées</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+												<div class="card border border-warning">
+													<div class="card-body text-center">
+														<i class="ri-time-line text-warning mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-warning commandes-en-cours">0</h3>
+														<p class="text-muted mb-0">En Cours</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+												<div class="card border border-info">
+													<div class="card-body text-center">
+														<i class="ri-file-list-3-line text-info mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-info commandes-a-preparer">0</h3>
+														<p class="text-muted mb-0">À Préparer</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+												<div class="card border border-warning">
+													<div class="card-body text-center">
+														<i class="ri-loader-4-line text-warning mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-warning commandes-en-preparation">0</h3>
+														<p class="text-muted mb-0">En Préparation</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+												<div class="card border border-success">
+													<div class="card-body text-center">
+														<i class="ri-checkbox-circle-line text-success mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-success commandes-preparer">0</h3>
+														<p class="text-muted mb-0">Préparées</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+												<div class="card border border-info">
+													<div class="card-body text-center">
+														<i class="ri-truck-line text-info mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-info commandes-livraison">0</h3>
+														<p class="text-muted mb-0">Livraison</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+												<div class="card border border-success">
+													<div class="card-body text-center">
+														<i class="ri-check-double-line text-success mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-success commandes-livrer">0</h3>
+														<p class="text-muted mb-0">Livrées</p>
+													</div>
+												</div>
+											</div>
+											<div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+												<div class="card border border-danger">
+													<div class="card-body text-center">
+														<i class="ri-delete-bin-line text-danger mb-2" style="font-size: 2rem;"></i>
+														<h3 class="text-danger commandes-suprimer">0</h3>
+														<p class="text-muted mb-0">Supprimées</p>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- end row -->
+
+					<div class="row">
+						<!-- Graphique par mois -->
+						<div class="col-xl-8">
+							<div class="card">
+								<div class="card-header">
+									<h4 class="card-title mb-0">
+										<i class="ri-line-chart-fill me-2"></i>
+										Évolution des Mouvements par Mois (12 derniers mois)
+									</h4>
+								</div>
+								<div class="card-body">
+									<div id="chart1"></div>
+								</div>
+							</div>
+						</div>
+						
+						<!-- Graphique donut répartition -->
+						<div class="col-xl-4">
+							<div class="card">
+								<div class="card-header">
+									<h4 class="card-title mb-0">
+										<i class="ri-pie-chart-line me-2"></i>
+										Analyse de tous les mouvements
+									</h4>
+								</div>
+								<div class="card-body">
+									<div id="donut-chart" class="apex-charts"></div>
+									<div class="row mt-3">
+										<div class="col-12 mb-2">
+											<div class="d-flex align-items-center justify-content-center">
+												<span class="badge bg-primary-subtle text-primary me-2">
+													<i class="ri-stack-line me-1"></i> Réceptions
+												</span>
+												<h5 class="mb-0">{{pourcentage.0|floatformat:1}} %</h5>
+											</div>
+										</div>
+										<div class="col-12 mb-2">
+											<div class="d-flex align-items-center justify-content-center">
+												<span class="badge bg-success-subtle text-success me-2">
+													<i class="ri-store-2-line me-1"></i> Commandes
+												</span>
+												<h5 class="mb-0">{{pourcentage.1|floatformat:1}} %</h5>
+											</div>
+										</div>
+										<div class="col-12 mb-2">
+											<div class="d-flex align-items-center justify-content-center">
+												<span class="badge bg-warning-subtle text-warning me-2">
+													<i class="ri-loop-left-line me-1"></i> Retours
+												</span>
+												<h5 class="mb-0">{{pourcentage.2|floatformat:1}} %</h5>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- end row -->
+					
+					<!-- Taux d'utilisation des emplacements -->
+					<div class="row mb-4">
+						<div class="col-12">
+							<div class="card">
+								<div class="card-header">
+									<h4 class="card-title mb-0">
+										<i class="ri-map-pin-line me-2"></i>
+										Taux d'Utilisation des Emplacements
+									</h4>
+								</div>
+								<div class="card-body">
+									<div class="row">
+										<div class="col-md-6">
+											<div class="card border-start border-info border-4">
+												<div class="card-body">
+													<div class="d-flex align-items-center">
+														<div class="flex-grow-1">
+															<p class="text-muted mb-1">Emplacements Actifs</p>
+															<h3 class="mb-0 total-emplacements">0</h3>
+														</div>
+														<i class="ri-map-pin-line text-info" style="font-size: 3rem; opacity: 0.3;"></i>
+													</div>
+												</div>
+											</div>
+										</div>
+										<div class="col-md-6">
+											<div class="card border-start border-success border-4">
+												<div class="card-body">
+													<div class="d-flex align-items-center">
+														<div class="flex-grow-1">
+															<p class="text-muted mb-1">Emplacements Utilisés</p>
+															<h3 class="mb-0 emplacements-utilises-count">0</h3>
+															<p class="text-success mb-0">
+																<span class="taux-utilisation-emplacements">0</span>% d'utilisation
+															</p>
+														</div>
+														<i class="ri-checkbox-circle-line text-success" style="font-size: 3rem; opacity: 0.3;"></i>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="mt-4">
+										<div id="chart-emplacements" style="height: 350px;"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- end row -->
+					<div class="row">
+						<div class="col-lg-4">
+							<div class="card">
+								<div class="card-body">
+
+									<h4 class="card-title mb-4">Top 10 articles les plus receptionés</h4>
+									<div data-simplebar style="max-height: 330px;">
+										<ul class="list-unstyled activity-wid">
+											
+											{% for article in top10_article_reception %}
+											<li class="activity-list">
+												<div class="activity-icon avatar-xs"> <span class="avatar-title bg-soft-primary text-primary rounded-circle">
+                                                            <i class="ri-bar-chart-fill"></i>
+                                                        </span>
+												</div>
+												<div>
+													<div>
+														<h5 class="font-size-13">Reference : {{ article.reference }} <small class="text-muted">Designation : {{ article.designation }}</small></h5>
+													</div>
+													<div>
+														<p class="text-muted mb-0">Nombre de Reception et Retours :{{ article.count }}</p>
+													</div>
+													<div>
+														<p class="text-muted mb-0">Quantité Globale Réceptionés : {{ article.quantite_recue_global }}</p>
+													</div>
+												</div>
+											</li>
+											{% endfor %}
+										</ul>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-lg-4">
+							<div class="card">
+								<div class="card-body">
+
+									<h4 class="card-title mb-4">Top 10 articles les plus commandés</h4>
+									<div data-simplebar style="max-height: 330px;">
+										<ul class="list-unstyled activity-wid">
+											
+											{% for article in top10_article %}
+											<li class="activity-list">
+												<div class="activity-icon avatar-xs"> <span class="avatar-title bg-soft-primary text-primary rounded-circle">
+                                                            <i class="ri-bar-chart-fill"></i>
+                                                        </span>
+												</div>
+												<div>
+													<div>
+														<h5 class="font-size-13">Reference : {{ article.reference }} <small class="text-muted">Designation : {{ article.designation }}</small></h5>
+													</div>
+													<div>
+														<p class="text-muted mb-0">Nombre Commandes :{{ article.count }}</p>
+													</div>
+													<div>
+														<p class="text-muted mb-0">Quantité Globale Préparer : {{ article.quantite_preparer_globale }}</p>
+													</div>
+												</div>
+											</li>
+											{% endfor %}
+										</ul>
+									</div>
+								</div>
+							</div>
+						</div>
+						
+					</div>
+					<!-- end row -->
+					<div class="row">
+						<div class="col-xl-6">
+							<div class="card">
+								<div class="card-body border-bottom">
+									<div class="user-chat-border">
+										<div class="row">
+											<div class="col-md-5 col-9">
+												<h5 class="font-size-15 mb-1">Nombre d'articles Préparer par rapport à ceux prévus</h5>
+											</div>
+											
+										</div>
+									</div>
+								</div>
+								<div class="card-body">
+									<div class="card">
+										<div id="chart"></div>
+		
+			
+									</div>
+								</div>
+							</div>
+						</div>	
+						<div class="col-xl-6">	
+							
+							<div class="card">
+								<div class="card-body border-bottom">
+									<div class="user-chat-border">
+										<div class="row">
+											<div class="col-md-5 col-9">
+												<h5 class="font-size-15 mb-1">Taux de satisfaction préparation commande</h5>
+											</div>
+											
+										</div>
+									</div>
+								</div>
+								<div class="card-body">
+									<div class="card">
+										<div id="chart2"></div>
+		
+			
+									</div>
+								</div>
+								
+							</div>
+						</div>	
+						<div class="col-xl-6">	
+							<div class="card">
+								<div class="card-body border-bottom">
+									<div class="user-chat-border">
+										<div class="row">
+											<div class="col-md-5 col-9">
+												<h5 class="font-size-15 mb-1">Nombre d'articles reçus par rapport à ceux prévus</h5>
+											</div>
+											
+										</div>
+									</div>
+								</div>
+								<div class="card-body">
+									<div class="card">
+										<div id="chart3"></div>
+		
+			
+									</div>
+								</div>
+								
+							</div>
+						</div>	
+						<div class="col-xl-6">	
+							<div class="card">
+								<div class="card-body border-bottom">
+									<div class="user-chat-border">
+										<div class="row">
+											<div class="col-md-5 col-9">
+												<h5 class="font-size-15 mb-1">Taux de satisfaction Controle Reception</h5>
+											</div>
+											
+										</div>
+									</div>
+								</div>
+								<div class="card-body">
+									<div class="card">
+										<div id="chart4"></div>
+		
+			
+									</div>
+								</div>
+								
+							</div>
+						</div>
+					</div>
+					<!-- end row -->
+{% endblock content %}
+{% block extra_javascript %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+
+	var options = {
+		series: [{
+		name: 'Nbr Receptions',
+		data: {{counts_receptions|safe}}
+	  }, {
+		name: 'Nbr Commandes',
+		data: {{counts_commande|safe}}
+	  }, {
+		name: 'Nbr Retours',
+		data: {{counts_retours|safe}}
+	  }],
+		chart: {
+		type: 'bar',
+		height: 650
+	  },
+	  plotOptions: {
+		bar: {
+		  horizontal: false,
+		  columnWidth: '55%',
+		  endingShape: 'rounded'
+		},
+	  },
+	  dataLabels: {
+		enabled: false
+	  },
+	  stroke: {
+		show: true,
+		width: 2,
+		colors: ['transparent']
+	  },
+	  xaxis: {
+		categories: {{all_months|safe}},
+	  },
+	  yaxis: {
+		title: {
+		  text: 'unit'
+		}
+	  },
+	  fill: {
+		opacity: 1
+	  },
+	  tooltip: {
+		y: {
+		  formatter: function (val) {
+			return  val + " unit"
+		  }
+		}
+	  }
+	  };
+
+	  var chart = new ApexCharts(document.querySelector("#chart1"), options);
+	  chart.render();
+
+
+
+
+	  var options = {
+		series: [{
+		name: 'Quantité Prévue',
+		data: {{ chart_data.quantite_prevue|safe }}
+	  }, {
+		name: 'Ecart = Prévue - Préparer',
+		data: {{ chart_data.ecart|safe }}
+	  }],
+		chart: {
+		type: 'bar',
+		height: 350,
+		stacked: true,
+		toolbar: {
+		  show: true
+		},
+		zoom: {
+		  enabled: true
+		}
+	  },
+	  responsive: [{
+		breakpoint: 480,
+		options: {
+		  legend: {
+			position: 'bottom',
+			offsetX: -10,
+			offsetY: 0
+		  }
+		}
+	  }],
+	  plotOptions: {
+		bar: {
+		  horizontal: false,
+		  borderRadius: 10,
+		  dataLabels: {
+			total: {
+			  enabled: true,
+			  style: {
+				fontSize: '13px',
+				fontWeight: 900
+			  }
+			}
+		  }
+		},
+	  },
+	  xaxis: {
+		type: 'datetime',
+		categories: {{ chart_data.months|safe }}
+	  },
+	  legend: {
+		position: 'right',
+		offsetY: 40
+	  },
+	  fill: {
+		opacity: 1
+	  }
+	  };
+
+	  var chart = new ApexCharts(document.querySelector("#chart"), options);
+	  chart.render();
+
+	  var satisfactionOptions = {
+		series: [
+		  {
+			name: 'Taux de Satisfaction',
+			data: {{ chart_data.taux_satisfaction|safe }}
+		  }
+		],
+		chart: {
+		  type: 'bar',
+		  height: 350,
+		  toolbar: {
+			show: true
+		  }
+		},
+		xaxis: {
+		  type: 'datetime',
+		  categories: {{ chart_data.months|safe }}
+		},
+		yaxis: {
+		  title: {
+			text: 'Taux de Satisfaction (%)'
+		  }
+		},
+		plotOptions: {
+		  bar: {
+			horizontal: false,
+			columnWidth: '50%',
+			dataLabels: {
+			  position: 'top',
+			  enabled: true,
+			  style: {
+				fontSize: '13px',
+				fontWeight: 600
+			  },
+			  formatter: function (val) {
+				return val.toFixed(2) + '%';
+			  }
+			}
+		  }
+		},
+		dataLabels: {
+		  enabled: true
+		},
+		fill: {
+		  opacity: 1
+		},
+		legend: {
+		  show: false
+		},
+		annotations: {
+		  points: [
+			{
+			  x: 0,
+			  y: 0,
+			  marker: {
+				size: 0
+			  },
+			  label: {
+				text: 'Taux de Satisfaction',
+				style: {
+				  color: '#fff',
+				  background: '#FF4560',
+				  fontSize: '12px',
+				  fontWeight: 600,
+				  padding: {
+					left: 5,
+					right: 5
+				  }
+				}
+			  }
+			}
+		  ]
+		}
+	  };
+	  
+	  var satisfactionChart = new ApexCharts(document.querySelector("#chart2"), satisfactionOptions);
+	  satisfactionChart.render();
+
+
+
+	  var options3 = {
+		series: [{
+		name: 'Quantité Prévue',
+		data: {{ chart_data_product.quantite_prevue|safe }}
+	  }, {
+		name: 'Ecart = Prévue - Recus',
+		data: {{ chart_data_product.ecart|safe }}
+	  }],
+		chart: {
+		type: 'bar',
+		height: 350,
+		stacked: true,
+		toolbar: {
+		  show: true
+		},
+		zoom: {
+		  enabled: true
+		}
+	  },
+	  responsive: [{
+		breakpoint: 480,
+		options: {
+		  legend: {
+			position: 'bottom',
+			offsetX: -10,
+			offsetY: 0
+		  }
+		}
+	  }],
+	  plotOptions: {
+		bar: {
+		  horizontal: false,
+		  borderRadius: 10,
+		  dataLabels: {
+			total: {
+			  enabled: true,
+			  style: {
+				fontSize: '13px',
+				fontWeight: 900
+			  }
+			}
+		  }
+		},
+	  },
+	  xaxis: {
+		type: 'datetime',
+		categories: {{ chart_data_product.months|safe }}
+	  },
+	  legend: {
+		position: 'right',
+		offsetY: 40
+	  },
+	  fill: {
+		opacity: 1
+	  }
+	  };
+
+	  var chart3 = new ApexCharts(document.querySelector("#chart3"), options3);
+	  chart3.render();
+
+
+
+	  var satisfactionOptions2 = {
+		series: [
+		  {
+			name: 'Taux de Satisfaction',
+			data: {{ chart_data_product.taux_satisfaction|safe }}
+		  }
+		],
+		chart: {
+		  type: 'bar',
+		  height: 350,
+		  toolbar: {
+			show: true
+		  }
+		},
+		xaxis: {
+		  type: 'datetime',
+		  categories: {{ chart_data_product.months|safe }}
+		},
+		yaxis: {
+		  title: {
+			text: 'Taux de Satisfaction (%)'
+		  }
+		},
+		plotOptions: {
+		  bar: {
+			horizontal: false,
+			columnWidth: '50%',
+			dataLabels: {
+			  position: 'top',
+			  enabled: true,
+			  style: {
+				fontSize: '13px',
+				fontWeight: 600
+			  },
+			  formatter: function (val) {
+				return val.toFixed(2) + '%';
+			  }
+			}
+		  }
+		},
+		dataLabels: {
+		  enabled: true
+		},
+		fill: {
+		  opacity: 1
+		},
+		legend: {
+		  show: false
+		},
+		annotations: {
+		  points: [
+			{
+			  x: 0,
+			  y: 0,
+			  marker: {
+				size: 0
+			  },
+			  label: {
+				text: 'Taux de Satisfaction',
+				style: {
+				  color: '#fff',
+				  background: '#FF4560',
+				  fontSize: '12px',
+				  fontWeight: 600,
+				  padding: {
+					left: 5,
+					right: 5
+				  }
+				}
+			  }
+			}
+		  ]
+		}
+	  };
+	  
+	  var satisfactionChart2 = new ApexCharts(document.querySelector("#chart4"), satisfactionOptions2);
+	  satisfactionChart2.render();
+
+	  // Initialiser le graphique donut pour l'analyse des mouvements
+	  var donutChart = new ApexCharts(document.querySelector("#donut-chart"), {
+		  series: {{pourcentage|safe}},
+		  chart: {
+			  type: 'donut',
+			  height: 300
+		  },
+		  labels: ['Receptions', 'Commandes', 'Retours'],
+		  colors: ['#556ee6', '#34c38f', '#f1b44c'],
+		  legend: {
+			  position: 'bottom'
+		  },
+		  dataLabels: {
+			  enabled: true,
+			  formatter: function (val) {
+				  return val.toFixed(1) + '%';
+			  }
+		  },
+		  plotOptions: {
+			  pie: {
+				  donut: {
+					  size: '70%'
+				  }
+			  }
+		  }
+	  });
+	  donutChart.render();
+
+	  // Initialiser le graphique des emplacements
+	  var emplacementsChart = null;
+	  
+	  function updateEmplacementsChart(zoneLabels, zoneTaux, zoneUtilises, zoneTotaux) {
+		  console.log('Données reçues pour le graphique:', {zoneLabels, zoneTaux, zoneUtilises, zoneTotaux});
+		  
+		  if (emplacementsChart) {
+			  emplacementsChart.destroy();
+		  }
+		  
+		  // Vérifier que les données sont valides
+		  if (!zoneLabels || zoneLabels.length === 0) {
+			  console.warn('Aucune zone trouvée');
+			  return;
+		  }
+		  
+		  emplacementsChart = new ApexCharts(document.querySelector("#chart-emplacements"), {
+			  series: [{
+				  name: 'Taux d\'utilisation',
+				  data: zoneTaux
+			  }],
+			  chart: {
+				  type: 'bar',
+				  height: 350,
+				  toolbar: {
+					  show: true
+				  }
+			  },
+			  plotOptions: {
+				  bar: {
+					  horizontal: false,
+					  columnWidth: '55%',
+					  dataLabels: {
+						  position: 'top'
+					  }
+				  }
+			  },
+			  dataLabels: {
+				  enabled: true,
+				  formatter: function (val) {
+					  return val.toFixed(1) + '%';
+				  }
+			  },
+			  xaxis: {
+				  categories: zoneLabels
+			  },
+			  yaxis: {
+				  title: {
+					  text: 'Taux d\'utilisation (%)'
+				  },
+				  min: 0,
+				  max: 100
+			  },
+			  tooltip: {
+				  shared: true,
+				  intersect: false,
+				  y: {
+					  formatter: function (val, {seriesIndex, dataPointIndex}) {
+						  var utilis = zoneUtilises ? zoneUtilises[dataPointIndex] : 0;
+						  var totaux = zoneTotaux ? zoneTotaux[dataPointIndex] : 0;
+						  return val.toFixed(1) + '% (' + utilis + '/' + totaux + ')';
+					  }
+				  }
+			  },
+			  colors: ['#556ee6']
+		  });
+		  
+		  emplacementsChart.render();
+	  }
+
+	  // Charger les KPI en temps réel
+	  function loadDashboardKPIData() {
+		  $.ajax({
+			  url: '/dashboard-kpi-data/',
+			  type: 'GET',
+			  dataType: 'json',
+			  success: function(data) {
+				  // Mettre à jour les KPI principaux
+				  $('.receptions-aujourd-hui').text(data.receptions_aujourd_hui);
+				  $('.commandes-aujourd-hui').text(data.commandes_aujourd_hui);
+				  
+				  // Mettre à jour les tendances
+				  $('.tendance-receptions').text((data.tendance_receptions >= 0 ? '+' : '') + data.tendance_receptions + '%');
+				  $('.tendance-commandes').text((data.tendance_commandes >= 0 ? '+' : '') + data.tendance_commandes + '%');
+				  
+				  // Mettre à jour les taux
+				  $('.taux-reception').text(data.taux_reception + '%');
+				  $('.taux-reception-value').text(data.taux_reception);
+				  $('.taux-preparation').text(data.taux_preparation + '%');
+				  $('.taux-preparation-value').text(data.taux_preparation);
+				  
+				  // Mettre à jour les métriques de performance
+				  $('.articles-en-stock').text(data.articles_en_stock);
+				  $('.articles-rupture-stock').text(data.articles_rupture_stock);
+				  $('.quantite-totale-receptionnee').text(data.quantite_totale_receptionnee);
+				  $('.quantite-totale-preparee').text(data.quantite_totale_preparee);
+				  
+				  // Mettre à jour les KPI Stock avancés
+				  $('.articles-stock-critique').text(data.articles_stock_critique);
+				  $('.articles-trace').text(data.articles_trace);
+				  $('.articles-sous-min').text(data.articles_sous_min);
+				  $('.valeur-stock').text(data.valeur_stock.toLocaleString('fr-FR') + ' MAD');
+				  
+				  // Mettre à jour les KPI Emplacements
+				  $('.total-emplacements').text(data.total_emplacements);
+				  $('.emplacements-utilises-count').text(data.emplacements_utilises);
+				  $('.taux-utilisation-emplacements').text(data.taux_utilisation_emplacements);
+				  
+				  // Mettre à jour le graphique des emplacements
+				  console.log('Données zones reçues:', data.zone_labels, data.zone_taux);
+				  if (data.zone_labels && data.zone_labels.length > 0 && data.zone_taux && data.zone_taux.length > 0) {
+					  try {
+						  updateEmplacementsChart(data.zone_labels, data.zone_taux, data.zone_utilises, data.zone_totaux);
+					  } catch (error) {
+						  console.error('Erreur lors de la mise à jour du graphique:', error);
+					  }
+				  } else {
+					  console.warn('Données zones incomplètes:', {
+						  labels: data.zone_labels,
+						  taux: data.zone_taux,
+						  utilises: data.zone_utilises,
+						  totaux: data.zone_totaux
+					  });
+				  }
+				  
+				  // Mettre à jour les statuts des réceptions
+				  $('.receptions-creer').text(data.receptions_creer);
+				  $('.receptions-en-cours').text(data.receptions_en_cours);
+				  $('.receptions-cloturer').text(data.receptions_cloturer);
+				  $('.receptions-archiver').text(data.receptions_archiver);
+				  
+				  // Mettre à jour les statuts des commandes
+				  $('.commandes-creer').text(data.commandes_creer);
+				  $('.commandes-en-cours').text(data.commandes_en_cours);
+				  $('.commandes-a-preparer').text(data.commandes_a_preparer);
+				  $('.commandes-en-preparation').text(data.commandes_en_preparation);
+				  $('.commandes-preparer').text(data.commandes_preparer);
+				  $('.commandes-livraison').text(data.commandes_livraison);
+				  $('.commandes-livrer').text(data.commandes_livrer);
+				  $('.commandes-suprimer').text(data.commandes_suprimer);
+				  
+				  // Mettre à jour les couleurs des tendances
+				  $('.tendance-receptions').removeClass('text-success text-danger').addClass(data.tendance_receptions >= 0 ? 'text-success' : 'text-danger');
+				  $('.tendance-commandes').removeClass('text-success text-danger').addClass(data.tendance_commandes >= 0 ? 'text-success' : 'text-danger');
+			  },
+			  error: function(xhr, status, error) {
+				  console.error('Erreur lors du chargement des KPI:', error);
+			  }
+		  });
+	  }
+
+	  // Charger les KPI au chargement de la page
+	  $(document).ready(function() {
+		  loadDashboardKPIData();
+		  
+		  // Actualiser les KPI toutes les 30 secondes
+		  setInterval(loadDashboardKPIData, 30000);
+	  });
+</script>
+
+<style>
+.card-animate {
+    transition: all 0.3s ease;
+}
+
+.card-animate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.counter-value {
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.avatar-sm {
+    width: 3rem;
+    height: 3rem;
+}
+
+.avatar-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+/* Animation pour les cartes de statut */
+.card.border {
+    transition: all 0.3s ease;
+}
+
+.card.border:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Styles pour les indicateurs de tendance */
+.tendance-receptions, .tendance-commandes {
+    font-weight: 600;
+}
+
+/* Responsive design pour les cartes de statut */
+@media (max-width: 768px) {
+    .col-sm-6 {
+        margin-bottom: 1rem;
+    }
+}
+</style>
+
+{% endblock extra_javascript %}

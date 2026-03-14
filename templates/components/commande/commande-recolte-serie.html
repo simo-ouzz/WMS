@@ -1,0 +1,399 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        
+        <style>
+            .transition-transform {
+                transition: transform 0.3s ease;
+            }
+            .info-box {
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+            .info-box:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+            .table-hover tbody tr:hover {
+                background-color: rgba(255,193,7,0.05);
+            }
+            .card {
+                transition: box-shadow 0.3s ease;
+            }
+            .card:hover {
+                box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+            }
+            .stat-card-total, .stat-card-attente, .stat-card-recolter {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .stat-card-total:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.75rem 1.5rem rgba(255, 193, 7, 0.2) !important;
+            }
+            .stat-card-attente:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.75rem 1.5rem rgba(108, 117, 125, 0.2) !important;
+            }
+            .stat-card-recolter:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.75rem 1.5rem rgba(25, 135, 84, 0.2) !important;
+            }
+            .progress-bar {
+                transition: width 1s ease-in-out;
+            }
+        </style>
+
+{% endblock extra_css %}
+{% block preloader %}
+     {% include 'partials/preloader.html' %} 
+{% endblock preloader %}
+{% block content %}
+
+<!-- Boutons d'action rapide -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body bg-light">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <a class="btn btn-info btn-lg d-flex align-items-center" href="{% url 'commande_detail' pk=object.id %}" role="button" data-disable-on-click>
+                        <i class="mdi mdi-arrow-left me-2"></i> Retour au détail
+                    </a>
+
+                    {% if object.statut_commande == "Preparer" %}
+                    <div class="d-flex gap-2">
+                        {% if not recolte_serie_mobile %}
+                        <button type="button" class="btn btn-outline-warning btn-lg d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalLancerRecolteSeriePDA">
+                            <i class="mdi mdi-cellphone me-2"></i> Lancer sur PDA
+                        </button>
+                        {% endif %}
+                        <a class="btn btn-warning btn-lg d-flex align-items-center" href="{% url 'liste_numeros_serie_commande' pk=object.id %}" role="button" data-disable-on-click>
+                            <i class="mdi mdi-barcode-scan me-2"></i> Voir les numéros récoltés
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques Mobile (si récolte série lancée sur PDA) - Style comme préparation -->
+{% if recolte_serie_mobile %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="mdi mdi-barcode-scan text-warning me-2"></i>Statut récolte série par PDA</h5>
+                    {% if mobile_stats.total_tasks|default:0 > 0 %}
+                    <small class="text-muted">{{ mobile_stats.percent_done|default:0 }}% complété</small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body py-2">
+                <div class="d-flex align-items-center" style="gap: .75rem; flex-wrap: nowrap; overflow-x: auto;">
+                    <span class="fw-semibold text-muted">Statut</span>
+                    <span class="badge px-3 py-2
+                        {% if recolte_serie_mobile.statut_recolte == 'Cloturer' %}bg-success
+                        {% elif recolte_serie_mobile.statut_recolte == 'En cours' %}bg-warning text-white
+                        {% elif recolte_serie_mobile.statut_recolte == 'En attente' %}bg-info text-white
+                        {% else %}bg-secondary{% endif %}">
+                        {{ recolte_serie_mobile.statut_recolte|default:"-" }}
+                    </span>
+                    {% if mobile_stats.total_tasks|default:0 > 0 %}
+                        <span class="badge rounded-pill bg-info text-white px-3 py-2">En attente: <strong>{{ mobile_stats.en_attente|default:0 }}</strong></span>
+                        {% if mobile_stats.en_cours|default:0 > 0 %}
+                        <span class="badge rounded-pill bg-warning text-white px-3 py-2">En cours: <strong>{{ mobile_stats.en_cours|default:0 }}</strong></span>
+                        {% endif %}
+                        <span class="badge rounded-pill bg-success px-3 py-2">Récoltées: <strong>{{ mobile_stats.recolter|default:0 }}</strong></span>
+                        <span class="badge rounded-pill bg-dark px-3 py-2">Total: <strong>{{ mobile_stats.total_tasks }}</strong></span>
+                        <span class="text-muted">|</span>
+                        <span class="badge rounded-pill bg-primary px-3 py-2">{{ mobile_stats.percent_done|default:0 }}% complété</span>
+                    {% endif %}
+                    {% if recolteurs_pda_actifs %}
+                        <span class="text-muted">|</span>
+                        <span class="fw-semibold text-muted">Récolteurs:</span>
+                        {% for user in recolteurs_pda_actifs %}
+                            <span class="badge rounded-pill bg-secondary px-3 py-2">{{ user.username }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- En-tête de la commande -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h4 class="mb-1">
+                            <i class="mdi mdi-file-document-outline text-warning me-2"></i>
+                            Informations de la Commande
+                        </h4>
+                        <small class="text-muted">Détails et suivi de la récolte des numéros de série</small>
+                    </div>
+                    <span class="badge {% if object.statut_commande == 'Preparer' %}bg-info
+                                      {% else %}bg-secondary{% endif %} fs-6 px-3 py-2 shadow-sm">
+                        <i class="mdi mdi-check-circle me-1"></i>
+                        {{object.statut_commande}}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-receipt text-warning fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">N° de Commande</small>
+                                    <h5 class="mb-0 fw-bold">{{object.n_commande}}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-domain text-success fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">Client</small>
+                                    <h5 class="mb-0 fw-bold">{{object.client}}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-barcode-scan text-warning fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">Articles nécessitant récolte</small>
+                                    <h5 class="mb-0 fw-bold">{{ list_commandes_serie|length }} article{{ list_commandes_serie|length|pluralize }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Détail de la récolte série -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="card-title mb-1">
+                            <i class="mdi mdi-barcode-scan text-warning me-2"></i>
+                            Détail Récolte Numéros de Série
+                        </h4>
+                        <small class="text-muted">Liste des articles nécessitant récolte de numéros de série</small>
+                    </div>
+                    <span class="badge bg-warning fs-6 px-3 py-2">
+                        {{ list_commandes_enriched|length }} article{{ list_commandes_enriched|length|pluralize }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table id="datatable-recolte-serie" class="table table-hover align-middle mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="fw-semibold">ID</th>
+                                <th class="fw-semibold">Référence</th>
+                                <th class="fw-semibold">Désignation</th>
+                                <th class="fw-semibold">N° LOT</th>
+                                <th class="fw-semibold text-end">Qté à récolter</th>
+                                <th class="fw-semibold text-end">Qté récoltée</th>
+                                <th class="fw-semibold text-end">Reste</th>
+                                <th class="fw-semibold text-center">Statut</th>
+                                {% if recolte_serie_mobile %}
+                                <th class="fw-semibold text-center">Statut Mobile</th>
+                                <th class="fw-semibold">Récolteur PDA</th>
+                                <th class="fw-semibold">Date début PDA</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for list_commande in list_commandes_enriched %}
+                            <tr class="{% if list_commande.mobile_status == 'Recolter' %}table-success{% endif %}">
+                                <td class="fw-semibold">{{ list_commande.id}}</td>
+                                <td>
+                                    {% if list_commande.reference_article %}
+                                        <span class="badge bg-light text-dark border">{{ list_commande.reference_article.reference_article|default:"-" }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="mdi mdi-package-variant text-muted me-2"></i>
+                                        <span>{{ list_commande.reference_article.designation_article|default:"-" }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if list_commande.nlot %}
+                                        <span class="badge bg-info">{{ list_commande.nlot }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end fw-semibold">{{ list_commande.quantite_a_recolter|default:list_commande.quantite_preparer|default:0 }}</td>
+                                <td class="text-end">
+                                    <span class="badge bg-success">{{ list_commande.quantite_recoltee|default:0 }}</span>
+                                </td>
+                                <td class="text-end">
+                                    {% with reste=list_commande.reste_a_recolter|default:0 %}
+                                    <span class="badge {% if reste > 0 %}bg-warning{% elif reste == 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ reste }}
+                                    </span>
+                                    {% endwith %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if list_commande.mobile_status == 'Recolter' %}bg-success
+                                                      {% elif list_commande.mobile_status == 'En cours' %}bg-warning text-white
+                                                      {% elif list_commande.mobile_status == 'En attente' %}bg-info text-white
+                                                      {% else %}bg-secondary{% endif %} fs-6 px-3 py-2">
+                                        <i class="mdi mdi-{% if list_commande.mobile_status == 'Recolter' %}check-circle
+                                                          {% elif list_commande.mobile_status == 'En cours' %}play-circle
+                                                          {% else %}clock-outline{% endif %} me-1"></i>
+                                        {{ list_commande.mobile_status|default:"Non lancé" }}
+                                    </span>
+                                </td>
+                                {% if recolte_serie_mobile %}
+                                <td class="text-center">
+                                    {% if list_commande.mobile_status %}
+                                        <span class="badge {% if list_commande.mobile_status == 'En attente' %}bg-info text-white
+                                                          {% elif list_commande.mobile_status == 'En cours' %}bg-warning text-white
+                                                          {% elif list_commande.mobile_status == 'Recolter' %}bg-success
+                                                          {% else %}bg-secondary{% endif %} fs-6 px-2 py-1">
+                                            <i class="mdi mdi-{% if list_commande.mobile_status == 'Recolter' %}check-circle
+                                                              {% elif list_commande.mobile_status == 'En cours' %}play-circle
+                                                              {% else %}clock-outline{% endif %} me-1"></i>
+                                            {{ list_commande.mobile_status }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted border">Non créée</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if list_commande.mobile_user %}
+                                        <span class="badge bg-info">
+                                            <i class="mdi mdi-account me-1"></i>{{ list_commande.mobile_user.username }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if list_commande.mobile_start_date %}
+                                        <small class="text-muted">{{ list_commande.mobile_start_date|date:"d/m/y H:i" }}</small>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Lancer Récolte Série PDA -->
+{% if object.statut_commande == "Preparer" %}
+<div class="modal fade" id="modalLancerRecolteSeriePDA" tabindex="-1" aria-labelledby="modalLancerRecolteSeriePDALabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLancerRecolteSeriePDALabel">Sélectionner une PDA</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{% url 'lancer_recolte_serie_pda' object.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Utilisateur PDA</label>
+                        <select class="form-control" name="pda_user_id" required>
+                            <option value="" disabled selected>Choisir un utilisateur PDA</option>
+                            {% for u in pda_users %}
+                                <option value="{{ u.id }}">{{ u.username }}{% if u.first_name or u.last_name %} - {{ u.first_name }} {{ u.last_name }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <small class="text-muted">Cela crée/actualise les tâches PDA de récolte série pour cette commande et les assigne à l'utilisateur sélectionné.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-warning">Lancer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+                        
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        <!-- Required datatable js -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        
+        <script>
+            $(document).ready(function() {
+                $('#datatable-recolte-serie').DataTable({
+                    "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/French.json"
+                    },
+                    "order": [[0, "asc"]],
+                    "pageLength": 25,
+                    "responsive": true
+                });
+            });
+        </script>
+{% endblock extra_javascript %}
+

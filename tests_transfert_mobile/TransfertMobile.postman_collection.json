@@ -1,0 +1,560 @@
+{
+  "info": {
+    "name": "WMS-V2 - Transfert Mobile",
+    "description": "Collection API pour le module Transfert Mobile - WMS-V2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "wms-v2-transfert-mobile"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/mobile",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transfert_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentification",
+      "item": [
+        {
+          "name": "Obtenir Token JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('jwt_token', jsonData.access);",
+                  "    console.log('Token JWT sauvegardé:', jsonData.access.substring(0, 20) + '...');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"operateur1\",\n  \"password\": \"motdepasse123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/token/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "token", ""]
+            },
+            "description": "Obtenir un token JWT pour l'authentification. Le token sera automatiquement sauvegardé dans la variable de collection 'jwt_token'."
+          },
+          "response": []
+        },
+        {
+          "name": "Rafraîchir Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/token/refresh/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "token", "refresh", ""]
+            },
+            "description": "Rafraîchir le token JWT avec le refresh token."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints pour l'authentification JWT"
+    },
+    {
+      "name": "2. Transfert Article",
+      "item": [
+        {
+          "name": "GET - Détails Article et Emplacements",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfert/article/?cod_barre=1234567890123",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "article", ""],
+              "query": [
+                {
+                  "key": "cod_barre",
+                  "value": "1234567890123",
+                  "description": "Code-barres de l'article"
+                }
+              ]
+            },
+            "description": "Récupère les détails d'un article et la liste des emplacements où il est disponible."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Créer Transfert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.transfert && jsonData.transfert.id) {",
+                  "        pm.collectionVariables.set('transfert_id', jsonData.transfert.id);",
+                  "        console.log('Transfert ID sauvegardé:', jsonData.transfert.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"creer\",\n  \"cod_barre\": \"1234567890123\",\n  \"emplacement_source\": \"A-01-01\",\n  \"quantite\": 50,\n  \"generer_nouveau_lpn\": false,\n  \"observation\": \"Transfert urgent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transfert/article/",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "article", ""]
+            },
+            "description": "Crée un nouveau transfert avec statut 'En cours'. La quantité est réservée (quantite_reserver_transfert)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Finaliser Transfert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"finaliser\",\n  \"transfert_id\": {{transfert_id}},\n  \"emplacement_destination\": \"B-02-03\",\n  \"generer_nouveau_lpn\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transfert/article/",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "article", ""]
+            },
+            "description": "Finalise un transfert en cours. Le stock est transféré vers l'emplacement destination."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints pour les transferts par article"
+    },
+    {
+      "name": "3. Transfert LPN",
+      "item": [
+        {
+          "name": "GET - Détails LPN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfert/lpn/?lpn=LPN-001",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "lpn", ""],
+              "query": [
+                {
+                  "key": "lpn",
+                  "value": "LPN-001",
+                  "description": "Code-barres de la LPN"
+                }
+              ]
+            },
+            "description": "Récupère les détails d'une LPN et la liste des articles qu'elle contient."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Créer Transfert LPN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.transfert && jsonData.transfert.id) {",
+                  "        pm.collectionVariables.set('transfert_id', jsonData.transfert.id);",
+                  "        console.log('Transfert LPN ID sauvegardé:', jsonData.transfert.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"creer\",\n  \"lpn\": \"LPN-001\",\n  \"emplacement_source\": \"A-01-01\",\n  \"observation\": \"Transfert LPN complet\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transfert/lpn/",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "lpn", ""]
+            },
+            "description": "Crée un nouveau transfert LPN avec statut 'En cours'. Tous les articles de la LPN sont réservés."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Finaliser Transfert LPN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"finaliser\",\n  \"transfert_id\": {{transfert_id}},\n  \"emplacement_destination\": \"B-02-03\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transfert/lpn/",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "lpn", ""]
+            },
+            "description": "Finalise un transfert LPN en cours. Tous les articles de la LPN sont transférés vers l'emplacement destination."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints pour les transferts par LPN"
+    },
+    {
+      "name": "4. Gestion et Consultation",
+      "item": [
+        {
+          "name": "GET - Lister Tous les Transferts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfert/List",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "List"]
+            },
+            "description": "Liste tous les transferts de l'utilisateur connecté."
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Lister Transferts (Filtres)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfert/List?type=article&statut=En%20cours&page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "List"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "article",
+                  "description": "Type de transfert: 'article' ou 'lpn'"
+                },
+                {
+                  "key": "statut",
+                  "value": "En cours",
+                  "description": "Statut du transfert: 'En cours', 'Transferer', 'Annuler'"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Numéro de page"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Nombre d'éléments par page"
+                }
+              ]
+            },
+            "description": "Liste les transferts avec filtres optionnels."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Annuler Transfert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfert/annuler-mobile/{{transfert_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "annuler-mobile", "{{transfert_id}}", ""]
+            },
+            "description": "Annule un transfert en cours. Les quantités réservées sont libérées."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints pour la gestion et consultation des transferts"
+    },
+    {
+      "name": "5. Tests Cas d'Erreurs",
+      "item": [
+        {
+          "name": "GET - Article Inexistant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfert/article/?cod_barre=INEXISTANT",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "article", ""],
+              "query": [
+                {
+                  "key": "cod_barre",
+                  "value": "INEXISTANT"
+                }
+              ]
+            },
+            "description": "Test avec un article inexistant. Devrait retourner 404."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Créer Transfert (Quantité Négative)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"creer\",\n  \"cod_barre\": \"1234567890123\",\n  \"emplacement_source\": \"A-01-01\",\n  \"quantite\": -10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transfert/article/",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "article", ""]
+            },
+            "description": "Test avec quantité négative. Devrait retourner 400 avec code QUANTITE_INVALIDE."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Créer Transfert (Stock Insuffisant)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"creer\",\n  \"cod_barre\": \"1234567890123\",\n  \"emplacement_source\": \"A-01-01\",\n  \"quantite\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transfert/article/",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "article", ""]
+            },
+            "description": "Test avec quantité supérieure au stock disponible. Devrait retourner 400 avec code STOCK_INSUFFISANT."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Finaliser Transfert (Expiré)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"finaliser\",\n  \"transfert_id\": 999999,\n  \"emplacement_destination\": \"B-02-03\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transfert/article/",
+              "host": ["{{base_url}}"],
+              "path": ["transfert", "article", ""]
+            },
+            "description": "Test avec un transfert expiré ou inexistant. Devrait retourner 400 avec code TRANSFERT_EXPIRE ou TRANSFERT_NOT_FOUND."
+          },
+          "response": []
+        }
+      ],
+      "description": "Tests pour vérifier la gestion des erreurs"
+    }
+  ]
+}
+

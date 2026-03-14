@@ -1,0 +1,136 @@
+/* Système de couleurs unifié selon l'analyse détaillée */
+
+:root {
+    /* Couleurs de statut standardisées */
+    --statut-creer: #6c757d;      /* Gris - Créé */
+    --statut-en-cours: #ffc107;   /* Jaune/Warning - En cours */
+    --statut-preparer: #0dcaf0;   /* Cyan/Info - À préparer */
+    --statut-en-preparation: #ffc107; /* Jaune - En préparation */
+    --statut-preparee: #198754;   /* Vert/Success - Préparée */
+    --statut-livraison: #0d6efd;  /* Bleu/Primary - Livraison */
+    --statut-livrer: #198754;     /* Vert/Success - Livré */
+    --statut-cloturer: #198754;   /* Vert/Success - Clôturé */
+    --statut-archiver: #6c757d;   /* Gris - Archivé */
+    --statut-danger: #dc3545;     /* Rouge/Danger - Supprimé/Erreur */
+    
+    /* Couleurs d'action sémantiques */
+    --action-view: #0dcaf0;       /* Info - Voir */
+    --action-edit: #ffc107;       /* Warning - Modifier */
+    --action-delete: #dc3545;     /* Danger - Supprimer */
+    --action-validate: #198754;   /* Success - Valider */
+    --action-cancel: #6c757d;     /* Secondary - Annuler */
+}
+
+/* Badges de statut standardisés */
+.badge-statut-creer {
+    background-color: var(--statut-creer);
+    color: #ffffff;
+}
+
+.badge-statut-en-cours {
+    background-color: var(--statut-en-cours);
+    color: #000000;
+}
+
+.badge-statut-preparer {
+    background-color: var(--statut-preparer);
+    color: #000000;
+}
+
+.badge-statut-en-preparation {
+    background-color: var(--statut-en-preparation);
+    color: #000000;
+}
+
+.badge-statut-preparee {
+    background-color: var(--statut-preparee);
+    color: #ffffff;
+}
+
+.badge-statut-livraison {
+    background-color: var(--statut-livraison);
+    color: #ffffff;
+}
+
+.badge-statut-livrer {
+    background-color: var(--statut-livrer);
+    color: #ffffff;
+}
+
+.badge-statut-cloturer {
+    background-color: var(--statut-cloturer);
+    color: #ffffff;
+}
+
+.badge-statut-archiver {
+    background-color: var(--statut-archiver);
+    color: #ffffff;
+}
+
+.badge-statut-danger {
+    background-color: var(--statut-danger);
+    color: #ffffff;
+}
+
+/* Couleurs d'action sémantiques */
+.text-action-view {
+    color: var(--action-view);
+}
+
+.text-action-edit {
+    color: var(--action-edit);
+}
+
+.text-action-delete {
+    color: var(--action-delete);
+}
+
+.text-action-validate {
+    color: var(--action-validate);
+}
+
+.text-action-cancel {
+    color: var(--action-cancel);
+}
+
+/* Amélioration du contraste pour bg-light text-dark */
+.badge.bg-light.text-dark {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+    border: 1px solid #dee2e6;
+    font-weight: 500;
+}
+
+/* Contraste amélioré pour text-muted */
+.text-muted {
+    color: #6c757d !important; /* Contraste 4.5:1 sur fond blanc */
+}
+
+.text-secondary {
+    color: #6c757d;
+}
+
+/* Classes utilitaires pour les couleurs de statut */
+.bg-statut-creer { background-color: var(--statut-creer) !important; }
+.bg-statut-en-cours { background-color: var(--statut-en-cours) !important; }
+.bg-statut-preparer { background-color: var(--statut-preparer) !important; }
+.bg-statut-en-preparation { background-color: var(--statut-en-preparation) !important; }
+.bg-statut-preparee { background-color: var(--statut-preparee) !important; }
+.bg-statut-livraison { background-color: var(--statut-livraison) !important; }
+.bg-statut-livrer { background-color: var(--statut-livrer) !important; }
+.bg-statut-cloturer { background-color: var(--statut-cloturer) !important; }
+.bg-statut-archiver { background-color: var(--statut-archiver) !important; }
+.bg-statut-danger { background-color: var(--statut-danger) !important; }
+
+/* Text colors pour les statuts */
+.text-statut-creer { color: var(--statut-creer) !important; }
+.text-statut-en-cours { color: var(--statut-en-cours) !important; }
+.text-statut-preparer { color: var(--statut-preparer) !important; }
+.text-statut-en-preparation { color: var(--statut-en-preparation) !important; }
+.text-statut-preparee { color: var(--statut-preparee) !important; }
+.text-statut-livraison { color: var(--statut-livraison) !important; }
+.text-statut-livrer { color: var(--statut-livrer) !important; }
+.text-statut-cloturer { color: var(--statut-cloturer) !important; }
+.text-statut-archiver { color: var(--statut-archiver) !important; }
+.text-statut-danger { color: var(--statut-danger) !important; }
+

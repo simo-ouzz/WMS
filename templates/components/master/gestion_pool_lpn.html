@@ -1,0 +1,706 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <!-- DataTables -->
+    <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'libs/datatables.net-select-bs4/css/select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+    
+    <style>
+        .selected {
+            background-color: #e3f2fd !important;
+        }
+        .action-buttons {
+            margin-bottom: 15px;
+        }
+        .action-buttons .btn {
+            margin-right: 5px;
+        }
+        #selected-count {
+            font-weight: bold;
+            color: #0d6efd;
+        }
+    </style>
+{% endblock extra_css %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Card Header avec titre et actions -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">
+                        <i class="mdi mdi-printer-settings text-primary me-2"></i>
+                        Gestion Pool LPN - Impression
+                    </h4>
+                    <div>
+                        <a href="{% url 'generer_lpn_preimpression' %}" class="btn btn-outline-primary btn-sm me-2">
+                            <i class="mdi mdi-qrcode-plus me-1"></i> Générer LPN
+                        </a>
+                        <a href="{% url 'rangement' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="mdi mdi-arrow-left me-1"></i> Retour
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div id="alert-container"></div>
+
+                <!-- Actions en masse -->
+                <div class="action-buttons">
+                    <div class="d-flex align-items-center">
+                        <span class="me-3">
+                            <strong id="selected-count">0</strong> LPN sélectionné(s)
+                        </span>
+                        <div class="btn-group me-2">
+                            <button type="button" class="btn btn-primary btn-sm dropdown-toggle" id="btn-exporter-selection" disabled data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="mdi mdi-download me-1"></i> Exporter la sélection
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item exporter-selection-format" href="#" data-format="ZPL">
+                                    <i class="mdi mdi-printer me-2"></i>Exporter en ZPL
+                                </a></li>
+                                <li><a class="dropdown-item exporter-selection-format" href="#" data-format="PDF">
+                                    <i class="mdi mdi-file-pdf-box me-2"></i>Exporter en PDF
+                                </a></li>
+                                <li><a class="dropdown-item exporter-selection-format" href="#" data-format="EPL">
+                                    <i class="mdi mdi-printer-3d me-2"></i>Exporter en EPL
+                                </a></li>
+                                <li><a class="dropdown-item exporter-selection-format" href="#" data-format="HTML">
+                                    <i class="mdi mdi-file-code me-2"></i>Exporter en HTML
+                                </a></li>
+                            </ul>
+                        </div>
+                        <button type="button" class="btn btn-success btn-sm me-2" id="btn-marquer-imprime" disabled>
+                            <i class="mdi mdi-check-circle-outline me-1"></i> Marquer comme imprimé
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-deselectionner">
+                            <i class="mdi mdi-close-circle-outline me-1"></i> Désélectionner tout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                <!-- Filtres -->
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <h5 class="card-title mb-0">
+                            <i class="mdi mdi-filter-variant me-2"></i>
+                            Filtres de recherche
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label class="form-label">Statut</label>
+                                <select class="form-select form-select-sm" id="filter-statut">
+                                    <option value="">Tous</option>
+                                    <option value="DISPONIBLE">Disponible</option>
+                                    <option value="RESERVE">Réservé</option>
+                                    <option value="AFFECTE">Affecté</option>
+                                    <option value="CONSUME">Consommé</option>
+                                    <option value="EXPIRE">Expiré</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Statut Impression</label>
+                                <select class="form-select form-select-sm" id="filter-statut-impression">
+                                    <option value="">Tous</option>
+                                    <option value="NON_IMPRIME">Non imprimé</option>
+                                    <option value="EN_IMPRESSION">En impression</option>
+                                    <option value="IMPRIME">Imprimé</option>
+                                    <option value="ERREUR_IMPRESSION">Erreur</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Source</label>
+                                <select class="form-select form-select-sm" id="filter-source">
+                                    <option value="">Toutes</option>
+                                    <option value="PRE_IMPRESSION">Pré-impression</option>
+                                    <option value="TRANSFERT">Transfert</option>
+                                    <option value="IMPORT">Import</option>
+                                    <option value="AUTRE">Autre</option>
+                                </select>
+                            </div>
+                            {% if afficher_type_unite_logistique %}
+                            <div class="col-md-2">
+                                <label class="form-label">Type UL</label>
+                                <select class="form-select form-select-sm" id="filter-type-ul">
+                                    <option value="">Tous</option>
+                                    <option value="PALETTE">Palette</option>
+                                    <option value="CARTON">Carton</option>
+                                    <option value="COLIS">Colis</option>
+                                    <option value="CONTENEUR">Conteneur</option>
+                                </select>
+                            </div>
+                            {% endif %}
+                            <div class="col-md-2">
+                                <label class="form-label">Lot Impression</label>
+                                <select class="form-control form-control-sm selectpicker" id="filter-lot" data-live-search="true" data-size="5" title="Sélectionner un lot">
+                                    <option value="">Tous</option>
+                                    {% for lot in lots_impression %}
+                                    <option value="{{ lot }}">{{ lot }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-primary btn-sm w-100 me-2" id="btn-apply-filters">
+                                    <i class="mdi mdi-filter me-1"></i> Appliquer
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres">
+                                    <i class="mdi mdi-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+        <!-- Card Tableau -->
+        <div class="card">
+            <div class="card-body">
+                <!-- Table DataTable -->
+                <table id="datatable-pool-lpn" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                    <thead>
+                        <tr>
+                            <th width="30">
+                                <input type="checkbox" id="select-all" title="Sélectionner tout">
+                            </th>
+                            <th>ID</th>
+                            <th>Code LPN</th>
+                            <th>Statut</th>
+                            <th>Statut Impression</th>
+                            <th>Source</th>
+                            {% if afficher_type_unite_logistique %}
+                            <th>Type UL</th>
+                            {% endif %}
+                            <th>Lot Impression</th>
+                            <th>Date Génération</th>
+                            <th>Date Expiration</th>
+                            <th style="display: none;">Format</th>  <!-- Colonne cachée pour le format -->
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+{% block extra_javascript %}
+    <!-- DataTables -->
+    <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+    <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+    <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+    <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+    <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+    <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+    <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+    <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Initialiser le selectpicker pour le filtre Lot Impression
+            if ($.fn.selectpicker) {
+                $('#filter-lot').selectpicker({
+                    dropupAuto: false,
+                    liveSearch: true,
+                    size: 5,
+                    width: '100%',
+                    noneResultsText: 'Aucun résultat trouvé pour {0}'
+                });
+            }
+            
+            var table = $("#datatable-pool-lpn").DataTable({
+                order: [[2, 'desc']],
+                pagingType: 'full_numbers',
+                lengthChange: true,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Tous"]],
+                processing: true,
+                serverSide: true,
+                autoWidth: false,  // Désactiver la détection automatique de largeur
+                dom: '<"top"lfB>rtip',
+                sAjaxSource: "{% url 'gestion_pool_lpn_data' %}",
+                fnServerParams: function(aoData) {
+                    // Ajouter les filtres personnalisés
+                    aoData.push({ "name": "statut", "value": $('#filter-statut').val() });
+                    aoData.push({ "name": "statut_impression", "value": $('#filter-statut-impression').val() });
+                    aoData.push({ "name": "source", "value": $('#filter-source').val() });
+                    aoData.push({ "name": "type_unite_logistique", "value": $('#filter-type-ul').val() });
+                    aoData.push({ "name": "lot_impression", "value": $('#filter-lot').val() });
+                },
+                buttons: ["copy", "excel", "pdf", "colvis"],
+                columns: [
+                    {name: "Checkbox", data: 0},
+                    {name: "ID", data: 1},
+                    {name: "Code LPN", data: 2},
+                    {name: "Statut", data: 3},
+                    {name: "Statut Impression", data: 4},
+                    {name: "Source", data: 5},
+                    {% if afficher_type_unite_logistique %}
+                    {name: "Type UL", data: 6},
+                    {name: "Lot Impression", data: 7},
+                    {name: "Date Génération", data: 8},
+                    {name: "Date Expiration", data: 9},
+                    {name: "Format", data: 10},
+                    {name: "Actions", data: 11},
+                    {% else %}
+                    {name: "Lot Impression", data: 6},
+                    {name: "Date Génération", data: 7},
+                    {name: "Date Expiration", data: 8},
+                    {name: "Format", data: 9},
+                    {name: "Actions", data: 10},
+                    {% endif %}
+                ],
+                aoColumnDefs: [
+                    {
+                        aTargets: [0],
+                        bSortable: false,
+                        bSearchable: false,
+                        mRender: function(data, type, row) {
+                            return '<input type="checkbox" class="lpn-checkbox" value="' + row[1] + '">';
+                        }
+                    },
+                    {
+                        aTargets: [3],
+                        mRender: function(data, type, row) {
+                            if (type !== 'display') return data;
+                            var badges = {
+                                'DISPONIBLE': 'bg-success',
+                                'RESERVE': 'bg-warning',
+                                'AFFECTE': 'bg-info',
+                                'CONSUME': 'bg-secondary',
+                                'EXPIRE': 'bg-danger'
+                            };
+                            var cls = badges[data] || 'bg-secondary';
+                            return '<span class="badge ' + cls + '">' + data + '</span>';
+                        }
+                    },
+                    {
+                        aTargets: [4],
+                        mRender: function(data, type, row) {
+                            if (type !== 'display') return data;
+                            var badges = {
+                                'NON_IMPRIME': 'bg-secondary',
+                                'EN_IMPRESSION': 'bg-warning',
+                                'IMPRIME': 'bg-success',
+                                'ERREUR_IMPRESSION': 'bg-danger'
+                            };
+                            var cls = badges[data] || 'bg-secondary';
+                            return '<span class="badge ' + cls + '">' + data + '</span>';
+                        }
+                    },
+                    {
+                        aTargets: [{% if afficher_type_unite_logistique %}8{% else %}7{% endif %}],
+                        mRender: function(data, type, row) {
+                            if (!data) return '';
+                            try {
+                                var date = new Date(data);
+                                if (isNaN(date.getTime())) return data;
+                                return date.toLocaleDateString('fr-FR');
+                            } catch(e) {
+                                return data;
+                            }
+                        }
+                    },
+                    {
+                        aTargets: [{% if afficher_type_unite_logistique %}9{% else %}8{% endif %}],
+                        mRender: function(data, type, row) {
+                            if (!data) return '';
+                            try {
+                                var date = new Date(data);
+                                if (isNaN(date.getTime())) return data;
+                                return date.toLocaleDateString('fr-FR');
+                            } catch(e) {
+                                return data;
+                            }
+                        }
+                    },
+                    {
+                        aTargets: [{% if afficher_type_unite_logistique %}10{% else %}9{% endif %}],
+                        visible: false  // Colonne Format cachée
+                    },
+                    {
+                        aTargets: [{% if afficher_type_unite_logistique %}11{% else %}10{% endif %}],
+                        bSortable: false,
+                        bSearchable: false,
+                        mRender: function(data, type, row) {
+                            var lpnId = row[1];
+                            // Récupérer le format depuis les données (format_etiquette est maintenant une colonne cachée)
+                            var formatIndex = {% if afficher_type_unite_logistique %}10{% else %}9{% endif %};
+                            var currentFormat = row[formatIndex] || 'ZPL';
+                            return '<div class="btn-group" role="group">' +
+                                   '<button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">' +
+                                   '<i class="mdi mdi-download"></i> Exporter' +
+                                   '</button>' +
+                                   '<ul class="dropdown-menu">' +
+                                   '<li><a class="dropdown-item exporter-lpn-format" href="#" data-lpn-id="' + lpnId + '" data-format="ZPL">' +
+                                   '<i class="mdi mdi-printer me-2"></i>Exporter en ZPL</a></li>' +
+                                   '<li><a class="dropdown-item exporter-lpn-format" href="#" data-lpn-id="' + lpnId + '" data-format="PDF">' +
+                                   '<i class="mdi mdi-file-pdf-box me-2"></i>Exporter en PDF</a></li>' +
+                                   '<li><a class="dropdown-item exporter-lpn-format" href="#" data-lpn-id="' + lpnId + '" data-format="EPL">' +
+                                   '<i class="mdi mdi-printer-3d me-2"></i>Exporter en EPL</a></li>' +
+                                   '<li><a class="dropdown-item exporter-lpn-format" href="#" data-lpn-id="' + lpnId + '" data-format="HTML">' +
+                                   '<i class="mdi mdi-file-code me-2"></i>Exporter en HTML</a></li>' +
+                                   '</ul>' +
+                                   '</div>';
+                        }
+                    }
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        orderable: false,
+                        searchable: false,
+                        render: function(data, type, row) {
+                            return '<input type="checkbox" class="lpn-checkbox" value="' + row[1] + '">';
+                        }
+                    },
+                    {
+                        targets: 3,
+                        render: function(data, type, row) {
+                            if (type !== 'display') return data;
+                            var badges = {
+                                'DISPONIBLE': 'bg-success',
+                                'RESERVE': 'bg-warning',
+                                'AFFECTE': 'bg-info',
+                                'CONSUME': 'bg-secondary',
+                                'EXPIRE': 'bg-danger'
+                            };
+                            var cls = badges[data] || 'bg-secondary';
+                            return '<span class="badge ' + cls + '">' + data + '</span>';
+                        }
+                    },
+                    {
+                        targets: 4,
+                        render: function(data, type, row) {
+                            if (type !== 'display') return data;
+                            var badges = {
+                                'NON_IMPRIME': 'bg-secondary',
+                                'EN_IMPRESSION': 'bg-warning',
+                                'IMPRIME': 'bg-success',
+                                'ERREUR_IMPRESSION': 'bg-danger'
+                            };
+                            var cls = badges[data] || 'bg-secondary';
+                            return '<span class="badge ' + cls + '">' + data + '</span>';
+                        }
+                    },
+                    {
+                        targets: {% if afficher_type_unite_logistique %}8{% else %}7{% endif %},
+                        render: function(data, type, row) {
+                            if (!data) return '';
+                            try {
+                                var date = new Date(data);
+                                if (isNaN(date.getTime())) return data;
+                                return date.toLocaleDateString('fr-FR');
+                            } catch(e) {
+                                return data;
+                            }
+                        }
+                    },
+                    {
+                        targets: {% if afficher_type_unite_logistique %}9{% else %}8{% endif %},
+                        render: function(data, type, row) {
+                            if (!data) return '';
+                            try {
+                                var date = new Date(data);
+                                if (isNaN(date.getTime())) return data;
+                                return date.toLocaleDateString('fr-FR');
+                            } catch(e) {
+                                return data;
+                            }
+                        }
+                    },
+                    {
+                        targets: {% if afficher_type_unite_logistique %}10{% else %}9{% endif %},
+                        visible: false  // Colonne Format cachée
+                    },
+                    {
+                        targets: {% if afficher_type_unite_logistique %}11{% else %}10{% endif %},
+                        orderable: false,
+                        searchable: false,
+                        render: function(data, type, row) {
+                            var lpnId = row[1];
+                            // Récupérer le format depuis les données (format_etiquette est maintenant une colonne cachée)
+                            var formatIndex = {% if afficher_type_unite_logistique %}10{% else %}9{% endif %};
+                            var currentFormat = row[formatIndex] || 'ZPL';
+                            return '<div class="btn-group" role="group">' +
+                                   '<button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">' +
+                                   '<i class="mdi mdi-download"></i> Exporter' +
+                                   '</button>' +
+                                   '<ul class="dropdown-menu">' +
+                                   '<li><a class="dropdown-item exporter-lpn-format" href="#" data-lpn-id="' + lpnId + '" data-format="ZPL">' +
+                                   '<i class="mdi mdi-printer me-2"></i>Exporter en ZPL</a></li>' +
+                                   '<li><a class="dropdown-item exporter-lpn-format" href="#" data-lpn-id="' + lpnId + '" data-format="PDF">' +
+                                   '<i class="mdi mdi-file-pdf-box me-2"></i>Exporter en PDF</a></li>' +
+                                   '<li><a class="dropdown-item exporter-lpn-format" href="#" data-lpn-id="' + lpnId + '" data-format="EPL">' +
+                                   '<i class="mdi mdi-printer-3d me-2"></i>Exporter en EPL</a></li>' +
+                                   '<li><a class="dropdown-item exporter-lpn-format" href="#" data-lpn-id="' + lpnId + '" data-format="HTML">' +
+                                   '<i class="mdi mdi-file-code me-2"></i>Exporter en HTML</a></li>' +
+                                   '</ul>' +
+                                   '</div>';
+                        }
+                    }
+                ],
+                language: {
+                    paginate: {
+                        previous: "<i class='mdi mdi-chevron-left'></i>",
+                        next: "<i class='mdi mdi-chevron-right'></i>"
+                    }
+                },
+                drawCallback: function() {
+                    $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+                    updateSelectedCount();
+                }
+            });
+
+            // Sélection multiple
+            var selectedIds = new Set();
+
+            function updateSelectedCount() {
+                var count = selectedIds.size;
+                $('#selected-count').text(count);
+                $('#btn-marquer-imprime').prop('disabled', count === 0);
+                $('#btn-exporter-selection').prop('disabled', count === 0);
+            }
+
+            // Select all
+            $('#select-all').on('change', function() {
+                var checked = $(this).prop('checked');
+                $('.lpn-checkbox').prop('checked', checked).each(function() {
+                    var id = $(this).val();
+                    if (checked) {
+                        selectedIds.add(id);
+                        $(this).closest('tr').addClass('selected');
+                    } else {
+                        selectedIds.delete(id);
+                        $(this).closest('tr').removeClass('selected');
+                    }
+                });
+                updateSelectedCount();
+            });
+
+            // Individual checkbox
+            $(document).on('change', '.lpn-checkbox', function() {
+                var id = $(this).val();
+                if ($(this).prop('checked')) {
+                    selectedIds.add(id);
+                    $(this).closest('tr').addClass('selected');
+                } else {
+                    selectedIds.delete(id);
+                    $(this).closest('tr').removeClass('selected');
+                    $('#select-all').prop('checked', false);
+                }
+                updateSelectedCount();
+            });
+
+            // Désélectionner tout
+            $('#btn-deselectionner').on('click', function() {
+                selectedIds.clear();
+                $('.lpn-checkbox').prop('checked', false);
+                $('#select-all').prop('checked', false);
+                $('tr').removeClass('selected');
+                updateSelectedCount();
+            });
+
+            // Appliquer filtres
+            $('#btn-apply-filters').on('click', function() {
+                table.ajax.reload();
+            });
+            
+            // Réinitialiser les filtres
+            $('#btn-reset-filters').on('click', function() {
+                // Réinitialiser tous les champs de filtre
+                $('#filter-statut').val('');
+                $('#filter-statut-impression').val('');
+                $('#filter-source').val('');
+                $('#filter-type-ul').val('');
+                
+                // Réinitialiser le selectpicker correctement
+                if ($.fn.selectpicker) {
+                    var $filterLot = $('#filter-lot');
+                    if ($filterLot.hasClass('selectpicker')) {
+                        // Détruire le selectpicker existant
+                        $filterLot.selectpicker('destroy');
+                    }
+                    // Réinitialiser la valeur
+                    $filterLot.val('');
+                    // Réinitialiser le selectpicker
+                    $filterLot.selectpicker({
+                        dropupAuto: false,
+                        liveSearch: true,
+                        size: 5,
+                        width: '100%',
+                        noneSelectedText: 'Sélectionner un lot'
+                    });
+                } else {
+                    $('#filter-lot').val('');
+                }
+                
+                // Recharger le tableau avec les filtres réinitialisés
+                table.ajax.reload();
+            });
+            
+            // Exporter un LPN individuel
+            $(document).on('click', '.exporter-lpn-format', function(e) {
+                e.preventDefault();
+                var lpnId = $(this).data('lpn-id');
+                var format = $(this).data('format');
+                
+                // Exporter directement le LPN
+                window.location.href = '/master/gestion-pool-lpn/exporter-lpn/' + lpnId + '/?format=' + format;
+            });
+            
+            // Exporter la sélection
+            $(document).on('click', '.exporter-selection-format', function(e) {
+                e.preventDefault();
+                
+                if (selectedIds.size === 0) {
+                    showAlert('warning', 'Veuillez sélectionner au moins un LPN');
+                    return;
+                }
+                
+                var format = $(this).data('format');
+                
+                // Créer un formulaire pour télécharger le fichier
+                var form = $('<form>', {
+                    'method': 'POST',
+                    'action': "{% url 'exporter_selection' %}"
+                });
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': 'csrfmiddlewaretoken',
+                    'value': $('[name=csrfmiddlewaretoken]').val() || getCookie('csrftoken')
+                }));
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': 'lpn_ids',
+                    'value': JSON.stringify(Array.from(selectedIds))
+                }));
+                
+                form.append($('<input>', {
+                    'type': 'hidden',
+                    'name': 'format',
+                    'value': format
+                }));
+                
+                // Utiliser AJAX pour télécharger le fichier
+                $.ajax({
+                    url: "{% url 'exporter_selection' %}",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        lpn_ids: Array.from(selectedIds),
+                        format: format
+                    }),
+                    headers: {
+                        'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val() || getCookie('csrftoken')
+                    },
+                    xhrFields: {
+                        responseType: 'blob'
+                    },
+                    success: function(blob, status, xhr) {
+                        // Créer un lien de téléchargement
+                        var url = window.URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = url;
+                        
+                        // Déterminer l'extension du fichier
+                        var extension = format.toLowerCase();
+                        if (format === 'ZPL' || format === 'EPL') {
+                            extension = format.toLowerCase();
+                        }
+                        
+                        a.download = 'lpn_selection.' + extension;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        window.URL.revokeObjectURL(url);
+                        
+                        showAlert('success', selectedIds.size + ' LPN(s) exporté(s) en ' + format);
+                    },
+                    error: function(xhr) {
+                        var error = xhr.responseJSON ? xhr.responseJSON.message : 'Erreur lors de l\'export';
+                        showAlert('danger', error);
+                    }
+                });
+            });
+            
+            // Marquer comme imprimé
+            $('#btn-marquer-imprime').on('click', function() {
+                if (!confirm('Êtes-vous sûr de vouloir marquer ' + selectedIds.size + ' LPN comme imprimés ?')) {
+                    return;
+                }
+
+                var formData = {
+                    lpn_ids: Array.from(selectedIds),
+                    imprimante: null
+                };
+
+                $.ajax({
+                    url: "{% url 'marquer_imprime' %}",
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    headers: {
+                        'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val() || getCookie('csrftoken')
+                    },
+                    success: function(response) {
+                        showAlert('success', response.message);
+                        selectedIds.clear();
+                        $('.lpn-checkbox').prop('checked', false);
+                        $('#select-all').prop('checked', false);
+                        updateSelectedCount();
+                        table.ajax.reload();
+                    },
+                    error: function(xhr) {
+                        var error = xhr.responseJSON ? xhr.responseJSON.message : 'Erreur lors du marquage';
+                        showAlert('danger', error);
+                    }
+                });
+            });
+
+            // Fonction pour afficher les alertes
+            function showAlert(type, message) {
+                var alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+                var icon = type === 'success' ? 'mdi-check-circle-outline' : 'mdi-alert-circle';
+                var html = '<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+                           '<i class="mdi ' + icon + ' me-2"></i>' + message +
+                           '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+                $('#alert-container').html(html);
+                setTimeout(function() {
+                    $('#alert-container').fadeOut();
+                }, 5000);
+            }
+
+            // Fonction pour récupérer le cookie CSRF
+            function getCookie(name) {
+                var cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    var cookies = document.cookie.split(';');
+                    for (var i = 0; i < cookies.length; i++) {
+                        var cookie = jQuery.trim(cookies[i]);
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+        });
+    </script>
+{% endblock extra_javascript %}
+

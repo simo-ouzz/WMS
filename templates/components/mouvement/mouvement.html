@@ -1,0 +1,837 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+        
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        
+        <!-- Masquer le header généré par base.html pour cette page -->
+        <style>
+            .container-fluid > .row:first-child {
+                display: none !important;
+            }
+        </style>
+
+{% endblock extra_css %}
+
+{% block content %}                        
+<div class="row">
+    <div class="col-12">
+        <!-- Page Header Ultra-Compact (Une seule ligne) -->
+        <div class="row mb-1" style="margin-top: -0.5rem;">
+            <div class="col-12">
+                <div class="page-title-box d-flex align-items-center justify-content-between flex-wrap gap-2 py-1" style="min-height: 36px;">
+                    <!-- Partie gauche: Titre + Breadcrumbs fusionnés -->
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 class="mb-0" style="font-size: 15px; font-weight: 600; line-height: 1.2;">Historique des Mouvements de Stock</h5>
+                        <span class="text-muted" style="font-size: 12px;">|</span>
+                        <ol class="breadcrumb m-0" style="font-size: 12px; line-height: 1.2;">
+                            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" style="text-decoration: none;">Accueil</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'mouvement' %}" style="text-decoration: none;">Mouvements</a></li>
+                            <li class="breadcrumb-item active">Historique</li>
+                        </ol>
+                        <span class="text-muted" style="font-size: 12px;">|</span>
+                        <span class="text-muted" style="font-size: 12px;">WMS > Mouvements</span>
+                    </div>
+                    <!-- Partie droite: Bouton toggle -->
+                    <div class="d-flex align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="toggle-kpi-actions" title="Masquer/Afficher KPI et Actions" style="padding: 3px 8px; min-height: 28px;">
+                            <i class="mdi mdi-eye" id="toggle-icon" style="font-size: 15px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section KPI Compacte (Masquable) -->
+        <div class="row mb-2" id="kpi-actions-section">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body py-2">
+                        <div class="row align-items-center g-2">
+                            <!-- KPI Stats Compact -->
+                            <div class="col-12">
+                                <div class="row g-2">
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-primary rounded">
+                                            <span class="avatar-title rounded-circle bg-primary text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-chart-line font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-total-mouvements" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Total</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-success rounded">
+                                            <span class="avatar-title rounded-circle bg-success text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-arrow-down-bold font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-entrees" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Entrées</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-danger rounded">
+                                            <span class="avatar-title rounded-circle bg-danger text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-arrow-up-bold font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-sorties" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Sorties</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-info rounded">
+                                            <span class="avatar-title rounded-circle bg-info text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-swap-horizontal font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-transferts" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Transferts</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-warning rounded">
+                                            <span class="avatar-title rounded-circle bg-warning text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-cellphone font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-transferts-mobiles" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Transferts Mobiles</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-secondary rounded">
+                                            <span class="avatar-title rounded-circle bg-secondary text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="mdi mdi-package-variant font-size-14"></i>
+                                            </span>
+                                            <div>
+                                                <div class="fw-bold" id="kpi-quantite-totale" style="font-size: 16px; line-height: 1;">-</div>
+                                                <small class="text-muted" style="font-size: 11px;">Quantité Totale</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtres Compact -->
+        <div class="row mb-2">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-light py-2">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h6 class="card-title mb-0" style="font-size: 14px;">
+                                <i class="mdi mdi-filter-variant me-1"></i>
+                                Filtres de recherche
+                            </h6>
+                            <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#filtresAvancesMouvement" aria-expanded="false" aria-controls="filtresAvancesMouvement">
+                                <small><i class="mdi mdi-chevron-down me-1"></i>Filtres avancés</small>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body py-2">
+                        <!-- Filtres Primaires (Toujours visibles) -->
+                        <div class="row g-2 mb-2">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold"><i class="mdi mdi-tag-outline me-1"></i>Référence Article</label>
+                        <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-reference" placeholder="Rechercher...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold"><i class="mdi mdi-map-marker-outline me-1"></i>Emplacement</label>
+                        <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-emplacement" placeholder="Rechercher...">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold"><i class="mdi mdi-calendar-outline me-1"></i>Date début</label>
+                        <input type="date" class="form-control form-control-sm border-primary filter-primary" id="filter-date-debut">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold"><i class="mdi mdi-calendar-outline me-1"></i>Date fin</label>
+                        <input type="date" class="form-control form-control-sm border-primary filter-primary" id="filter-date-fin">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-primary btn-sm w-100 me-2" id="btn-apply-filters" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                            <i class="mdi mdi-filter me-1"></i> Appliquer
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                            <i class="mdi mdi-refresh"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filtres Secondaires (Collapsible) -->
+                <div class="mb-3">
+                    <button class="btn btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#filtresSecondairesMouvement" aria-expanded="false" aria-controls="filtresSecondairesMouvement">
+                        <i class="mdi mdi-chevron-down me-1"></i> <small>Filtres secondaires</small>
+                    </button>
+                    <div class="collapse mt-2" id="filtresSecondairesMouvement">
+                        <div class="row g-2">
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Désignation</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-designation" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Famille</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-famille" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Type Mouvement</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-type-mouvement" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Emplacement Source</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-emplacement-source" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Opérateur</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-operateur" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Quantité min</small></label>
+                                <input type="number" class="form-control form-control-sm" id="filter-quantite-min" placeholder="Min...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Quantité max</small></label>
+                                <input type="number" class="form-control form-control-sm" id="filter-quantite-max" placeholder="Max...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Catégorie</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-categorie" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>N° Lot</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-n-lot" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>DLC début</small></label>
+                                <input type="date" class="form-control form-control-sm" id="filter-dlc-debut">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>DLC fin</small></label>
+                                <input type="date" class="form-control form-control-sm" id="filter-dlc-fin">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filtres Avancés (Collapsible) -->
+                <div class="collapse mt-2" id="filtresAvancesMouvement">
+                        <div class="row g-2">
+                            <div class="col-md-2">
+                                <label class="form-label"><small>ID</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-id" placeholder="ID...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>CAB</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-cab" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Compte</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-compte" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>LPN</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-lpn" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Réception</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-reception" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><small>Commande</small></label>
+                                <input type="text" class="form-control form-control-sm" id="filter-commande" placeholder="Rechercher...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body py-1">
+                <!-- Conteneur personnalisé pour header DataTables sur une ligne -->
+                <div id="datatable-buttons5-header-custom" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2" style="min-height: 32px;">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h6 class="mb-0" style="font-size: 14px; font-weight: 600;">Historique des Mouvements de Stock</h6>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                <table id="datatable-buttons5" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                    <thead>
+                        
+                    <tr>
+                        <th>ID</th>
+                        <th>Transfert Mobile</th>
+                        <th>Référence Article</th>
+                        <th>Désignation</th>
+                        <th>Famille</th>
+                        <th>CAB</th>
+                        <th>COMPTE</th>
+                        <th>Quantité</th>
+                        <th>Catégorie</th>
+                        <th>Type Mouvement</th>
+                        <th>N° Lot</th>
+                        <th>DLC</th>
+                        <th>Emplacement</th>
+                        <th>Emplacement Source</th>
+                        <th>LPN</th>
+                        <th>Réception/Commande</th>
+                        <th>Statut Commande/Réception</th>
+                        <th>Date</th>
+                        <th>Opérateur</th>
+                       
+                        
+                    </tr>
+                    </thead>
+
+
+                    <tbody>
+                        
+                    
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div> <!-- end col -->
+</div> 
+
+                        
+{% endblock content %}	
+
+{% block extra_javascript %}
+
+        <!-- Required datatable js -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        <script>
+            // Function to load KPI data
+            function loadKPIData() {
+                $.ajax({
+                    url: '/mouvement/kpi-data/',
+                    method: 'GET',
+                    dataType: 'json',
+                    success: function(data) {
+                        if (data.status === 'success') {
+                            // Mise à jour des KPI
+                            $('#kpi-total-mouvements').text(data.total_mouvements || 0);
+                            $('#kpi-entrees').text(data.entrees || 0);
+                            $('#kpi-sorties').text(data.sorties || 0);
+                            $('#kpi-transferts').text(data.transferts || 0);
+                            $('#kpi-transferts-mobiles').text(data.transferts_mobiles || 0);
+                            $('#kpi-quantite-totale').text(data.quantite_totale || 0);
+                            
+                            // Quantités par type
+                            $('#kpi-quantite-entrees').text((data.quantite_entrees || 0) + ' unités');
+                            $('#kpi-quantite-sorties').text((data.quantite_sorties || 0) + ' unités');
+                            $('#kpi-quantite-transferts').text((data.quantite_transferts || 0) + ' unités');
+                        } else {
+                            console.log('Erreur dans les données KPI:', data.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.log('Erreur lors du chargement des KPI:', error);
+                        // Valeurs par défaut
+                        $('#kpi-total-mouvements').text('0');
+                        $('#kpi-entrees').text('0');
+                        $('#kpi-sorties').text('0');
+                        $('#kpi-transferts').text('0');
+                        $('#kpi-transferts-mobiles').text('0');
+                        $('#kpi-quantite-totale').text('0');
+                    }
+                });
+            }
+            
+            $(document).ready(function() {
+                // Load KPI data on page load
+                loadKPIData();
+                
+                // Refresh KPI data every 30 seconds
+                setInterval(loadKPIData, 30000);
+                
+                // Toggle KPI/Actions section
+                $('#toggle-kpi-actions').on('click', function() {
+                    const section = $('#kpi-actions-section');
+                    const icon = $('#toggle-icon');
+                    if (section.is(':visible')) {
+                        section.slideUp(300);
+                        icon.removeClass('mdi-eye').addClass('mdi-eye-off');
+                        // Sauvegarder la préférence
+                        localStorage.setItem('mouvement-kpi-hidden', 'true');
+                    } else {
+                        section.slideDown(300);
+                        icon.removeClass('mdi-eye-off').addClass('mdi-eye');
+                        localStorage.setItem('mouvement-kpi-hidden', 'false');
+                    }
+                });
+                
+                // Restaurer l'état masqué si nécessaire
+                if (localStorage.getItem('mouvement-kpi-hidden') === 'true') {
+                    $('#kpi-actions-section').hide();
+                    $('#toggle-icon').removeClass('mdi-eye').addClass('mdi-eye-off');
+                }
+                
+                $("#datatable").DataTable({ language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } }, drawCallback: function() { $(".dataTables_paginate > .pagination").addClass("pagination-rounded") } });
+                var a = $("#datatable-buttons5").DataTable({
+                    order: [[17, 'desc']], // Date à l'index 17 (colonne 17 dans le tableau HTML après ajout de la colonne Transfert Mobile)
+                    pagingType: 'full_numbers',
+                    lengthChange: true,
+                    lengthMenu: [[10, 25, 50, 100, 100000000], [10, 25, 50, 100, "All"]],
+                    stateSave: true,
+                    processing: true,
+                    serverSide: true,
+                    dom: '<"top"lfB>rtip',
+                    sAjaxSource: "/mouvement/mouvement_list/",
+                    
+                    initComplete: function() {
+                        // Réorganiser les éléments DataTables sur une seule ligne
+                        setTimeout(function() {
+                            const wrapper = $('#datatable-buttons5_wrapper');
+                            const customHeader = $('#datatable-buttons5-header-custom');
+                            const topRow = wrapper.find('.row:first');
+                            
+                            if (customHeader.length) {
+                                const lengthDiv = wrapper.find('.dataTables_length');
+                                const filterDiv = wrapper.find('.dataTables_filter');
+                                const buttonsDiv = wrapper.find('.dt-buttons');
+                                
+                                if (lengthDiv.length) {
+                                    lengthDiv.appendTo(customHeader);
+                                }
+                                if (filterDiv.length) {
+                                    filterDiv.appendTo(customHeader);
+                                }
+                                if (buttonsDiv.length) {
+                                    buttonsDiv.appendTo(customHeader);
+                                }
+                                
+                                if (topRow.length && topRow.children().length === 0) {
+                                    topRow.hide();
+                                }
+                            }
+                        }, 50);
+                    },
+                    fnServerParams: function(aoData) {
+                        // Ajouter tous les filtres personnalisés
+                        aoData.push({ "name": "id", "value": $('#filter-id').val() });
+                        aoData.push({ "name": "reference", "value": $('#filter-reference').val() });
+                        aoData.push({ "name": "designation", "value": $('#filter-designation').val() });
+                        aoData.push({ "name": "famille", "value": $('#filter-famille').val() });
+                        aoData.push({ "name": "cab", "value": $('#filter-cab').val() });
+                        aoData.push({ "name": "compte", "value": $('#filter-compte').val() });
+                        aoData.push({ "name": "quantite_min", "value": $('#filter-quantite-min').val() });
+                        aoData.push({ "name": "quantite_max", "value": $('#filter-quantite-max').val() });
+                        aoData.push({ "name": "categorie", "value": $('#filter-categorie').val() });
+                        aoData.push({ "name": "type_mouvement", "value": $('#filter-type-mouvement').val() });
+                        aoData.push({ "name": "n_lot", "value": $('#filter-n-lot').val() });
+                        aoData.push({ "name": "dlc_debut", "value": $('#filter-dlc-debut').val() });
+                        aoData.push({ "name": "dlc_fin", "value": $('#filter-dlc-fin').val() });
+                        aoData.push({ "name": "emplacement", "value": $('#filter-emplacement').val() });
+                        aoData.push({ "name": "emplacement_source", "value": $('#filter-emplacement-source').val() });
+                        aoData.push({ "name": "lpn", "value": $('#filter-lpn').val() });
+                        aoData.push({ "name": "reception", "value": $('#filter-reception').val() });
+                        aoData.push({ "name": "commande", "value": $('#filter-commande').val() });
+                        aoData.push({ "name": "date_debut", "value": $('#filter-date-debut').val() });
+                        aoData.push({ "name": "date_fin", "value": $('#filter-date-fin').val() });
+                        aoData.push({ "name": "operateur", "value": $('#filter-operateur').val() });
+                    },
+                    buttons: ["copy", "excel", "pdf", "colvis"],
+                    columns: [
+                        {name: "ID", data: 0},  // ID en premier
+                        {name: "Transfert Mobile", data: 20},  // Nouvelle colonne Transfert Mobile
+                        {name: "Référence Article", data: 1},
+                        {name: "Désignation", data: 2},
+                        {name: "Famille", data: 3},
+                        {name: "CAB", data: 4},  // Nouvelle colonne CAB
+                        {name: "COMPTE", data: 5},  // Nouvelle colonne COMPTE
+                        {name: "Quantité", data: 6},  // Index ajusté
+                        {name: "Catégorie", data: 7},  // Index ajusté
+                        {name: "Type Mouvement", data: 8},  // Index ajusté
+                        {name: "N° Lot", data: 9},  // Index ajusté
+                        {name: "DLC", data: 10},  // Index ajusté
+                        {name: "Emplacement", data: 11},  // Index ajusté
+                        {name: "Emplacement Source", data: 12},  // Index ajusté
+                        {name: "LPN", data: 13},  // Index ajusté
+                        {name: "Réception/Commande", data: 14},  // Index ajusté
+                        {name: "Statut Commande/Réception", data: 16},  // Index corrigé (affiche row[16] et row[17] pour les statuts)
+                        {name: "Date", data: 18},  // Index corrigé (colonne 18 dans la vue)
+                        {name: "Opérateur", data: 19},  // Index corrigé (colonne 19 dans la vue)
+                        
+                    ],
+            
+                    language: {
+                        paginate: { previous: "<i class='mdi mdi-chevron-left'></i>", next: "<i class='mdi mdi-chevron-right'></i>" }
+                    },
+                    drawCallback: function () {
+                        $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+                        
+                        // Réappliquer après chaque draw
+                        const wrapper = $('#datatable-buttons5_wrapper');
+                        const customHeader = $('#datatable-buttons5-header-custom');
+                        const topRow = wrapper.find('.row:first');
+                        
+                        if (customHeader.length && topRow.is(':visible')) {
+                            const lengthDiv = wrapper.find('.dataTables_length');
+                            const filterDiv = wrapper.find('.dataTables_filter');
+                            const buttonsDiv = wrapper.find('.dt-buttons');
+                            
+                            if (lengthDiv.parent().is(topRow)) {
+                                lengthDiv.appendTo(customHeader);
+                            }
+                            if (filterDiv.parent().is(topRow)) {
+                                filterDiv.appendTo(customHeader);
+                            }
+                            if (buttonsDiv.parent().is(topRow)) {
+                                buttonsDiv.appendTo(customHeader);
+                            }
+                            
+                            if (topRow.children().length === 0) {
+                                topRow.hide();
+                            }
+                        }
+                    },
+                    
+                    columnDefs: [
+                        {
+                            targets: 0,  // ID
+                            render: function (data, type, row) {
+                                return '<span class="badge bg-dark">#' + data + '</span>';
+                            }
+                        },
+                        {
+                            targets: 1,  // Nouvelle colonne Transfert Mobile
+                            render: function (data, type, row) {
+                                if (type !== 'display') return data || '';
+                                
+                                // row[20] = transfert_mobile__id (colonne 20 dans la vue)
+                                // row[8] = type_mouvement (colonne 8 dans la vue)
+                                // row[21] = transfert_mobile__statut_transfert (colonne 21 dans la vue)
+                                // row[22] = transfert_mobile__is_lpn_transfert (colonne 22 dans la vue)
+                                
+                                if (!data || row[8] !== 'TRANSFERT') return '-';
+                                
+                                // Badge avec icône mobile
+                                var transfertId = data;
+                                var statutTransfert = row[21] || 'N/A';
+                                var isLpn = row[22] || false;
+                                
+                                var badgeClass = 'bg-warning'; // En cours par défaut
+                                var badgeText = 'Mobile';
+                                var icon = 'mdi-cellphone';
+                                
+                                if (statutTransfert === 'Transferer') {
+                                    badgeClass = 'bg-success';
+                                    badgeText = 'Finalisé';
+                                } else if (statutTransfert === 'Annuler') {
+                                    badgeClass = 'bg-danger';
+                                    badgeText = 'Annulé';
+                                } else if (statutTransfert === 'En cours') {
+                                    badgeClass = 'bg-warning';
+                                    badgeText = 'En cours';
+                                }
+                                
+                                var typeBadge = isLpn ? 
+                                    '<span class="badge bg-info ms-1">LPN</span>' : 
+                                    '<span class="badge bg-primary ms-1">Article</span>';
+                                
+                                return '<span class="badge ' + badgeClass + '" title="Transfert Mobile ID: ' + transfertId + '">' +
+                                       '<i class="mdi ' + icon + '"></i> ' + badgeText + '</span>' + typeBadge;
+                            }
+                        },
+                        {
+                            targets: 2,  // Désignation
+                            render: function (data, type, row) {
+                                if (type !== 'display') return data;
+                                if (!data) return '';
+                                var safe = data.replace(/"/g, '&quot;');
+                                var truncated = data.length > 30 ? data.substring(0, 30) + '...' : data;
+                                var readLink = data.length > 30 ? ' <a href="#" class="designation-read" data-full="' + safe + '">(lire)</a>' : '';
+                                return '<span class="designation-cell" style="display:inline-block;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + safe + '">' + truncated + '</span>' + readLink;
+                            }
+                        },
+                        {
+                            targets: 4,  // CAB
+                            render: function (data, type, row) {
+                                return data || '-';
+                            }
+                        },
+                        {
+                            targets: 5,  // COMPTE
+                            render: function (data, type, row) {
+                                if (data) {
+                                    return '<span class="badge bg-secondary">' + data + '</span>';
+                                }
+                                return '-';
+                            }
+                        },
+                        {
+                            targets: 7,  // Catégorie (index ajusté +2)
+                            render: function (data, type, row) {
+                                if (data === 'EXTERNE') {
+                                    return '<span class="badge bg-secondary">Externe</span>';
+                                } else if (data === 'INTERNE') {
+                                    return '<span class="badge bg-primary">Interne</span>';
+                                }
+                                return data || '-';
+                            }
+                        },
+                        {
+                            targets: 9,  // Type Mouvement (index ajusté car nouvelle colonne ajoutée)
+                            render: function (data, type, row) {
+                                // row[20] = transfert_mobile__id (colonne 20 dans la vue)
+                                var isMobile = row[20] !== null && row[20] !== undefined;
+                                var mobileIcon = isMobile ? '<i class="mdi mdi-cellphone me-1"></i>' : '';
+                                
+                                if (data === 'ENTREE') {
+                                    return '<span class="badge bg-success">' + mobileIcon + 'Entrée</span>';
+                                } else if (data === 'SORTIE') {
+                                    return '<span class="badge bg-danger">' + mobileIcon + 'Sortie</span>';
+                                } else if (data === 'TRANSFERT') {
+                                    var badgeClass = isMobile ? 'bg-info' : 'bg-secondary';
+                                    var mobileBadge = isMobile ? '<span class="badge bg-warning ms-1">Mobile</span>' : '';
+                                    return '<span class="badge ' + badgeClass + '">' + mobileIcon + 'Transfert</span>' + mobileBadge;
+                                }
+                                return data || '-';
+                            }
+                        },
+                        {
+                            targets: 10,  // DLC (index ajusté +2)
+                            render: function (data, type, row) {
+                                if (!data) return '-';
+                                try {
+                                    var date = new Date(data);
+                                    if (isNaN(date.getTime())) {
+                                        return data;
+                                    }
+                                    var year = date.getFullYear();
+                                    var month = String(date.getMonth() + 1).padStart(2, '0');
+                                    var day = String(date.getDate()).padStart(2, '0');
+                                    return day + '/' + month + '/' + year;
+                                } catch (e) {
+                                    return data;
+                                }
+                            }
+                        },
+                        {
+                            targets: 11,  // Emplacement (index ajusté +2)
+                            render: function (data, type, row) {
+                                // Colonne Emplacement : affiche emplacement_code pour tous les types
+                                // Pour TRANSFERT, c'est l'emplacement destination
+                                // Pour ENTREE/SORTIE, c'est l'emplacement normal
+                                return data || '-';
+                            }
+                        },
+                        {
+                            targets: 13,  // Emplacement Source (index ajusté car nouvelle colonne ajoutée)
+                            render: function (data, type, row) {
+                                // Colonne Emplacement Source : affiche uniquement pour TRANSFERT
+                                if (row[8] === 'TRANSFERT') {  // Type mouvement à l'index 8 dans la vue
+                                    return data || '-';
+                                }
+                                return '-';
+                            }
+                        },
+                        {
+                            targets: 14,  // LPN (index ajusté car nouvelle colonne ajoutée)
+                            render: function (data, type, row) {
+                                // Colonne LPN : affiche le License Plate Number
+                                if (data) {
+                                    return '<span class="badge bg-primary">' + data + '</span>';
+                                }
+                                return '-';
+                            }
+                        },
+                        {
+                            targets: 15,  // Réception/Commande (index ajusté car nouvelle colonne ajoutée)
+                            render: function (data, type, row) {
+                                // Colonne Réception/Commande : affiche selon le type de mouvement
+                                // data = row[14] = reference_reception__reference_reception (colonne 14 de la vue)
+                                // row[15] = reference_commande__n_commande (colonne 15 de la vue)
+                                var typeMvt = row[8]; // Type mouvement à l'index 8 maintenant
+                                var refReception = data; // data est déjà row[14] pour cette colonne
+                                var refCommande = row[15];  // Référence commande à l'index 15
+                                
+                                if (typeMvt === 'ENTREE' && refReception) {
+                                    return '<span class="badge bg-info">Réception: ' + refReception + '</span>';
+                                } else if (typeMvt === 'SORTIE' && refCommande) {
+                                    return '<span class="badge bg-warning">Commande: ' + refCommande + '</span>';
+                                } else if (typeMvt === 'TRANSFERT') {
+                                    return '<span class="badge bg-secondary">Transfert</span>';
+                                }
+                                return '-';
+                            }
+                        },
+                        {
+                            targets: 16,  // Statut Commande/Réception (colonne 16 dans le tableau HTML après ajout de la colonne)
+                            render: function (data, type, row) {
+                                // Dans la vue, les colonnes sont :
+                                // 14: reference_reception__reference_reception
+                                // 15: reference_commande__n_commande
+                                // 16: reference_reception__statut_reception
+                                // 17: reference_commande__statut_commande
+                                // Dans le tableau JavaScript row[], l'index correspond à l'ordre des colonnes dans columns[]
+                                // row[16] = reference_reception__statut_reception (colonne 16 de la vue)
+                                // row[17] = reference_commande__statut_commande (colonne 17 de la vue)
+                                var typeMvt = row[8]; // Type mouvement à l'index 8 dans la vue
+                                var statutReception = row[16]; // Statut réception à l'index 16 dans la vue
+                                var statutCommande = row[17];  // Statut commande à l'index 17 dans la vue
+                                
+                                if (typeMvt === 'ENTREE' && statutReception) {
+                                    // Badge selon le statut de réception
+                                    var badgeClass = 'bg-secondary';
+                                    if (statutReception === 'Cloturer') badgeClass = 'bg-success';
+                                    else if (statutReception === 'En cours') badgeClass = 'bg-warning';
+                                    else if (statutReception === 'Archiver') badgeClass = 'bg-dark';
+                                    return '<span class="badge ' + badgeClass + '">Réception: ' + statutReception + '</span>';
+                                } else if (typeMvt === 'SORTIE' && statutCommande) {
+                                    // Badge selon le statut de commande
+                                    var badgeClass = 'bg-secondary';
+                                    if (statutCommande === 'Livrer' || statutCommande === 'Preparer') badgeClass = 'bg-success';
+                                    else if (statutCommande === 'En cours' || statutCommande === 'En Preparation') badgeClass = 'bg-warning';
+                                    else if (statutCommande === 'Archiver') badgeClass = 'bg-dark';
+                                    return '<span class="badge ' + badgeClass + '">Commande: ' + statutCommande + '</span>';
+                                } else if (typeMvt === 'TRANSFERT') {
+                                    return '<span class="badge bg-secondary">-</span>';
+                                }
+                                return '-';
+                            }
+                        },
+                        {
+                            targets: 17,  // Date (colonne 17 dans le tableau HTML après ajout de la colonne)
+                            render: function (data, type, row) {
+                                // data correspond à row[18] (colonne date dans la vue)
+                                if (!data) return '-';
+                                try {
+                                    var date = new Date(data);
+                                    if (isNaN(date.getTime())) {
+                                        return data;
+                                    }
+                                    var year = date.getFullYear();
+                                    var month = String(date.getMonth() + 1).padStart(2, '0');
+                                    var day = String(date.getDate()).padStart(2, '0');
+                                    var hours = String(date.getHours()).padStart(2, '0');
+                                    var minutes = String(date.getMinutes()).padStart(2, '0');
+                                    return day + '/' + month + '/' + year + ' ' + hours + ':' + minutes;
+                                } catch (e) {
+                                    return data;
+                                }
+                            }
+                        },
+                        {
+                            targets: 18,  // Opérateur (colonne 18 dans le tableau HTML après ajout de la colonne)
+                            render: function (data, type, row) {
+                                // data correspond à row[19] (colonne user__username dans la vue)
+                                return data || '-';
+                            }
+                        }
+                    ],
+                                        
+                    select: {
+                        style: 'single' // 'single' for single row selection, 'multi' for multiple row selection
+                      },
+                    
+                });
+                
+                // Appliquer filtres
+                $('#btn-apply-filters').on('click', function() {
+                    a.ajax.reload();
+                });
+                
+                // Réinitialiser les filtres
+                $('#btn-reset-filters').on('click', function() {
+                    // Réinitialiser tous les champs de filtre
+                    $('#filter-id').val('');
+                    $('#filter-reference').val('');
+                    $('#filter-designation').val('');
+                    $('#filter-famille').val('');
+                    $('#filter-cab').val('');
+                    $('#filter-compte').val('');
+                    $('#filter-quantite-min').val('');
+                    $('#filter-quantite-max').val('');
+                    $('#filter-categorie').val('');
+                    $('#filter-type-mouvement').val('');
+                    $('#filter-n-lot').val('');
+                    $('#filter-dlc-debut').val('');
+                    $('#filter-dlc-fin').val('');
+                    $('#filter-emplacement').val('');
+                    $('#filter-emplacement-source').val('');
+                    $('#filter-lpn').val('');
+                    $('#filter-reception').val('');
+                    $('#filter-commande').val('');
+                    $('#filter-date-debut').val('');
+                    $('#filter-date-fin').val('');
+                    $('#filter-operateur').val('');
+                    
+                    // Recharger le tableau avec les filtres réinitialisés
+                    a.ajax.reload();
+                });
+                
+                // Lecture désignation complète
+                $(document).on('click', '.designation-read', function(e) {
+                    e.preventDefault();
+                    var full = $(this).data('full') || '';
+                    $('#designationModalBody').text(full);
+                    var modal = new bootstrap.Modal(document.getElementById('designationModal'));
+                    modal.show();
+                });
+            });
+        </script>
+        
+<!-- Modal désignation complète -->
+<div class="modal fade" id="designationModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Désignation complète</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <p id="designationModalBody" class="mb-0"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+        
+{% endblock extra_javascript %}
+
+

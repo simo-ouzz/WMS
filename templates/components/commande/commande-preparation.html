@@ -1,0 +1,934 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        
+        <style>
+            .transition-transform {
+                transition: transform 0.3s ease;
+            }
+            .info-box {
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+            .info-box:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+            .table-hover tbody tr:hover {
+                background-color: rgba(0,123,255,0.05);
+            }
+            .card {
+                transition: box-shadow 0.3s ease;
+            }
+            .card:hover {
+                box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+            }
+            /* Animations pour les cartes statistiques */
+            .stat-card-total, .stat-card-attente, .stat-card-cours, .stat-card-preparer {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .stat-card-total:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.75rem 1.5rem rgba(13, 110, 253, 0.2) !important;
+            }
+            .stat-card-attente:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.75rem 1.5rem rgba(108, 117, 125, 0.2) !important;
+            }
+            .stat-card-cours:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.75rem 1.5rem rgba(255, 193, 7, 0.3) !important;
+            }
+            .stat-card-preparer:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.75rem 1.5rem rgba(25, 135, 84, 0.2) !important;
+            }
+            /* Animation des barres de progression */
+            .progress-bar {
+                transition: width 1s ease-in-out;
+            }
+            /* Gradient animé pour l'en-tête */
+            @keyframes gradient-shift {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+            .card[style*="gradient"] {
+                background-size: 200% 200%;
+                animation: gradient-shift 15s ease infinite;
+            }
+        </style>
+
+{% endblock extra_css %}
+{% block preloader %}
+     {% include 'partials/preloader.html' %} 
+{% endblock preloader %}
+{% block content %}
+
+<!-- Élément caché pour transmettre l'état des tâches en cours au JavaScript -->
+<div id="tasks-status" data-has-tasks-in-progress="{% if has_tasks_in_progress %}true{% else %}false{% endif %}" style="display: none;"></div>
+
+<!-- Boutons d'action rapide -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body bg-light">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <a class="btn btn-info btn-lg d-flex align-items-center" href="{% url 'commande_detail' pk=object.id %}" role="button" data-disable-on-click>
+                        <i class="mdi mdi-arrow-left me-2"></i> Retour au détail
+                    </a>
+
+                    {% if object.statut_commande == "A Preparer" %}
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-danger btn-lg d-flex align-items-center" href="{% url 'annuler_analyse' object.id %}" role="button" data-disable-on-click>
+                            <i class="mdi mdi-close-circle-outline me-2"></i> Annuler analyse
+                        </a>
+                        <a class="btn btn-warning btn-lg d-flex align-items-center" href="{% url 'actualiser_analyse' object.id %}" role="button" data-disable-on-click>
+                            <i class="mdi mdi-refresh me-2"></i> Actualiser
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if object.statut_commande == "En Preparation" %}
+                    <div class="d-flex gap-2">
+                        {% if not commande_mobile %}
+                        <button type="button" class="btn btn-outline-primary btn-lg d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalLancerPreparationPDA">
+                            <i class="mdi mdi-cellphone me-2"></i> Lancer sur PDA
+                        </button>
+                        {% endif %}
+                        <a class="btn btn-danger btn-lg d-flex align-items-center" href="{% url 'annuler_preparation' object.id %}" role="button" data-disable-on-click>
+                            <i class="mdi mdi-close-circle-outline me-2"></i> Annuler préparation
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques Mobile (si commande lancée sur PDA) - Style comme rangement -->
+{% if commande_mobile %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="mdi mdi-cellphone-android text-info me-2"></i>Statut préparation par PDA</h5>
+                    {% if mobile_stats.total_tasks|default:0 > 0 %}
+                    <small class="text-muted">{{ mobile_stats.percent_done|default:0 }}% complété</small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body py-2">
+                <div class="d-flex align-items-center" style="gap: .75rem; flex-wrap: nowrap; overflow-x: auto;">
+                    <span class="fw-semibold text-muted">Statut</span>
+                    <span class="badge px-3 py-2
+                        {% if commande_mobile.statut_commande == 'Cloturer' %}bg-success
+                        {% elif commande_mobile.statut_commande == 'En cours' %}bg-warning text-white
+                        {% elif commande_mobile.statut_commande == 'En attente' %}bg-info text-white
+                        {% else %}bg-secondary{% endif %}">
+                        {{ commande_mobile.statut_commande|default:"-" }}
+                    </span>
+                    {% if mobile_stats.total_tasks|default:0 > 0 %}
+                        <span class="badge rounded-pill bg-info text-white px-3 py-2">En attente: <strong>{{ mobile_stats.en_attente|default:0 }}</strong></span>
+                        <span class="badge rounded-pill bg-success px-3 py-2">Préparées: <strong>{{ mobile_stats.preparer|default:0 }}</strong></span>
+                        <span class="badge rounded-pill bg-dark px-3 py-2">Total: <strong>{{ mobile_stats.total_tasks }}</strong></span>
+                        <span class="text-muted">|</span>
+                        <span class="badge rounded-pill bg-primary px-3 py-2">{{ mobile_stats.percent_done|default:0 }}% complété</span>
+                    {% endif %}
+                    {% if preparateurs_pda_actifs %}
+                        <span class="text-muted">|</span>
+                        <span class="fw-semibold text-muted">Préparateurs:</span>
+                        {% for user in preparateurs_pda_actifs %}
+                            <span class="badge rounded-pill bg-secondary px-3 py-2">{{ user.username }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- En-tête de la commande -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h4 class="mb-1">
+                            <i class="mdi mdi-file-document-outline text-primary me-2"></i>
+                            Informations de la Commande
+                        </h4>
+                        <small class="text-muted">Détails et suivi de la commande</small>
+                    </div>
+                    <span class="badge {% if object.statut_commande == 'Suprimer' %}bg-danger
+                                      {% elif object.statut_commande == 'Creer' %}bg-secondary
+                                      {% elif object.statut_commande == 'En cours' %}bg-warning
+                                      {% elif object.statut_commande == 'A Preparer' %}bg-dark
+                                      {% elif object.statut_commande == 'En Preparation' %}bg-warning
+                                      {% elif object.statut_commande == 'Preparer' %}bg-info
+                                      {% elif object.statut_commande == 'Livraison' %}bg-primary
+                                      {% else %}bg-success{% endif %} fs-6 px-3 py-2 shadow-sm">
+                        <i class="mdi mdi-{% if object.statut_commande == 'Suprimer' %}cancel
+                                          {% elif object.statut_commande == 'Preparer' %}check-circle
+                                          {% elif object.statut_commande == 'Livrer' %}truck-delivery
+                                          {% else %}clock-outline{% endif %} me-1"></i>
+                        {{object.statut_commande}}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-receipt text-info fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">N° de Commande</small>
+                                    <h5 class="mb-0 fw-bold">{{object.n_commande}}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-domain text-success fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">Client</small>
+                                    <h5 class="mb-0 fw-bold">{{object.client}}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-calendar-check text-info fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">Date prévue</small>
+                                    <h5 class="mb-0 fw-bold">{{object.date_prevu_commande|date:"d/m/Y"|default:"-"}}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-link text-decoration-none p-0 d-flex align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDetailsPrep" aria-expanded="false" aria-controls="collapseDetailsPrep">
+                    <i class="mdi mdi-chevron-down me-1 transition-transform" id="chevronIcon"></i>
+                    <span>Voir plus de détails</span>
+                </button>
+                
+                <div class="collapse mt-3" id="collapseDetailsPrep">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <h6 class="text-muted mb-3 text-uppercase small fw-bold">Informations générales</h6>
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-muted">
+                                            <i class="mdi mdi-calendar-plus me-2"></i>Date de création
+                                        </span>
+                                        <strong>{{object.date_created_commande}}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-muted">
+                                            <i class="mdi mdi-calendar-check me-2"></i>Date prévue
+                                        </span>
+                                        <strong>{{object.date_prevu_commande}}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-muted">
+                                            <i class="mdi mdi-truck-fast me-2"></i>Date de chargement
+                                        </span>
+                                        <strong>{{object.date_chargement}}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center py-2">
+                                        <span class="text-muted">
+                                            <i class="mdi mdi-map-marker-radius me-2"></i>Destination
+                                        </span>
+                                        <strong>{{object.destination}}</strong>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-muted mb-3 text-uppercase small fw-bold">Détails de préparation</h6>
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-muted">
+                                            <i class="mdi mdi-wallet me-2"></i>Compte
+                                        </span>
+                                        <strong>{{object.compte}}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-muted">
+                                            <i class="mdi mdi-package-variant me-2"></i>Quantité Prévue
+                                        </span>
+                                        <strong class="text-primary">{{object.quantite}}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-muted">
+                                            <i class="mdi mdi-package-variant-closed-check me-2"></i>Quantité Préparée
+                                        </span>
+                                        <strong class="text-success">{{object.quantite_preparer}}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center py-2">
+                                        <span class="text-muted">
+                                            <i class="mdi mdi-account-hard-hat me-2"></i>Préparateur
+                                        </span>
+                                        <strong>{{object.preparateur}}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Détail de la préparation -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="card-title mb-1">
+                            <i class="mdi mdi-format-list-bulleted text-primary me-2"></i>
+                            Détail Préparation de Commande
+                        </h4>
+                        <small class="text-muted">Liste des articles à préparer</small>
+                    </div>
+                    <span class="badge bg-primary fs-6 px-3 py-2">
+                        {{ products|length }} article{{ products|length|pluralize }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <!-- Filtres -->
+                <div class="card mb-2">
+                    <div class="card-header bg-light py-2">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h6 class="card-title mb-0" style="font-size: 14px;">
+                                <i class="mdi mdi-filter-variant me-1"></i>
+                                Filtres de recherche
+                            </h6>
+                            <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#commandePreparationFiltresAvances" aria-expanded="false" aria-controls="commandePreparationFiltresAvances">
+                                <small><i class="mdi mdi-chevron-down me-1"></i>Filtres avancés</small>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body py-2">
+                        <!-- Filtres primaires -->
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="mdi mdi-tag-outline me-1"></i>Référence</label>
+                                <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-reference" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="mdi mdi-barcode-scan me-1"></i>CAB</label>
+                                <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-cab" placeholder="Rechercher...">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold"><i class="mdi mdi-filter-outline me-1"></i>Statut</label>
+                                <select class="form-select form-select-sm border-primary filter-primary" id="filter-statut">
+                                    <option value="">Tous</option>
+                                    <option value="A Preparer">A Preparer</option>
+                                    <option value="PREPARER">PREPARER</option>
+                                    <option value="NON DISPONIBLE">NON DISPONIBLE</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end justify-content-end gap-2">
+                                <button type="button" class="btn btn-primary btn-sm w-100" id="btn-apply-filters" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                    <i class="mdi mdi-filter me-1"></i> Appliquer
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                    <i class="mdi mdi-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Filtres avancés -->
+                        <div class="collapse" id="commandePreparationFiltresAvances">
+                            <div class="row g-2">
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>ID</small></label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-id" placeholder="ID...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label"><small>Désignation</small></label>
+                                    <input type="text" class="form-control form-control-sm" id="filter-designation" placeholder="Rechercher...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label"><small>N° Lot</small></label>
+                                    <input type="text" class="form-control form-control-sm" id="filter-n-lot" placeholder="Rechercher...">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>Qté à préparer min</small></label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-qte-a-preparer-min" placeholder="Min">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>Qté à préparer max</small></label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-qte-a-preparer-max" placeholder="Max">
+                                </div>
+                                {% if object.statut_commande == "En Preparation" or object.statut_commande == "Preparer" or object.statut_commande == "Livrer" or object.statut_commande == "Livraison" %}
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>Qté préparée min</small></label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-qte-preparee-min" placeholder="Min">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>Qté préparée max</small></label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-qte-preparee-max" placeholder="Max">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>Ecart min</small></label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-ecart-min" placeholder="Min">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>Ecart max</small></label>
+                                    <input type="number" class="form-control form-control-sm" id="filter-ecart-max" placeholder="Max">
+                                </div>
+                                {% endif %}
+                                <div class="col-md-3">
+                                    <label class="form-label"><small>Préparateur</small></label>
+                                    <input type="text" class="form-control form-control-sm" id="filter-preparateur" placeholder="Rechercher...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label"><small>Emplacement</small></label>
+                                    <input type="text" class="form-control form-control-sm" id="filter-emplacement" placeholder="Rechercher...">
+                                </div>
+                                {% if commande_mobile %}
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>Statut Mobile</small></label>
+                                    <select class="form-select form-select-sm" id="filter-statut-mobile">
+                                        <option value="">Tous</option>
+                                        <option value="EN_ATTENTE">EN_ATTENTE</option>
+                                        <option value="EN_COURS">EN_COURS</option>
+                                        <option value="PREPARER">PREPARER</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><small>Préparateur PDA</small></label>
+                                    <input type="text" class="form-control form-control-sm" id="filter-preparateur-pda" placeholder="Rechercher...">
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mt-2">
+                    <div class="card-body py-1">
+                        <div id="datatable-buttons-header-custom" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2" style="min-height: 32px;">
+                            <div class="d-flex align-items-center gap-2 flex-wrap" id="datatable-buttons-header-left">
+                                <h6 class="mb-0" style="font-size: 14px; font-weight: 600;">Articles à préparer</h6>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1 justify-content-center" id="datatable-buttons-header-middle"></div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end" id="datatable-buttons-header-right"></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="datatable-buttons" class="table table-hover align-middle mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="fw-semibold">ID</th>
+                                <th class="fw-semibold">Référence</th>
+                                <th class="fw-semibold">Désignation</th>
+                                <th class="fw-semibold">CAB</th>
+                                <th class="fw-semibold">N° LOT</th>
+                                <th class="fw-semibold text-end">Qté à préparer</th>
+                                {% if object.statut_commande == "En Preparation" or object.statut_commande == "Preparer" or object.statut_commande == "Livrer" or object.statut_commande == "Livraison" %}
+                                <th class="fw-semibold text-end">Qté préparée</th>
+                                <th class="fw-semibold text-end">Écart</th>
+                                <th class="fw-semibold">Date préparation</th>
+                                {% endif%}
+                                <th class="fw-semibold">Préparateur</th>
+                                <th class="fw-semibold">Emplacement</th>
+                                <th class="fw-semibold text-center">Statut</th>
+                                {% if commande_mobile %}
+                                <th class="fw-semibold text-center">Statut Mobile</th>
+                                <th class="fw-semibold">Préparateur PDA</th>
+                                <th class="fw-semibold">Date début PDA</th>
+                                <th class="fw-semibold text-center">Sync</th>
+                                {% endif %}
+                                <th class="fw-semibold text-center">Actions</th>
+                            </tr>
+                        </thead>
+        
+        
+                        <tbody>
+                            {% for product in products %}
+                            <tr class="{% if product.statut_preparation == 'PREPARER' %}table-success{% elif product.statut_preparation == 'NON DISPONIBLE' %}table-danger{% endif %}">
+                                <td class="fw-semibold">{{ product.id}}</td>
+                                <td>
+                                    {% if product.reference_detail_commande and product.reference_detail_commande.reference_article %}
+                                        <span class="badge bg-light text-dark border">{{ product.reference_detail_commande.reference_article.reference_article|default:"-" }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="mdi mdi-package-variant text-muted me-2"></i>
+                                        <span class="designation-ellipsis" data-full="{{ product.reference_detail_commande.reference_article.designation_article }}">{{ product.reference_detail_commande.reference_article.designation_article }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <code class="text-primary">{{ product.reference_detail_commande.reference_article.cod_bar1|default:"-" }}</code>
+                                </td>
+                                <td>
+                                    {% if product.reference_detail_commande.nlot %}
+                                        <span class="badge bg-info">{{ product.reference_detail_commande.nlot }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end fw-semibold">{{ product.quantite_prevue}}</td>
+                                {% if object.statut_commande == "En Preparation" or object.statut_commande == "Preparer" or object.statut_commande == "Livrer" or object.statut_commande == "Livraison" %}
+                                <td class="text-end">
+                                    <span class="badge bg-success">{{ product.quantite_preparer|default:0 }}</span>
+                                </td>
+                                <td class="text-end">
+                                    {% if product.ecart is not None %}
+                                        <span class="badge {% if product.ecart > 0 %}bg-warning{% elif product.ecart < 0 %}bg-danger{% else %}bg-success{% endif %}">
+                                            {{ product.ecart }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if product.date_statut_preparer %}
+                                        <small class="text-muted">{{ product.date_statut_preparer|date:"d/m/y H:i" }}</small>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                {% endif%}
+                                <td>
+                                    {% if product.reference_detail_commande.preparateur %}
+                                        <span class="badge bg-secondary">{{ product.reference_detail_commande.preparateur }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if product.reference_emplacement %}
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="mdi mdi-map-marker me-1"></i>{{ product.reference_emplacement.reference_emplacement|default:product.reference_emplacement }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if product.statut_preparation == 'NON DISPONIBLE' %}bg-danger
+                                                      {% elif product.statut_preparation == 'PREPARATION' or product.statut_preparation == 'Creer'%}bg-warning
+                                                      {% else%}bg-success{% endif %} fs-6 px-3 py-2">
+                                        <i class="mdi mdi-{% if product.statut_preparation == 'PREPARER' %}check-circle
+                                                          {% elif product.statut_preparation == 'NON DISPONIBLE' %}alert-circle
+                                                          {% else %}clock-outline{% endif %} me-1"></i>
+                                        {{ product.statut_preparation}}
+                                    </span>
+                                </td>
+                                {% if commande_mobile %}
+                                <td class="text-center">
+                                    {% if product.mobile_status %}
+                                        <span class="badge {% if product.mobile_status == 'En attente' %}bg-secondary
+                                                          {% elif product.mobile_status == 'En cours' %}bg-warning text-white
+                                                          {% elif product.mobile_status == 'Preparer' %}bg-success
+                                                          {% else %}bg-info{% endif %} fs-6 px-2 py-1">
+                                            <i class="mdi mdi-{% if product.mobile_status == 'Preparer' %}check-circle
+                                                              {% elif product.mobile_status == 'En cours' %}play-circle
+                                                              {% else %}clock-outline{% endif %} me-1"></i>
+                                            {{ product.mobile_status }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted border">Non créée</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if product.mobile_user %}
+                                        <span class="badge bg-info">
+                                            <i class="mdi mdi-account me-1"></i>{{ product.mobile_user.username }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if product.mobile_start_date %}
+                                        <small class="text-muted">{{ product.mobile_start_date|date:"d/m/y H:i" }}</small>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if product.mobile_status %}
+                                        {% if product.is_synced %}
+                                            <span class="badge bg-success" data-bs-toggle="tooltip" data-bs-placement="top" title="Synchronisé">
+                                                <i class="mdi mdi-check-circle"></i>
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger" data-bs-toggle="tooltip" data-bs-placement="top" title="Incohérence détectée">
+                                                <i class="mdi mdi-alert-circle"></i>
+                                            </span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+                                <td class="text-center">
+                                    {% if object.statut_commande == "En Preparation" %}
+                                        {% if product.statut_preparation == "PREPARATION" %}
+                                            {% if object.statut_CONSOLIDER == "NO" or object.statut_CONSOLIDER == "DISPATCHER" %}
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'article_update_preparation' pk=product.id %}" 
+                                                   class="btn btn-sm btn-outline-primary" 
+                                                   data-bs-toggle="tooltip" 
+                                                   title="Modifier"
+                                                   aria-label="Modifier la préparation"
+                                                   style="min-width: 44px; min-height: 44px;">
+                                                    <i class="mdi mdi-pencil" aria-hidden="true"></i>
+                                                </a>
+                                                <a href="{% url 'valider_preparation' product.id %}" 
+                                                   class="btn btn-sm btn-outline-success" 
+                                                   data-bs-toggle="tooltip" 
+                                                   title="Valider"
+                                                   aria-label="Valider la préparation"
+                                                   style="min-width: 44px; min-height: 44px;">
+                                                    <i class="mdi mdi-check" aria-hidden="true"></i>
+                                                </a>
+                                                <a href="{% url 'article_update_emplacement' pk=product.id %}" 
+                                                   class="btn btn-sm btn-outline-info"
+                                                   style="min-width: 44px; min-height: 44px;" 
+                                                   data-bs-toggle="tooltip" 
+                                                   title="Modifier l'emplacement"
+                                                   aria-label="Modifier l'emplacement">
+                                                    <i class="mdi mdi-transfer-right"></i>
+                                                </a>
+                                            </div>
+                                            {% endif%}
+                                        {% endif%}
+                                    {% endif%}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% if object.statut_commande == "En Preparation" and has_preparations_to_validate %}
+            <div class="card-footer bg-light border-top py-3">
+                <div class="d-flex justify-content-end">
+                    <a class="btn btn-primary btn-lg shadow-sm" href="{% url 'valider_tout_preparation' object.id %}" role="button" data-disable-on-click>
+                        <i class="mdi mdi-check-all me-2"></i>Valider toutes les préparations
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Boutons d'action principaux -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body bg-light">
+                <div class="d-flex justify-content-center align-items-center flex-wrap gap-3">
+                    {% if object.statut_commande == "A Preparer" %}
+                    <a class="btn btn-success btn-lg px-5" href="{% url 'lancer_preparation' object.id %}" role="button" data-disable-on-click>
+                        <i class="mdi mdi-play-circle-outline me-2"></i> Lancer la préparation
+                    </a>
+                    {% include 'components/ui/messages.html' %}
+                    {% endif%}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section Clôturation -->
+{% if object.statut_commande == "En Preparation" and not has_preparations_to_validate %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0">
+                    <i class="mdi mdi-lock-check me-2"></i>
+                    Clôturation de la Préparation
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted">Une fois clôturée, la préparation ne pourra plus être modifiée.</p>
+                <a class="btn btn-warning btn-lg" href="{% url 'cloturer_preparation' object.id %}" role="button" data-disable-on-click>
+                    <i class="mdi mdi-check-circle me-2"></i> Clôturer la Préparation
+                </a>
+                {% for msg in messages %}
+                <div class="alert alert-danger mt-3" role="alert">
+                    <i class="mdi mdi-alert-circle me-2"></i>{{ msg }}
+                </div>
+                {% endfor%}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<!-- Section Documents -->
+{% if object.statut_commande == "En Preparation" or object.statut_commande == "Preparer" or object.statut_commande == "Livraison" or object.statut_commande == "Livrer" %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="mdi mdi-file-document me-2"></i>
+                    Documents
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted mb-4">Téléchargez le bon de préparation</p>
+                <a class="btn btn-success btn-lg" href="{% url 'bon_preparation' commande.id %}" role="button" data-disable-on-click>
+                    <i class="mdi mdi-download me-2"></i> Télécharger le Bon de préparation
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal Lancer Preparation PDA -->
+{% if object.statut_commande == "En Preparation" %}
+<div class="modal fade" id="modalLancerPreparationPDA" tabindex="-1" aria-labelledby="modalLancerPreparationPDALabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLancerPreparationPDALabel">Sélectionner une PDA</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{% url 'lancer_preparation_pda' object.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Utilisateur PDA</label>
+                        <select class="form-control" name="pda_user_id" required>
+                            <option value="" disabled selected>Choisir un utilisateur PDA</option>
+                            {% for u in pda_users %}
+                                <option value="{{ u.id }}">{{ u.username }}{% if u.first_name or u.last_name %} - {{ u.first_name }} {{ u.last_name }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <small class="text-muted">Cela crée/actualise les tâches PDA de cette commande et les assigne à l'utilisateur sélectionné.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Lancer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+                        
+                      
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        <!-- Required datatable js -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        
+        <script src="{% static 'js/pages/commande-preparation.js' %}"></script>
+
+<script>
+// Variable globale pour stocker les filtres personnalisés
+var commandePreparationCustomFilters = [];
+
+// Fonction pour initialiser les filtres de la DataTable
+function initCommandePreparationFilters() {
+    if ($.fn.DataTable && $.fn.DataTable.isDataTable('#datatable-buttons')) {
+        var commandePreparationTable = $('#datatable-buttons').DataTable();
+        
+        // Appliquer filtres
+        $('#btn-apply-filters').off('click').on('click', function() {
+            // Réinitialiser les filtres personnalisés précédents
+            $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(filter) {
+                return commandePreparationCustomFilters.indexOf(filter) === -1;
+            });
+            commandePreparationCustomFilters = [];
+            
+            // ID (colonne 0)
+            var filterId = $('#filter-id').val();
+            if (filterId) {
+                var idFilter = function(settings, data, dataIndex) {
+                    var id = parseInt(data[0]) || 0;
+                    return id === parseInt(filterId);
+                };
+                $.fn.dataTable.ext.search.push(idFilter);
+                commandePreparationCustomFilters.push(idFilter);
+            }
+            
+            // Référence (colonne 1)
+            commandePreparationTable.column(1).search($('#filter-reference').val());
+            // Désignation (colonne 2)
+            commandePreparationTable.column(2).search($('#filter-designation').val());
+            // CAB (colonne 3)
+            commandePreparationTable.column(3).search($('#filter-cab').val());
+            // N° Lot (colonne 4)
+            commandePreparationTable.column(4).search($('#filter-n-lot').val());
+            
+            // Qté à préparer (colonne 5)
+            var qteAPreparerMin = $('#filter-qte-a-preparer-min').val();
+            var qteAPreparerMax = $('#filter-qte-a-preparer-max').val();
+            if (qteAPreparerMin || qteAPreparerMax) {
+                var qteAPreparerFilter = function(settings, data, dataIndex) {
+                    var qte = parseFloat(data[5]) || 0;
+                    if (qteAPreparerMin && qte < parseFloat(qteAPreparerMin)) return false;
+                    if (qteAPreparerMax && qte > parseFloat(qteAPreparerMax)) return false;
+                    return true;
+                };
+                $.fn.dataTable.ext.search.push(qteAPreparerFilter);
+                commandePreparationCustomFilters.push(qteAPreparerFilter);
+            }
+            
+            {% if object.statut_commande == "En Preparation" or object.statut_commande == "Preparer" or object.statut_commande == "Livrer" or object.statut_commande == "Livraison" %}
+            // Qté préparée (colonne 6)
+            var qtePrepareeMin = $('#filter-qte-preparee-min').val();
+            var qtePrepareeMax = $('#filter-qte-preparee-max').val();
+            if (qtePrepareeMin || qtePrepareeMax) {
+                var qtePrepareeFilter = function(settings, data, dataIndex) {
+                    var qte = parseFloat(data[6]) || 0;
+                    if (qtePrepareeMin && qte < parseFloat(qtePrepareeMin)) return false;
+                    if (qtePrepareeMax && qte > parseFloat(qtePrepareeMax)) return false;
+                    return true;
+                };
+                $.fn.dataTable.ext.search.push(qtePrepareeFilter);
+                commandePreparationCustomFilters.push(qtePrepareeFilter);
+            }
+            
+            // Ecart (colonne 7)
+            var ecartMin = $('#filter-ecart-min').val();
+            var ecartMax = $('#filter-ecart-max').val();
+            if (ecartMin || ecartMax) {
+                var ecartFilter = function(settings, data, dataIndex) {
+                    var ecart = parseFloat(data[7]) || 0;
+                    if (ecartMin && ecart < parseFloat(ecartMin)) return false;
+                    if (ecartMax && ecart > parseFloat(ecartMax)) return false;
+                    return true;
+                };
+                $.fn.dataTable.ext.search.push(ecartFilter);
+                commandePreparationCustomFilters.push(ecartFilter);
+            }
+            
+            // Préparateur (colonne 9)
+            commandePreparationTable.column(9).search($('#filter-preparateur').val());
+            // Emplacement (colonne 10)
+            commandePreparationTable.column(10).search($('#filter-emplacement').val());
+            // Statut (colonne 11)
+            commandePreparationTable.column(11).search($('#filter-statut').val());
+            {% else %}
+            // Préparateur (colonne 6)
+            commandePreparationTable.column(6).search($('#filter-preparateur').val());
+            // Emplacement (colonne 7)
+            commandePreparationTable.column(7).search($('#filter-emplacement').val());
+            // Statut (colonne 8)
+            commandePreparationTable.column(8).search($('#filter-statut').val());
+            {% endif %}
+            
+            {% if commande_mobile %}
+            {% if object.statut_commande == "En Preparation" or object.statut_commande == "Preparer" or object.statut_commande == "Livrer" or object.statut_commande == "Livraison" %}
+            // Statut Mobile (colonne 12)
+            commandePreparationTable.column(12).search($('#filter-statut-mobile').val());
+            // Préparateur PDA (colonne 13)
+            commandePreparationTable.column(13).search($('#filter-preparateur-pda').val());
+            {% else %}
+            // Statut Mobile (colonne 9)
+            commandePreparationTable.column(9).search($('#filter-statut-mobile').val());
+            // Préparateur PDA (colonne 10)
+            commandePreparationTable.column(10).search($('#filter-preparateur-pda').val());
+            {% endif %}
+            {% endif %}
+            
+            commandePreparationTable.draw();
+        });
+        
+        // Réinitialiser les filtres
+        $('#btn-reset-filters').off('click').on('click', function() {
+            // Réinitialiser tous les champs de filtre
+            $('#filter-id').val('');
+            $('#filter-reference').val('');
+            $('#filter-designation').val('');
+            $('#filter-cab').val('');
+            $('#filter-n-lot').val('');
+            $('#filter-qte-a-preparer-min').val('');
+            $('#filter-qte-a-preparer-max').val('');
+            {% if object.statut_commande == "En Preparation" or object.statut_commande == "Preparer" or object.statut_commande == "Livrer" or object.statut_commande == "Livraison" %}
+            $('#filter-qte-preparee-min').val('');
+            $('#filter-qte-preparee-max').val('');
+            $('#filter-ecart-min').val('');
+            $('#filter-ecart-max').val('');
+            {% endif %}
+            $('#filter-preparateur').val('');
+            $('#filter-emplacement').val('');
+            $('#filter-statut').val('');
+            {% if commande_mobile %}
+            $('#filter-statut-mobile').val('');
+            $('#filter-preparateur-pda').val('');
+            {% endif %}
+            
+            // Réinitialiser les recherches de colonnes
+            commandePreparationTable.columns().search('');
+            
+            // Réinitialiser les filtres personnalisés
+            $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(filter) {
+                return commandePreparationCustomFilters.indexOf(filter) === -1;
+            });
+            commandePreparationCustomFilters = [];
+            
+            // Redessiner le tableau
+            commandePreparationTable.draw();
+        });
+    }
+}
+
+$(document).ready(function() {
+    // Attendre que la DataTable soit initialisée par datatables.init.js
+    setTimeout(function() {
+        initCommandePreparationFilters();
+    }, 500); // Attendre 500ms pour que datatables.init.js initialise la table
+});
+</script>
+{% endblock extra_javascript %}
+
+

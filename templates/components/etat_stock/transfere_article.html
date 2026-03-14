@@ -1,0 +1,170 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css/select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />     
+
+{% endblock extra_css %}
+{% block content %}    
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <div id="accordion" class="custom-accordion">
+                    <div class="card mb-1 shadow-none">
+                        <h5 style='display: inline'>Référence Article  :   {{article.reference_article.reference_article}}</h5>    
+                        <h5 style='display: inline'>Désignation  :     <i>{{article.reference_article.designation_article}}</i></h5>  
+                        <h5 style='display: inline'>Cod a Bar  :     <i>{{article.reference_article.cod_bar1}}</i></h5> 
+                        <h5 style='display: inline'>Quantité Disponible  :  <i>{{article.quantiter_dispo}}</i></h5> 
+                        <h5 style='display: inline'>Emplacement  :  <i>{{article.reference_emplacement}}</i></h5> 
+                        <h5 style='display: inline'>N LOT  :  <i>{{article.n_lot}}</i></h5> 
+                        <h5 style='display: inline'>DLC  :  <i>{{article.dlc}}</i></h5> 
+                        <h5 style='display: inline'>Tracabilité  :  <i>{{article.reference_article.tracabilite}}</i></h5> 
+                        
+
+                    </div>
+
+                   
+                    
+            
+                </div>
+
+                
+
+            </div>
+        </div>
+    </div>
+</div>
+                        <div class="row">
+                            
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 style='display: inline'>Destination :</h5>    
+                                       
+                                    </div>
+                                    <div class="card-body">
+                                       
+                                        <form method="POST">
+                                            {% csrf_token %}
+                                            {{ form|crispy }}
+                                            <button type="submit" class="save btn btn-primary">Save</button>
+                                        </form>
+                                     
+                                    </div>
+                                </div>
+                            </div> <!-- end col -->
+                        </div>
+                        <!-- end row -->
+       
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title mb-4">Historique des Transferts</h4>
+                <div class="table-responsive">
+                    <table id="datatable-mouvements" class="table table-bordered nowrap w-100">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Quantité</th>
+                                <th>Emplacement</th>
+                                <th>N° Lot</th>
+                                <th>DLC</th>
+                                <th>Opérateur</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mouvement in mouvements %}
+                            <tr>
+                                <td>{{ mouvement.date|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if mouvement.type_mouvement == 'ENTREE' %}
+                                        <span class="badge badge-success">Entrée</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">Sortie</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ mouvement.quantite }}</td>
+                                <td>{{ mouvement.emplacement_code }}</td>
+                                <td>{{ mouvement.n_lot|default:"-" }}</td>
+                                <td>{% if mouvement.dlc %}{{ mouvement.dlc|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                                <td>{% if mouvement.user %}{{ mouvement.user.username }}{% else %}-{% endif %}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center">Aucun mouvement enregistré</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+                        
+                      
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        <!-- Required datatable js -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        
+        <script>
+            $(document).ready(function() {
+                $('#datatable-mouvements').DataTable({
+                    "order": [[0, "desc"]], // Trier par date décroissante
+                    "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/French.json"
+                    },
+                    "pageLength": 10,
+                    "responsive": false,
+                    "columns": [
+                        null, // Date
+                        null, // Type
+                        null, // Quantité
+                        null, // Emplacement
+                        null, // N° Lot
+                        null, // DLC
+                        null  // Opérateur
+                    ]
+                });
+            });
+        </script>
+{% endblock extra_javascript %}
+

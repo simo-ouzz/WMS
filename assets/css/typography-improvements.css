@@ -1,0 +1,152 @@
+/* Améliorations de typographie et lisibilité */
+
+/* 1. Hiérarchie typographique cohérente */
+:root {
+    --font-size-h1: 2rem;
+    --font-size-h2: 1.75rem;
+    --font-size-h3: 1.5rem;
+    --font-size-h4: 1.25rem;
+    --font-size-h5: 1.1rem;
+    --font-size-h6: 1rem;
+    --font-size-body: 1rem;
+    --font-size-small: 0.875rem;
+    --font-size-xs: 0.75rem;
+}
+
+h1 { font-size: var(--font-size-h1); font-weight: 600; }
+h2 { font-size: var(--font-size-h2); font-weight: 600; }
+h3 { font-size: var(--font-size-h3); font-weight: 600; }
+h4 { font-size: var(--font-size-h4); font-weight: 600; }
+h5 { font-size: var(--font-size-h5); font-weight: 600; }
+h6 { font-size: var(--font-size-h6); font-weight: 600; }
+
+/* 2. Amélioration du contraste pour text-muted */
+.text-muted {
+    color: #6c757d !important; /* Contraste amélioré : 4.5:1 sur fond blanc */
+}
+
+/* 3. Distinction texte important vs secondaire */
+.text-important {
+    color: #212529;
+    font-weight: 600;
+}
+
+.text-secondary-content {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+/* 4. Amélioration des désignations tronquées */
+.designation-ellipsis {
+    display: inline-block;
+    max-width: 250px; /* Augmenté de 220px à 250px */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.designation-ellipsis:hover {
+    max-width: 100%;
+    white-space: normal;
+    background-color: #f8f9fa;
+    padding: 2px 4px;
+    border-radius: 4px;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* 5. Amélioration des champs obligatoires */
+.form-label .required-indicator {
+    color: #dc3545;
+    font-weight: bold;
+    margin-left: 2px;
+    font-size: 1.1em;
+}
+
+.form-label.required-field::after {
+    content: " *";
+    color: #dc3545;
+    font-weight: bold;
+    margin-left: 2px;
+}
+
+/* 6. Amélioration de la visibilité des champs obligatoires */
+.form-control:required,
+.form-select:required {
+    border-left: 3px solid #dc3545;
+    padding-left: calc(0.75rem - 3px);
+}
+
+.form-control:required:focus,
+.form-select:required:focus {
+    border-left-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* 7. Amélioration de l'aide contextuelle */
+.form-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+    display: block;
+}
+
+.form-text.with-icon::before {
+    content: "ℹ️ ";
+    margin-right: 4px;
+}
+
+/* 8. Amélioration des badges avec meilleur contraste */
+.badge.bg-light.text-dark {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+    border: 1px solid #dee2e6;
+    font-weight: 500;
+}
+
+/* 9. Espacement cohérent */
+.section-spacing {
+    margin-bottom: 2rem;
+}
+
+.card-spacing {
+    margin-bottom: 1.5rem;
+}
+
+/* 10. Amélioration de la lisibilité des tableaux */
+.table th {
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table td {
+    font-size: 0.9rem;
+    color: #212529;
+}
+
+/* 11. Amélioration des tooltips */
+[data-bs-toggle="tooltip"] {
+    cursor: help;
+    border-bottom: 1px dotted #6c757d;
+}
+
+/* 12. Responsive typography */
+@media (max-width: 768px) {
+    :root {
+        --font-size-h1: 1.75rem;
+        --font-size-h2: 1.5rem;
+        --font-size-h3: 1.25rem;
+        --font-size-h4: 1.1rem;
+    }
+    
+    .designation-ellipsis {
+        max-width: 150px;
+    }
+}
+

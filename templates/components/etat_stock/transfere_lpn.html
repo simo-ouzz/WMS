@@ -1,0 +1,246 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css/select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+{% endblock extra_css %}
+
+{% block content %}
+<!-- Messages Django -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">
+                        <i class="mdi mdi-pallet me-2 text-primary"></i>
+                        Transfert LPN : <span class="badge bg-primary fs-6">{{ lpn }}</span>
+                    </h4>
+                    <div>
+                        <span class="badge bg-success me-2">
+                            <i class="mdi mdi-check-circle me-1"></i>
+                            LPN valide
+                        </span>
+                        <span class="badge bg-info">
+                            <i class="mdi mdi-package-variant me-1"></i>
+                            {{ nombre_articles }} article(s)
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Informations LPN -->
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <i class="mdi mdi-qrcode me-2 text-primary fs-5"></i>
+                            <div>
+                                <small class="text-muted d-block">LPN</small>
+                                <strong class="badge bg-primary fs-6">{{ lpn }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <i class="mdi mdi-map-marker me-2 text-info fs-5"></i>
+                            <div>
+                                <small class="text-muted d-block">Emplacement source</small>
+                                <strong class="badge bg-info">{{ emplacement_source.reference_emplacement }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <i class="mdi mdi-package-variant me-2 text-secondary fs-5"></i>
+                            <div>
+                                <small class="text-muted d-block">Nombre d'articles</small>
+                                <strong class="badge bg-secondary">{{ nombre_articles }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <i class="mdi mdi-scale me-2 text-success fs-5"></i>
+                            <div>
+                                <small class="text-muted d-block">Quantité totale</small>
+                                <strong class="badge bg-success">{{ quantite_totale_lpn }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Liste des stocks du LPN -->
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Article</th>
+                                <th>Désignation</th>
+                                <th>N° Lot</th>
+                                <th>DLC</th>
+                                <th>Quantité</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stock in stocks_lpn %}
+                            <tr>
+                                <td><strong>{{ stock.reference_article.reference_article }}</strong></td>
+                                <td>
+                                    <span class="designation-ellipsis" data-full="{{ stock.reference_article.designation_article }}">
+                                        {{ stock.reference_article.designation_article|truncatewords:10 }}
+                                    </span>
+                                </td>
+                                <td>{{ stock.n_lot|default:"-" }}</td>
+                                <td>{% if stock.dlc %}{{ stock.dlc|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                                <td><span class="badge bg-info fs-6">{{ stock.quantiter_dispo }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Aucun stock trouvé pour ce LPN</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulaire de transfert -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">
+                    <i class="mdi mdi-map-marker-outline me-2"></i>
+                    Destination
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="transferLpnForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_reference_emplacement" class="form-label required-field">
+                            {{ form.reference_emplacement.label }}
+                        </label>
+                        <select class="form-control selectpicker" id="id_reference_emplacement" name="reference_emplacement" data-live-search="true" data-size="10" required>
+                            <option value="">-- Sélectionner un emplacement --</option>
+                            {% for option in form.reference_emplacement.field.queryset %}
+                                <option value="{{ option.pk }}" {% if form.reference_emplacement.value == option.pk %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if form.reference_emplacement.errors %}
+                            <div class="text-danger small">
+                                {{ form.reference_emplacement.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-primary" id="btn-confirm-transfer">
+                            <i class="mdi mdi-check me-2"></i>
+                            Confirmer le transfert
+                        </button>
+                        <a href="{% url 'etat_stock' %}" class="btn btn-secondary">
+                            <i class="mdi mdi-close me-2"></i>
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_javascript %}
+<script>
+    // Initialiser le selectpicker si disponible
+    $(document).ready(function() {
+        if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+            $('.selectpicker').selectpicker({
+                dropupAuto: false,
+                width: '100%',
+                size: 10
+            });
+        }
+        
+        // Gérer la modal de confirmation
+        var selectedEmplacement = '';
+        $('.selectpicker').on('changed.bs.select', function (e) {
+            selectedEmplacement = $(this).val();
+            var selectedText = $(this).find('option:selected').text();
+            $('#dest-emp').text(selectedText || selectedEmplacement);
+        });
+        
+        // Bouton de confirmation qui ouvre la modal
+        $('#btn-confirm-transfer').on('click', function(e) {
+            e.preventDefault();
+            var empText = $('.selectpicker option:selected').text() || $('.selectpicker').val();
+            if (!empText) {
+                showErrorToast('Veuillez sélectionner un emplacement destination.');
+                return;
+            }
+            $('#dest-emp').text(empText);
+            var modal = new bootstrap.Modal(document.getElementById('confirmTransferModal'));
+            modal.show();
+        });
+        
+        // Confirmer le transfert depuis la modal
+        $('#confirmTransferBtn').on('click', function() {
+            $('#transferLpnForm').submit();
+        });
+    });
+</script>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="confirmTransferModal" tabindex="-1" aria-labelledby="confirmTransferModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="confirmTransferModalLabel">
+                    <i class="mdi mdi-alert-circle me-2"></i>
+                    Confirmer le transfert
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p>Vous êtes sur le point de transférer le LPN <strong class="text-primary">{{ lpn }}</strong> vers l'emplacement <strong id="dest-emp" class="text-success"></strong>.</p>
+                <div class="alert alert-info">
+                    <i class="mdi mdi-information me-2"></i>
+                    <strong>{{ nombre_articles }}</strong> article(s) seront transférés pour une quantité totale de <strong>{{ quantite_totale_lpn }}</strong> unité(s).
+                </div>
+                <p class="text-warning mb-0">
+                    <i class="mdi mdi-alert me-2"></i>
+                    <strong>Cette action est irréversible.</strong>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="mdi mdi-close me-2"></i>
+                    Annuler
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmTransferBtn">
+                    <i class="mdi mdi-check me-2"></i>
+                    Confirmer le transfert
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock extra_javascript %}
+

@@ -1,0 +1,37 @@
+{% comment %}
+Template réutilisable pour afficher les messages Django avec les bonnes couleurs
+Usage: {% include 'components/ui/messages.html' %}
+{% endcomment %}
+
+{% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+            {% if message.tags == 'success' or 'success' in message.tags %}
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="mdi mdi-check-circle-outline me-2"></i>
+                    <div>{{ message|safe }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            {% elif message.tags == 'error' or 'error' in message.tags %}
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="mdi mdi-alert-circle me-2"></i>
+                    <div>{{ message|safe }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            {% elif message.tags == 'warning' or 'warning' in message.tags %}
+                <div class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="mdi mdi-alert-outline me-2"></i>
+                    <div>{{ message|safe }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            {% else %}
+                <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="mdi mdi-information-outline me-2"></i>
+                    <div>{{ message|safe }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}
+

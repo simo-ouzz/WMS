@@ -1,0 +1,623 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        
+        <!-- Masquer le header généré par base.html pour cette page -->
+        <style>
+            .container-fluid > .row:first-child {
+                display: none !important;
+            }
+        </style>
+
+{% endblock extra_css %}
+
+{% block content %}                        
+
+                        <!-- Page Header Ultra-Compact (Une seule ligne) -->
+                        <div class="row mb-1" style="margin-top: -0.5rem;">
+                            <div class="col-12">
+                                <div class="page-title-box d-flex align-items-center justify-content-between flex-wrap gap-2 py-1" style="min-height: 36px;">
+                                    <!-- Partie gauche: Titre + Breadcrumbs fusionnés -->
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <h5 class="mb-0" style="font-size: 15px; font-weight: 600; line-height: 1.2;">Liste de Réceptions</h5>
+                                        <span class="text-muted" style="font-size: 12px;">|</span>
+                                        <ol class="breadcrumb m-0" style="font-size: 12px; line-height: 1.2;">
+                                            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" style="text-decoration: none;">Accueil</a></li>
+                                            <li class="breadcrumb-item"><a href="{% url 'reception' %}" style="text-decoration: none;">Réceptions</a></li>
+                                            <li class="breadcrumb-item active">Liste de Réceptions</li>
+                                        </ol>
+                                        <span class="text-muted" style="font-size: 12px;">|</span>
+                                        <span class="text-muted" style="font-size: 12px;">WMS > Réceptions</span>
+                                    </div>
+                                    <!-- Partie droite: Bouton toggle -->
+                                    <div class="d-flex align-items-center">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="toggle-kpi-actions" title="Masquer/Afficher KPI et Actions" style="padding: 3px 8px; min-height: 28px;">
+                                            <i class="mdi mdi-eye" id="toggle-icon" style="font-size: 15px;"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section KPI et Actions Compacte (Masquable) -->
+                        <div class="row mb-2" id="kpi-actions-section">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body py-2">
+                                        <div class="row align-items-center g-2">
+                                            <!-- KPI Stats Compact -->
+                                            <div class="col-lg-9 col-md-8">
+                                                <div class="row g-2">
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border rounded">
+                                                            <span class="avatar-title rounded-circle bg-light text-dark font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-plus-circle font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-creer" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">Créées</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-warning rounded">
+                                                            <span class="avatar-title rounded-circle bg-warning text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-clock-outline font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-en-cours" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">En Cours</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-success rounded">
+                                                            <span class="avatar-title rounded-circle bg-success text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-check-circle font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-cloturer" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">Clôturées</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-danger rounded">
+                                                            <span class="avatar-title rounded-circle bg-danger text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-trash-can font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-supprime" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">Supprimées</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div class="d-flex align-items-center gap-2 px-2 py-1 border border-secondary rounded">
+                                                            <span class="avatar-title rounded-circle bg-secondary text-white font-size-14" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">
+                                                                <i class="mdi mdi-archive font-size-14"></i>
+                                                            </span>
+                                                            <div>
+                                                                <div class="fw-bold" id="statut-archiver" style="font-size: 16px; line-height: 1;">-</div>
+                                                                <small class="text-muted" style="font-size: 11px;">Archivées</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Actions Rapides Compact -->
+                                            <div class="col-lg-3 col-md-4">
+                                                <div class="d-flex gap-2 justify-content-end">
+                                                    <a class="btn btn-success btn-sm" href="{% url 'nouvelle_reception' %}" role="button" onclick="desactiverBouton(this)">
+                                                        <i class="mdi mdi-plus me-1"></i>Nouvelle
+                                                    </a>
+                                                    <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#importModal">
+                                                        <i class="mdi mdi-upload me-1"></i>Importer
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Import Modal -->
+                        <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="importModalLabel">Importer Réception</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form enctype="multipart/form-data" method="POST" action="{% url 'import_reception' %}">
+                                            {% csrf_token %}
+                                            {{ form|crispy }}
+                                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" name="form" class="btn btn-primary" onclick="return confirm('Êtes-vous sûr de vouloir importer ce fichier ?');">
+                                                    <i class="mdi mdi-upload me-1"></i>Importer
+                                                </button>
+                                            </div>
+                                        </form>
+                                        {% include 'components/ui/messages.html' %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filtres Compact -->
+                        <div class="row mb-2">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header bg-light py-2">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <h6 class="card-title mb-0" style="font-size: 14px;">
+                                                <i class="mdi mdi-filter-variant me-1"></i>
+                                                Filtres de recherche
+                                            </h6>
+                                            <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#filtresSecondairesReception" aria-expanded="false" aria-controls="filtresSecondairesReception">
+                                                <small><i class="mdi mdi-chevron-down me-1"></i>Filtres avancés</small>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body py-2">
+                                        <!-- Filtres Primaires (Toujours visibles) -->
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold"><i class="mdi mdi-filter-outline me-1"></i>Statut</label>
+                                                <select class="form-select form-select-sm border-primary filter-primary" id="filter-statut">
+                                                    <option value="">Tous</option>
+                                                    <option value="Creer">Créé</option>
+                                                    <option value="En cours">En cours</option>
+                                                    <option value="Cloturer">Clôturé</option>
+                                                    <option value="Suprimer">Supprimé</option>
+                                                    <option value="Archiver">Archivé</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold"><i class="mdi mdi-tag-outline me-1"></i>N° Réception</label>
+                                                <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-id" placeholder="ID...">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold"><i class="mdi mdi-file-document-outline me-1"></i>Référence Réception</label>
+                                                <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-reference" placeholder="Rechercher...">
+                                            </div>
+                                            <div class="col-md-3 d-flex align-items-end">
+                                                <button type="button" class="btn btn-primary btn-sm w-100 me-2" id="btn-apply-filters" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                                    <i class="mdi mdi-filter me-1"></i> Appliquer
+                                                </button>
+                                                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                                    <i class="mdi mdi-refresh"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Filtres Secondaires (Collapsible) -->
+                                        <div class="collapse mt-2" id="filtresSecondairesReception">
+                                                <div class="row g-2">
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>N° BL (INBOUND)</small></label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-reference-2" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Catégorie</small></label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-categorie" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date prévue début</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-prevue-debut">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date prévue fin</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-prevue-fin">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date réelle début</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-reelle-debut">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Date réelle fin</small></label>
+                                                        <input type="date" class="form-control form-control-sm" id="filter-date-reelle-fin">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Fournisseur</small></label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-fournisseur" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Origine</small></label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-origine" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Qte prévue min</small></label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-qte-prevue-min" placeholder="Min...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Qte prévue max</small></label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-qte-prevue-max" placeholder="Max...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Qte recue min</small></label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-qte-recue-min" placeholder="Min...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label"><small>Qte recue max</small></label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-qte-recue-max" placeholder="Max...">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Table Section -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body py-1">
+                                        <!-- Conteneur personnalisé pour header DataTables sur une ligne -->
+                                        <div id="datatable-header-custom" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2" style="min-height: 32px;">
+                                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                <h6 class="mb-0" style="font-size: 14px; font-weight: 600;">Liste des Réceptions</h6>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table id="datatable-reception" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                                                <thead>
+                                                <tr>
+                                                    <th>N° de Reception</th>
+                                                    <th>Reference de Reception</th>
+                                                    <th>Observation</th>
+                                                    <th>Catégorie</th>  
+                                                    <th>Date de reception prevue</th>
+                                                    <th>Date de reception réelle</th>
+                                                    <th>Fournisseur</th>
+                                                    <th>Origine</th>
+                                                    <th>Qte prévue</th>
+                                                    <th>Qte recue</th>
+                                                    <th>Statut</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- Data loaded via AJAX -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> <!-- end col -->
+                        </div> 
+                        <!-- end row -->
+                        
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- Required datatable js -->
+        
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        <script>
+        let receptionTable;
+        
+        // Function to load KPI data
+        function loadKPIData() {
+            $.ajax({
+                url: '/reception/kpi-data/',
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    if (data.status === 'success') {
+                        // Mise à jour des statuts individuels
+                        $('#statut-creer').text(data.statut_creer || 0);
+                        $('#statut-en-cours').text(data.statut_en_cours || 0);
+                        $('#statut-cloturer').text(data.statut_cloturer || 0);
+                        $('#statut-supprime').text(data.statut_supprime || 0);
+                        $('#statut-archiver').text(data.statut_archiver || 0);
+                    } else {
+                        console.log('Erreur dans les données KPI:', data.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('Erreur lors du chargement des KPI:', error);
+                    // Valeurs par défaut pour les statuts
+                    $('#statut-creer').text('0');
+                    $('#statut-en-cours').text('0');
+                    $('#statut-cloturer').text('0');
+                    $('#statut-supprime').text('0');
+                    $('#statut-archiver').text('0');
+                }
+            });
+        }
+        
+        $(document).ready(function() {
+            // Load KPI data on page load
+            loadKPIData();
+            
+            // Refresh KPI data every 30 seconds
+            setInterval(loadKPIData, 30000);
+            
+            // Toggle KPI/Actions section
+            $('#toggle-kpi-actions').on('click', function() {
+                const section = $('#kpi-actions-section');
+                const icon = $('#toggle-icon');
+                if (section.is(':visible')) {
+                    section.slideUp(300);
+                    icon.removeClass('mdi-eye').addClass('mdi-eye-off');
+                    // Sauvegarder la préférence
+                    localStorage.setItem('reception-kpi-hidden', 'true');
+                } else {
+                    section.slideDown(300);
+                    icon.removeClass('mdi-eye-off').addClass('mdi-eye');
+                    localStorage.setItem('reception-kpi-hidden', 'false');
+                }
+            });
+            
+            // Restaurer l'état masqué si nécessaire
+            if (localStorage.getItem('reception-kpi-hidden') === 'true') {
+                $('#kpi-actions-section').hide();
+                $('#toggle-icon').removeClass('mdi-eye').addClass('mdi-eye-off');
+            }
+            
+            $("#datatable").DataTable({ 
+                language: { 
+                    paginate: { 
+                        previous: "<i class='mdi mdi-chevron-left'>", 
+                        next: "<i class='mdi mdi-chevron-right'>" 
+                    } 
+                }, 
+                drawCallback: function() { 
+                    $(".dataTables_paginate > .pagination").addClass("pagination-rounded") 
+                } 
+            });
+            
+            receptionTable = $("#datatable-reception").DataTable({
+                order: [[0, 'desc']],
+                pagingType: 'full_numbers',
+                lengthChange: true,
+                lengthMenu: [[10, 25, 50, 100, 100000000], [10, 25, 50, 100, "All"]],
+                stateSave: true,
+                processing: true,
+                serverSide: true,
+                dom: '<"top"lfB>rtip',
+                sAjaxSource: "/reception/data/",
+                fnServerParams: function(aoData) {
+                    // Ajouter tous les filtres personnalisés
+                    aoData.push({ "name": "id", "value": $('#filter-id').val() });
+                    aoData.push({ "name": "reference", "value": $('#filter-reference').val() });
+                    aoData.push({ "name": "reference_2", "value": $('#filter-reference-2').val() });
+                    aoData.push({ "name": "categorie", "value": $('#filter-categorie').val() });
+                    aoData.push({ "name": "date_prevue_debut", "value": $('#filter-date-prevue-debut').val() });
+                    aoData.push({ "name": "date_prevue_fin", "value": $('#filter-date-prevue-fin').val() });
+                    aoData.push({ "name": "date_reelle_debut", "value": $('#filter-date-reelle-debut').val() });
+                    aoData.push({ "name": "date_reelle_fin", "value": $('#filter-date-reelle-fin').val() });
+                    aoData.push({ "name": "fournisseur", "value": $('#filter-fournisseur').val() });
+                    aoData.push({ "name": "origine", "value": $('#filter-origine').val() });
+                    aoData.push({ "name": "qte_prevue_min", "value": $('#filter-qte-prevue-min').val() });
+                    aoData.push({ "name": "qte_prevue_max", "value": $('#filter-qte-prevue-max').val() });
+                    aoData.push({ "name": "qte_recue_min", "value": $('#filter-qte-recue-min').val() });
+                    aoData.push({ "name": "qte_recue_max", "value": $('#filter-qte-recue-max').val() });
+                    aoData.push({ "name": "statut", "value": $('#filter-statut').val() });
+                },
+                buttons: ["copy", "excel", "pdf", "colvis"],
+                columns: [
+                    {name: "N° de Reception", data: 0},
+                    {name: "Reference de Reception", data: 1},
+                    {name: "Observation", data: 2},
+                    {name: "Catégorie", data: 3},
+                    {name: "Date de reception prevue", data: 4},
+                    {name: "Date de reception réelle", data: 5},
+                    {name: "Fournisseur", data: 6},
+                    {name: "Origine", data: 7},
+                    {name: "Qte prévue", data: 8},
+                    {name: "Qte recue", data: 9},
+                    {name: "Statut", data: 10},
+                    {name: "Action", data: 0},
+                ],
+        
+                language: {
+                    paginate: { 
+                        previous: "<i class='mdi mdi-chevron-left'></i>", 
+                        next: "<i class='mdi mdi-chevron-right'></i>" 
+                    },
+                    processing: "Traitement en cours...",
+                    search: "Rechercher:",
+                    lengthMenu: "Afficher _MENU_ entrées",
+                    info: "Affichage de _START_ à _END_ sur _TOTAL_ entrées",
+                    infoEmpty: "Aucune donnée disponible",
+                    infoFiltered: "(filtré à partir de _MAX_ entrées au total)",
+                    zeroRecords: "Aucun enregistrement correspondant trouvé"
+                },
+                drawCallback: function () {
+                    $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+                },
+                
+                columnDefs: [
+                    {
+                        targets: 10,
+                        render: function (data, type, row) {
+                            var statutreception = data;
+                            var statut = '';
+                            if (statutreception === 'Creer') {
+                                statut = '<span class="badge bg-light text-dark font-size-12">'+statutreception +'</span>';
+                            }
+                            if (statutreception === 'Suprimer') {
+                                statut = '<span class="badge bg-danger text-white font-size-12">'+statutreception +'</span>';
+                            }
+                            if (statutreception === 'En cours') {
+                                statut = '<span class="badge bg-warning text-white font-size-12">'+statutreception +'</span>';
+                            }
+                            if (statutreception === 'Cloturer') {
+                                statut = '<span class="badge bg-success text-white font-size-12">'+statutreception +'</span>';
+                            }
+                            if (statutreception === 'Archiver') {
+                                statut = '<span class="badge bg-secondary text-white font-size-12">'+statutreception +'</span>';
+                            }
+                            return statut;
+                        },
+                    },
+                    {
+                        targets: 11,
+                        render: function (data, type, row) {
+                            var receptionId = data;
+                            var actionsHtml = '';
+                            var urldetail = "/reception/" + receptionId;
+                            var urlupdate = "/reception/" + receptionId + "/update";
+                            var urldelete = "/reception/delete/" + receptionId;
+                            var urlrangement = "/rangement/" + receptionId;
+
+                            var detail = '<a href="' + urldetail + '" class="me-2 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Détail"><i class="mdi mdi-eye font-size-16"></i></a>';
+                            
+                            actionsHtml += detail;
+                            if (row[10] === 'Creer') {
+                                var update = '<a href="' + urlupdate + '" class="me-2 text-warning" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="mdi mdi-pencil font-size-16"></i></a>';
+                                actionsHtml += update;
+
+                                var deletereception = '<a href="' + urldelete + '" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="top" title="Supprimer" onclick="return confirm(\'Êtes-vous sûr de vouloir supprimer cette réception ?\')"><i class="mdi mdi-trash-can font-size-16"></i></a>';
+                                actionsHtml += deletereception;
+                            }
+                            if (row[10] !== 'Creer') {
+                                var rangementdetail = '<a href="' + urlrangement + '" class="me-2 text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Détail Rangement"><i class="mdi mdi-playlist-check font-size-16"></i></a>';
+                                actionsHtml += rangementdetail;
+                            }
+                            return actionsHtml;
+                        },
+                    },
+                ],
+                
+                select: {
+                    style: 'single'
+                },
+                
+                initComplete: function() {
+                    // Initialize tooltips
+                    $('[data-bs-toggle="tooltip"]').tooltip();
+                }
+            });
+            
+            // Initialize tooltips on draw
+            receptionTable.on('draw', function() {
+                $('[data-bs-toggle="tooltip"]').tooltip();
+            });
+            
+            // Réorganiser tous les éléments DataTables sur une seule ligne après initialisation
+            receptionTable.on('init.dt', function() {
+                setTimeout(function() {
+                    const wrapper = $('#datatable-reception_wrapper');
+                    const customHeader = $('#datatable-header-custom');
+                    const topRow = wrapper.find('.row:first');
+                    
+                    // Déplacer tous les éléments vers le header personnalisé
+                    if (customHeader.length) {
+                        const lengthDiv = wrapper.find('.dataTables_length');
+                        const filterDiv = wrapper.find('.dataTables_filter');
+                        const buttonsDiv = wrapper.find('.dt-buttons');
+                        
+                        if (lengthDiv.length) {
+                            lengthDiv.appendTo(customHeader);
+                        }
+                        if (filterDiv.length) {
+                            filterDiv.appendTo(customHeader);
+                        }
+                        if (buttonsDiv.length) {
+                            buttonsDiv.appendTo(customHeader);
+                        }
+                        
+                        // Masquer la row DataTables originale
+                        if (topRow.length) {
+                            topRow.hide();
+                        }
+                    }
+                }, 50);
+            });
+            
+            // Réappliquer après chaque draw (pour les rechargements)
+            receptionTable.on('draw.dt', function() {
+                const wrapper = $('#datatable-reception_wrapper');
+                const customHeader = $('#datatable-header-custom');
+                const topRow = wrapper.find('.row:first');
+                
+                if (customHeader.length && topRow.is(':visible')) {
+                    const lengthDiv = wrapper.find('.dataTables_length');
+                    const filterDiv = wrapper.find('.dataTables_filter');
+                    const buttonsDiv = wrapper.find('.dt-buttons');
+                    
+                    if (lengthDiv.parent().is(topRow)) {
+                        lengthDiv.appendTo(customHeader);
+                    }
+                    if (filterDiv.parent().is(topRow)) {
+                        filterDiv.appendTo(customHeader);
+                    }
+                    if (buttonsDiv.parent().is(topRow)) {
+                        buttonsDiv.appendTo(customHeader);
+                    }
+                    
+                    if (topRow.children().length === 0) {
+                        topRow.hide();
+                    }
+                }
+            });
+            
+            // Appliquer filtres
+            $('#btn-apply-filters').on('click', function() {
+                receptionTable.ajax.reload();
+            });
+            
+            // Réinitialiser les filtres
+            $('#btn-reset-filters').on('click', function() {
+                // Réinitialiser tous les champs de filtre
+                $('#filter-id').val('');
+                $('#filter-reference').val('');
+                $('#filter-reference-2').val('');
+                $('#filter-categorie').val('');
+                $('#filter-date-prevue-debut').val('');
+                $('#filter-date-prevue-fin').val('');
+                $('#filter-date-reelle-debut').val('');
+                $('#filter-date-reelle-fin').val('');
+                $('#filter-fournisseur').val('');
+                $('#filter-origine').val('');
+                $('#filter-qte-prevue-min').val('');
+                $('#filter-qte-prevue-max').val('');
+                $('#filter-qte-recue-min').val('');
+                $('#filter-qte-recue-max').val('');
+                $('#filter-statut').val('');
+                
+                // Recharger le tableau avec les filtres réinitialisés
+                receptionTable.ajax.reload();
+            });
+        });
+    </script>
+{% endblock extra_javascript %}

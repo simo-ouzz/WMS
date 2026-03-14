@@ -1,0 +1,146 @@
+/* Standardisation des boutons selon l'analyse détaillée */
+
+/* 1. Tailles minimales pour accessibilité mobile (WCAG 2.1) */
+.btn {
+    min-height: 44px; /* Minimum tactile */
+    min-width: 44px; /* Pour les boutons iconiques */
+}
+
+.btn-sm {
+    min-height: 36px; /* Légèrement réduit mais acceptable */
+    min-width: 36px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.btn-lg {
+    min-height: 48px; /* Augmenté pour meilleure accessibilité */
+    min-width: 48px;
+    padding: 0.5rem 1rem;
+    font-size: 1.25rem;
+}
+
+/* 2. États visuels améliorés */
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+.btn:focus {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+/* 3. Boutons iconiques - amélioration */
+.btn-icon-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+}
+
+.btn-icon-only i {
+    font-size: 1.25rem;
+}
+
+/* 4. Espacement entre boutons */
+.btn-group .btn,
+.btn + .btn {
+    margin-left: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .btn-group .btn,
+    .btn + .btn {
+        margin-left: 0.25rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Boutons en colonne sur mobile */
+    .btn-group-vertical-mobile {
+        flex-direction: column;
+    }
+    
+    .btn-group-vertical-mobile .btn {
+        width: 100%;
+        margin-left: 0;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* 5. Boutons dans les tables - taille minimale */
+.table .btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+}
+
+.table .btn-sm {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0.25rem 0.5rem;
+}
+
+/* 6. Feedback visuel pour les actions */
+.btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn-loading::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spinner 0.6s linear infinite;
+}
+
+@keyframes spinner {
+    to { transform: rotate(360deg); }
+}
+
+/* 7. Boutons avec icônes - amélioration */
+.btn i {
+    vertical-align: middle;
+}
+
+.btn i + span,
+.btn span + i {
+    margin-left: 0.5rem;
+}
+
+/* 8. Boutons d'action dans les tables */
+.table-actions .btn {
+    margin: 0 0.25rem;
+}
+
+.table-actions .btn:first-child {
+    margin-left: 0;
+}
+
+.table-actions .btn:last-child {
+    margin-right: 0;
+}
+

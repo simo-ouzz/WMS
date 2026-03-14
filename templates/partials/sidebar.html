@@ -1,0 +1,50 @@
+{% load static %}
+{% block sidebar %}
+		<!-- ========== Left Sidebar Start ========== -->
+		<div class="vertical-menu">
+			<div data-simplebar class="h-100">
+				<!--- Sidemenu -->
+				<div id="sidebar-menu">
+					<!-- Left Menu Start -->
+					<ul class="metismenu list-unstyled" id="side-menu">
+						<li class="menu-title" key="t-menu">Menu</li>
+						<li>
+							<a href="{% url 'dashboard' %}" class="waves-effect"> <i class="ri-dashboard-line"></i>
+								<!-- <span class="badge rounded-pill bg-success float-end">3</span> -->
+								<span key="t-dashboards">Dashboard</span>
+							</a>
+						</li>
+						<li>
+							<a href="{% url 'reception' %}" class=" waves-effect"> <i class="ri-inbox-archive-fill"></i>
+								<span key="t-calendar" >Reception</span>
+							</a>
+						</li>
+						
+						<li>
+							<a href="{% url 'rangement' %}" class=" waves-effect"> <i class="ri-file-transfer-fill"></i>
+								<span key="t-calendar" >Transfert Historique</span>
+							</a>
+						</li>
+						<li>
+							<a href="{% url 'commande' %}" class=" waves-effect"> <i class=" ri-inbox-unarchive-fill"></i>
+								<span key="t-calendar" >Commande</span>
+							</a>
+						</li>
+						<li>
+							<a href="{% url 'etat_stock' %}" class=" waves-effect"> <i class="ri-dropbox-fill"></i>
+								<span key="t-calendar" >Etat Stock</span>
+							</a>
+						</li>
+						<li>
+							<a href="{% url 'mouvement' %}" class=" waves-effect"> <i class="ri-file-list-3-line"></i>
+								<span key="t-calendar" >Mouvement</span>
+							</a>
+						</li>
+						
+					</ul>
+				</div>
+				<!-- Sidebar -->
+			</div>
+		</div>
+		<!-- Left Sidebar End -->
+{% endblock sidebar %}

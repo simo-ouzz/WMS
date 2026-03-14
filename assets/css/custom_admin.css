@@ -1,0 +1,11 @@
+/* Exemple de personnalisation des boutons d'importation et d'exportation */
+.import-button, .export-button {
+    background-color: #4CAF50; /* Couleur de fond personnalisée */
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.import-button:hover, .export-button:hover {
+    background-color: #45a049; /* Couleur de survol */
+}

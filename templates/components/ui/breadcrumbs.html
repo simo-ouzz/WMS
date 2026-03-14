@@ -1,0 +1,19 @@
+{% comment %}
+Template pour afficher les breadcrumbs
+{% endcomment %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb m-0">
+        {% for item in breadcrumb_items %}
+            {% if item.active or forloop.last %}
+                <li class="breadcrumb-item active" aria-current="page">
+                    {{ item.name }}
+                </li>
+            {% else %}
+                <li class="breadcrumb-item">
+                    <a href="{{ item.url }}">{{ item.name }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ol>
+</nav>
+

@@ -1,0 +1,101 @@
+{% load static %}
+<tr>
+    <td>{{ product.reference_article.reference_article }}</td>
+    <td><span class="designation-ellipsis" data-full="{{ product.reference_article.designation_article }}">{{ product.reference_article.designation_article }}</span></td>
+    <td>{{ product.reference_article.cod_bar1 }}</td>
+    <td>{{ product.reference_article.tracabilite }}</td>
+    <td>{{ product.n_lot|default:"" }}</td> 
+    <td>{% if product.dlc_article %}{{ product.dlc_article|date:"d/m/y" }}{% endif %}</td>
+    <td>{{ product.date_prod_article|default:"" }}</td>
+    <td>
+        <span class="badge bg-info text-white fw-bold">{{ product.quantite_prevue }}</span>
+    </td>
+    <td>
+        {% if product.quantite_recue == product.quantite_prevue %}
+            <span class="badge bg-success text-white fw-bold">{{ product.quantite_recue }}</span>
+        {% elif product.quantite_recue < product.quantite_prevue %}
+            <span class="badge bg-warning text-white fw-bold">{{ product.quantite_recue }}</span>
+        {% else %}
+            <span class="badge bg-primary text-white fw-bold">{{ product.quantite_recue }}</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if product.ecart_product > 0 %}
+            <span class="badge bg-success text-white fw-bold">+{{ product.ecart_product }}</span>
+        {% elif product.ecart_product < 0 %}
+            <span class="badge bg-danger text-white fw-bold">{{ product.ecart_product }}</span>
+        {% else %}
+            <span class="badge bg-secondary text-white fw-bold">{{ product.ecart_product }}</span>
+        {% endif %}
+    </td>
+    <td>
+        <span class="badge bg-success text-white fw-bold">{{ product.quantite_conforme_mobile|default:0 }}</span>
+    </td>
+    <td>
+        <span class="badge bg-danger text-white fw-bold">{{ product.quantite_non_conforme_mobile|default:0 }}</span>
+    </td>
+    <td>
+        <span class="badge {% if product.statut_product == 'Creer' %}bg-secondary
+                          {% elif product.statut_product == 'Valider' %}bg-success
+                          {% elif product.statut_product == 'Suprimer' %}bg-danger
+                          {% else %}bg-info{% endif %}">
+            {{ product.statut_product }}
+        </span>
+    </td>
+    <td>
+        {% if product.statut_reception_mobile %}
+        <span class="badge 
+            {% if product.statut_reception_mobile == 'Receptionner' %}bg-success
+            {% elif product.statut_reception_mobile == 'En cours' %}bg-warning
+            {% else %}bg-info{% endif %}">
+            {{ product.statut_reception_mobile }}
+        </span>
+        {% else %}
+        <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if product.operateur_pda %}
+        <span class="badge bg-primary">
+            <i class="mdi mdi-cellphone me-1"></i>
+            {{ product.operateur_pda.username }}
+            {% if product.operateur_pda.first_name or product.operateur_pda.last_name %}
+                ({{ product.operateur_pda.first_name }} {{ product.operateur_pda.last_name }})
+            {% endif %}
+        </span>
+        {% elif product.operateur_web %}
+        <span class="badge bg-info">
+            <i class="mdi mdi-monitor me-1"></i>
+            {{ product.operateur_web.username }}
+            {% if product.operateur_web.first_name or product.operateur_web.last_name %}
+                ({{ product.operateur_web.first_name }} {{ product.operateur_web.last_name }})
+            {% endif %}
+        </span>
+        {% else %}
+        <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    {% if statut_reception == "Creer" or statut_reception == "En cours" %}
+    <td>
+        <a onclick="fonction1('{{product.id}}',
+        '{{product.reference_article.reference_article}}',
+        '{{ product.quantite_prevue}}',
+        '{{product.quantite_recue}}',
+        '{{product.quantite_conforme_mobile|default:0}}',
+        '{{product.quantite_non_conforme_mobile|default:0}}',
+        '{{product.controle_qualite|default:""}}')"
+         class="me-3 text-primary" data-bs-toggle="modal" data-bs-target="#addnewmember0" title="Modifier" data-original-title="Edit"><i class="mdi mdi-pencil font-size-18"></i></a>
+        {% if product.statut_product == "Creer" %}
+        {% if statut_reception == "En cours" %}
+        <a href="{% url 'update_statut' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Valider" data-original-title="Edit"><i class="mdi mdi-check font-size-18"></i></a>
+        {% endif %}
+        <a href="{% url 'delete_statut' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Suprimer" data-original-title="Delete"><i class="mdi mdi-trash-can font-size-18"></i></a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="{% url 'dupliquer_detail' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Dupliquer" data-original-title="Edite"><i class="mdi mdi-content-duplicate font-size-18"></i></a>
+        {% elif product.statut_product == "Suprimer" %}
+        <a href="{% url 'create_statut' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Retour" data-original-title="Edit"><i class="mdi mdi-undo font-size-18"></i></a>
+        {% endif %}
+    </td>
+    {% endif %}
+</tr>
+

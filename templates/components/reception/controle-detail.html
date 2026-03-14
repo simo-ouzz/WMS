@@ -1,0 +1,250 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />     
+
+{% endblock extra_css %}
+{% block preloader %}
+     {% include 'partials/preloader.html' %} 
+{% endblock preloader %}
+{% block content %}    
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if object.statut_reception == "En cours" or object.statut_reception == "Cloturer"  %}          
+                    <div class="button-items d-flex align-items-center">
+                        <a class="btn btn-success mb-2 d-flex align-items-center justify-content-center" style="min-width: 220px; font-size: 1.1rem; height: 44px;" href="{% url 'reception_detail' pk=object.id %}" role="button">
+                            <i class="mdi mdi-file-document-outline me-2" style="font-size: 1.5rem;"></i> Reception Detail
+                        </a>
+
+                        <a class="btn btn-primary mb-2 d-flex align-items-center justify-content-center" style="min-width: 220px; font-size: 1.1rem; height: 44px;" href="{% url 'rangement_detail' pk=object.id %}" role="button" onclick="desactiverBouton(this)">
+                            <i class="mdi mdi-archive-outline me-2" style="font-size: 1.5rem;"></i> Rangement detail
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h4 class="card-title">Entéte Reception</h4>
+
+
+                                        <a href="#collapseOne" class="text-dark" data-bs-toggle="collapse"
+                                        aria-expanded="false"
+                                        aria-controls="collapseOne">
+                            <div class="card-header" id="headingOne"  >
+                              <h5 style='display: inline'>N° de Reception :</h5>  &nbsp  &nbsp    <i>{{object.id}}</i>&nbsp  &nbsp  
+                                    <h5 style='display: inline'>Reference de Reception : </h5> &nbsp  &nbsp  <i> {{object.reference_reception}}</i>&nbsp  &nbsp 
+                                    <h5 style='display: inline'>N° de BL : </h5> &nbsp  &nbsp <i>{{object.reference_reception_2}}</i> &nbsp  &nbsp
+                                            
+                                            <i class="mdi mdi-minus float-end accor-plus-icon badge    {% if objet.statut_commande == 'Suprimer' %}
+                                            bg-danger font-size-16 
+                                            {% endif%}
+                                        {% if objet.statut_commande == 'Creer'%} 
+                                            bg-light font-size-16 
+                                            {% endif%}
+                                        {% if objet.statut_commande == 'En cours'%} 
+                                            bg-light font-size-16 
+                                            {% endif%}
+                                        {% if objet.statut_commande == 'A Preparer'%} 
+                                            bg-dark font-size-16 
+                                            {% endif%}
+                                        {% if objet.statut_commande == 'En Preparation'%} 
+                                            bg-warning font-size-16 
+                                            {% endif%}
+                                        {% if objet.statut_commande == 'Preparer'%} 
+                                            bg-info font-size-16 
+                                            {% endif%}
+                                        {% if objet.statut_commande == 'Livraison'%} 
+                                            bg-primary font-size-16
+                                        {% else%} 
+                                            bg-success font-size-24
+                                        {% endif%}">Statut :  {{object.statut_reception}}</i>
+
+                                        
+                                
+                            </div>
+                        </a>
+
+                        <div id="collapseOne" class="collapse "
+                                aria-labelledby="headingOne" data-bs-parent="#accordion">
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for msg in messages %}
+                                                    <div class="alert alert-danger" role="alert">
+                                                        {{ msg }}
+                                                    </div>
+                                    {% endfor%}
+                                    <div class=" col">
+                                        <h5 style='display: inline'>N° de Reception :</h5> {{object.id}} <br>
+                                        <h5 style='display: inline'>Reference de Reception : </h5> {{object.reference_reception}}<br>
+                                        <h5 style='display: inline'>N° de BL : </h5> {{object.reference_reception_2}}<br>
+                                        <h5 style='display: inline'>Category :</h5>{{object.category_reception}}<br>
+                                        <h5 style='display: inline'>Date de Facture :</h5>  {{object.date_prevu_reception}}<br>
+                                        <h5 style='display: inline'>Date de reception  :</h5>{{object.date_reception}}<br>
+                                    </div>
+                                    <div class=" col">
+                                        <h5 style='display: inline'>Nom Fournisseur :</h5>{{object.nom_fournisseur}}<br>
+                                        <h5 style='display: inline'>Type Fournisseur :</h5>{{object.nom_fournisseur.type_fournisseur}}<br>
+                                        <h5 style='display: inline'>Nombre Palette:</h5>{{object.nbr_palette}}<br>
+                                        <h5 style='display: inline'>Quantité Total Prévue:</h5>{{object.total_quantiter}}<br>
+                                        <h5 style='display: inline'>Quantité Total Recue:</h5>{{object.total_quantiter_recue}}<br>
+                                        <h5 style='display: inline'>Origine :</h5>{{object.origine_reception}}<br>
+                                        <h5 style='display: inline'>Statut : </h5>   {{object.statut_reception}}<br>            
+                                    </div>
+                                {% if object.statut_reception == "Creer" %}
+                                <div class="button-items" >
+                                    <a class="btn btn-primary" href="{% url 'reception_update' reception.id %}" role="button" onclick="desactiverBouton(this)">Modifier</a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                                    </div>   
+                                </div>  
+                                
+                            </div>
+                        </div>
+                        <!-- end row -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        
+                                        <h4 class="card-title">Détail Reception</h4>
+
+                                        <div class="card-body">                                        
+                                        <table id="datatable-buttons" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                                            <thead>
+                                                
+                                            <tr>
+                                                <th>Référence Article</th>
+                                                <th>Désignation</th>
+                                                <th>CAB</th>
+                                                <th>Tracabilité</th>
+                                                <th>N LOT</th>
+                                                <th>DLC</th>
+                                                <th>Date fabrication</th>
+                                                <th>Quantité prévu</th>
+                                                <th>Quantité recus</th>
+                                                <th>Ecart</th>
+                                                <th>Quantrole Qualité</th>
+                                                <th>Statut</th>
+                                                {% if object.statut_reception == "Creer" or object.statut_reception == "En cours" %}
+                                                <th>Action</th>
+                                                {% endif %}
+                                            </tr>
+                                            </thead>
+        
+        
+                                            <tbody>
+                                                {% for product in products %}
+                                                
+                                                <tr>
+                                                    
+                                                    <td>{{ product.reference_article}}</td>
+                                                    <td><span class="designation-ellipsis" data-full="{{ product.reference_article.designation_article }}">{{ product.reference_article.designation_article}}</span></td>
+                                                    <td>{{ product.reference_article.cod_bar1}}</td>
+                                                    <td>{{ product.reference_article.tracabilite}}</td>
+                                                    <td>{{ product.n_lot}}</td> 
+                                                    <td>{{ product.dlc_article|date:"d/m/y"}}</td>
+                                                    <td>{{ product.date_prod_article}}</td>
+                                                    <td>{{ product.quantite_prevue}}</td>
+                                                    <td>{{ product.quantite_recue}}</td>
+                                                    <td>{{ product.ecart_product }}</td>
+                                                    <td>{{ product.controle_qualite}}</td>
+                                                    <td>
+                                                        <span class="badge {% if product.statut_product == 'Creer' %}bg-secondary
+                                                                      {% elif product.statut_product == 'Valider' %}bg-success
+                                                                      {% elif product.statut_product == 'Suprimer' %}bg-danger
+                                                                      {% else %}bg-info{% endif %}">
+                                                            {{ product.statut_product }}
+                                                        </span>
+                                                    </td>
+                                                    {% if object.statut_reception == "Creer" or object.statut_reception == "En cours" %}
+                                                    <td>
+
+                                                        <a onclick="fonction1('{{product.id}}',
+                                                        '{{product.reference_article}}'
+                                                        ,'{{ product.quantite_prevue}}',
+                                                        '{{product.quantite_recue}}',
+                                                        
+                                                        '{{product.controle_qualite}}')"
+                                                         class="me-3 text-primary" data-bs-toggle="modal" data-bs-target="#addnewmember0" title="Modifier" data-original-title="Edit"><i class="mdi mdi-pencil font-size-18"></i></a>
+                                                        {% if product.statut_product == "Creer" %}
+                                                        {% if object.statut_reception == "En cours" %}
+                                                        <a href="{% url 'update_statut' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Valider" data-original-title="Edit"><i class="mdi mdi-check font-size-18"></i></a>
+                                                        {% endif %}
+                                                        <a href="{% url 'delete_statut' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Suprimer" data-original-title="Delete"><i class="mdi mdi-trash-can font-size-18"></i></a>
+                                                        &nbsp;&nbsp;&nbsp;
+                                                        <a href="{% url 'dupliquer_detail' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Dupliquer" data-original-title="Edite"><i class="mdi mdi-content-duplicate font-size-18"></i></a>
+                                                        {% elif product.statut_product == "Suprimer" %}
+                                                        <a href="{% url 'create_statut' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Retour" data-original-title="Edit"><i class="mdi mdi-undo font-size-18"></i></a>
+                                                            {% endif %}
+                                                    </td>
+                                                        {% endif %}
+                                            </tr>
+                                                    {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div>
+                                        {% if object.statut_reception == "En cours" %}
+                                            <div class="button-items" >
+                                                <a class="btn btn-primary" href="{% url 'valider_tout_reception' object.id %}" role="button" onclick="desactiverBouton(this)">Valider tout </a>
+                                            </div>
+                                            
+                                        {% endif%}
+                                    </div>
+                                </div>
+                                
+                            </div> <!-- end col -->
+                        </div> 
+                        
+                        
+                      
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        <!-- Required datatable js -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+{% endblock extra_javascript %}
+

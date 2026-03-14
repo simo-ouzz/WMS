@@ -1,0 +1,419 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+        <style>
+            .required-field:before {
+                content: "* ";
+                color: #dc3545;
+                font-weight: bold;
+                margin-right: 2px;
+            }
+            
+            /* Améliorer l'icône calendrier dans les champs date */
+            input[type="date"],
+            input[type="datetime-local"] {
+                position: relative;
+                cursor: pointer;
+            }
+            
+            input[type="date"]::-webkit-calendar-picker-indicator,
+            input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+                cursor: pointer;
+                font-size: 18px;
+                opacity: 0.6;
+                padding: 4px;
+            }
+            
+            input[type="date"]::-webkit-calendar-picker-indicator:hover,
+            input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+                opacity: 1;
+            }
+            
+            input[type="date"]:hover,
+            input[type="datetime-local"]:hover {
+                border-color: #007bff;
+            }
+            
+            /* Améliorer l'apparence des sections */
+            .section-title {
+                font-weight: 600;
+                margin-bottom: 1.5rem;
+                padding-bottom: 0.75rem;
+                border-bottom: 2px solid currentColor;
+            }
+            
+            .form-section {
+                padding: 2rem 0;
+            }
+            
+            .form-section:not(:last-child) {
+                border-bottom: 1px solid #dee2e6;
+            }
+        </style>
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />     
+{% endblock extra_css %}
+
+{% block preloader %}
+     {% include 'partials/preloader.html' %} 
+{% endblock preloader %}
+
+{% block content %}    
+    <!-- Header Card -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-4">
+                    <h3 class="mb-1">
+                        <i class="mdi mdi-package-variant-closed text-primary"></i>
+                        {% if object %}Modifier la Réception{% else %}Nouvelle Réception{% endif %}
+                    </h3>
+                    <p class="text-muted mb-0">Veuillez remplir tous les champs obligatoires <span class="text-danger">*</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="alert alert-danger" role="alert">
+                <h5 class="alert-heading"><i class="mdi mdi-alert-circle mr-2"></i>Erreurs dans le formulaire</h5>
+                <hr>
+                {% for field, errors in form.errors.items %}
+                    <div class="mb-2"><strong>{{ field }}:</strong> {{ errors|join:", " }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="POST" class="needs-validation" novalidate id="reception-form">
+        {% csrf_token %}
+        
+        <!-- Toutes les sections dans une seule carte -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    
+                    <!-- Section 1: Informations de référence -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-primary mb-4">
+                            <i class="mdi mdi-information-outline mr-2"></i>
+                            Informations de référence
+                        </h5>
+                        <div class="row">
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_reference_reception" class="form-label required-field">
+                                    Référence de réception
+                                </label>
+                                <input type="text" class="form-control" id="id_reference_reception" 
+                                       name="reference_reception" value="{{ form.reference_reception.value|default:'' }}" 
+                                       placeholder="Référence unique" required>
+                                <small class="form-text text-muted">Identifiant unique de la réception</small>
+                            </div>
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_reference_reception_2" class="form-label required-field">
+                                    N° de BL
+                                </label>
+                                <input type="text" class="form-control" id="id_reference_reception_2" 
+                                       name="reference_reception_2" value="{{ form.reference_reception_2.value|default:'' }}" 
+                                       placeholder="Numéro de bon de livraison" required>
+                                <small class="form-text text-muted">Numéro de bon de livraison</small>
+                            </div>
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_magasin" class="form-label required-field">
+                                    Entrepôt
+                                </label>
+                                <select class="form-control selectpicker" id="id_magasin" name="magasin" data-live-search="true" required>
+                                    <option value="">-- Sélectionner un entrepôt --</option>
+                                    {% for option in form.magasin.field.queryset %}
+                                        <option value="{{ option.pk }}" {% if form.magasin.value|stringformat:"s" == option.pk|stringformat:"s" %}selected{% endif %}>
+                                            {{ option }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="form-text text-muted">Choisissez l'entrepôt de réception</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Informations Fournisseur -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-info mb-4">
+                            <i class="mdi mdi-truck-delivery mr-2"></i>
+                            Informations Fournisseur
+                        </h5>
+                        <div class="row">
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_nom_fournisseur" class="form-label required-field">
+                                    Fournisseur
+                                </label>
+                                <select class="form-control selectpicker" id="id_nom_fournisseur" 
+                                        name="nom_fournisseur" data-live-search="true" required>
+                                    <option value="">-- Sélectionner un fournisseur --</option>
+                                    {% for option in form.nom_fournisseur.field.queryset %}
+                                        <option value="{{ option.pk }}" {% if form.nom_fournisseur.value == option.pk %}selected{% endif %}>
+                                            {{ option.nom_fournisseur }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="form-text text-muted">Sélectionnez le fournisseur</small>
+                            </div>
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_origine_reception" class="form-label">
+                                    Origine
+                                </label>
+                                <select class="form-control selectpicker" id="id_origine_reception" 
+                                        name="origine_reception" data-live-search="true">
+                                    <option value="">-- Sélectionner une origine --</option>
+                                    {% for option in form.origine_reception.field.queryset %}
+                                        <option value="{{ option.pk }}" {% if form.origine_reception.value == option.pk %}selected{% endif %}>
+                                            {{ option.nom_origine }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="form-text text-muted">Origine de la marchandise</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Catégorie et Quantité -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-success mb-4">
+                            <i class="mdi mdi-tag-multiple mr-2"></i>
+                            Catégorie et Quantité
+                        </h5>
+                        <div class="row">
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_category_reception" class="form-label required-field">
+                                    Type de réception
+                                </label>
+                                <select class="form-control" id="id_category_reception" name="category_reception" required>
+                                    <option value="Reception" {% if form.category_reception.value == 'Reception' %}selected{% endif %}>Réception</option>
+                                    <option value="Retour" {% if form.category_reception.value == 'Retour' %}selected{% endif %}>Retour</option>
+                                    <option value="Refus" {% if form.category_reception.value == 'Refus' %}selected{% endif %}>Refus</option>
+                                </select>
+                                <small class="form-text text-muted">Type de réception</small>
+                            </div>
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_total_quantiter" class="form-label">
+                                    Quantité totale prévue
+                                </label>
+                                <input type="number" class="form-control" id="id_total_quantiter" 
+                                       name="total_quantiter" value="{{ form.total_quantiter.value|default:'' }}" 
+                                       placeholder="0" min="0">
+                                <small class="form-text text-muted">Quantité totale attendue</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Dates -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-secondary mb-4">
+                            <i class="mdi mdi-calendar-range mr-2"></i>
+                            Dates de réception
+                        </h5>
+                        <div class="row">
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_date_prevu_reception" class="form-label">
+                                    Date prévue
+                                </label>
+                                <input type="date" class="form-control" id="id_date_prevu_reception" 
+                                       name="date_prevu_reception" value="{{ form.date_prevu_reception.value|default:'' }}">
+                                <small class="form-text text-muted">Date prévue de réception</small>
+                            </div>
+                            <div class="col-lg-6 mb-3">
+                                <label for="id_date_reception" class="form-label">
+                                    Date de réception réelle
+                                </label>
+                                <input type="datetime-local" class="form-control" id="id_date_reception" 
+                                       name="date_reception" value="{{ form.date_reception.value|default:'' }}">
+                                <small class="form-text text-muted">Date réelle de réception</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Observations -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-dark mb-4">
+                            <i class="mdi mdi-note-text mr-2"></i>
+                            Observations
+                        </h5>
+                        <div class="row">
+                            <div class="col-12">
+                                <label for="id_observation" class="form-label">
+                                    Notes
+                                </label>
+                                <textarea class="form-control" id="id_observation" name="observation" 
+                                          rows="3" placeholder="Ajoutez des observations ou notes...">{{ form.observation.value|default:'' }}</textarea>
+                                <small class="form-text text-muted">Informations complémentaires</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 6: Boutons d'action -->
+                                            <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'reception' %}" class="btn btn-secondary btn-lg">
+                                <i class="mdi mdi-close mr-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="mdi mdi-content-save mr-2"></i>
+                                {% if object %}Mettre à jour{% else %}Créer la réception{% endif %}
+                            </button>
+                        </div>
+                                            </div>
+                                     
+                                    </div>
+                                </div>
+                        </div>
+    </form>
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        
+        <!-- Form Validation Script -->
+        <script>
+            (function() {
+                'use strict';
+                window.addEventListener('load', function() {
+                    var forms = document.getElementsByClassName('needs-validation');
+                    var validation = Array.prototype.filter.call(forms, function(form) {
+                        form.addEventListener('submit', function(event) {
+                            if (form.checkValidity() === false) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                            }
+                            form.classList.add('was-validated');
+                        }, false);
+                    });
+                }, false);
+            })();
+            
+            // Set default value for category_reception if empty
+            document.addEventListener('DOMContentLoaded', function() {
+                var categoryField = document.getElementById('id_category_reception');
+                if (categoryField && !categoryField.value) {
+                    categoryField.value = 'Reception';
+                }
+                
+                // Add today's date as default for date_prevu_reception if creating new
+                var datePrevuField = document.getElementById('id_date_prevu_reception');
+                if (datePrevuField && !datePrevuField.value) {
+                    var today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    var dateStr = today.toISOString().split('T')[0];
+                    datePrevuField.value = dateStr;
+                }
+                
+                // Initialiser Bootstrap Select simplement
+                if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                    $('.selectpicker').selectpicker({
+                        dropupAuto: false,
+                        width: '100%'
+                    });
+                }
+                
+                // Initialize Material Design Icons if not already loaded
+                if (typeof mdi === 'undefined') {
+                    console.log('Material Design Icons not loaded, using Fallback icons');
+                }
+                
+                // Conditional visibility based on category
+                if (categoryField) {
+                    categoryField.addEventListener('change', function() {
+                        var totalQuantiterCard = document.querySelector('.col-lg-6 .card-header');
+                        if (this.value === 'Retour' || this.value === 'Refus') {
+                            var totalQuantiterField = document.getElementById('id_total_quantiter');
+                            if (totalQuantiterField) {
+                                totalQuantiterField.required = true;
+                                var label = document.querySelector('label[for="id_total_quantiter"]');
+                                if (label && !label.classList.contains('required-field')) {
+                                    label.classList.add('required-field');
+                                }
+                            }
+                        } else {
+                            var totalQuantiterField = document.getElementById('id_total_quantiter');
+                            if (totalQuantiterField) {
+                                totalQuantiterField.required = false;
+                                var label = document.querySelector('label[for="id_total_quantiter"]');
+                                if (label) {
+                                    label.classList.remove('required-field');
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Trigger change to set initial state
+                    categoryField.dispatchEvent(new Event('change'));
+                }
+                
+                // Auto-save draft functionality (optional - save to localStorage)
+                var form = document.getElementById('reception-form');
+                if (form) {
+                    // Load draft on page load
+                    var draft = localStorage.getItem('reception_draft');
+                    var isUpdateMode = {% if object %}true{% else %}false{% endif %};
+                    if (draft && !isUpdateMode) {
+                        try {
+                            var data = JSON.parse(draft);
+                            Object.keys(data).forEach(function(key) {
+                                var field = form.querySelector('[name="' + key + '"]');
+                                if (field && !field.value) {
+                                    field.value = data[key];
+                                }
+                            });
+                        } catch(e) {
+                            console.error('Could not load draft:', e);
+                        }
+                    }
+                    
+                    // Save draft on input
+                    var inputs = form.querySelectorAll('input, select, textarea');
+                    inputs.forEach(function(input) {
+                        input.addEventListener('change', function() {
+                            var formData = new FormData(form);
+                            var obj = {};
+                            for (var pair of formData.entries()) {
+                                obj[pair[0]] = pair[1];
+                            }
+                            localStorage.setItem('reception_draft', JSON.stringify(obj));
+                        });
+                    });
+                    
+                    // Clear draft on submit
+                    form.addEventListener('submit', function() {
+                        localStorage.removeItem('reception_draft');
+                    });
+                }
+            });
+        </script>
+        
+        <!-- DataTables scripts (kept for compatibility) -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+{% endblock extra_javascript %}
+

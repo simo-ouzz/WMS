@@ -1,0 +1,351 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block extra_css %}
+    <!-- DataTables -->
+    <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+{% endblock extra_css %}
+{% block preloader %}
+    {% include 'partials/preloader.html' %}
+{% endblock preloader %}
+{% block content %}
+
+<!-- Bouton de retour -->
+<div class="row mb-3">
+    <div class="col-12">
+        <a href="{% url 'reception_detail' pk=reception_mobile.reception_web.id %}" class="btn btn-outline-secondary btn-lg mb-2">
+            <i class="mdi mdi-arrow-left me-1"></i> Retour aux détails réception
+        </a>
+    </div>
+</div>
+
+<!-- En-tête -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-gradient-primary text-white">
+                <h4 class="mb-0">
+                    <i class="mdi mdi-cellphone-cog me-2"></i>
+                    Détails Réception PDA - {{ reception_mobile.reference_reception }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class="mb-1 text-muted"><strong>Statut</strong></p>
+                        <span class="badge 
+                            {% if reception_mobile.statut_reception_mobile == 'Cloturer' %}bg-success
+                            {% elif reception_mobile.statut_reception_mobile == 'En cours' %}bg-warning
+                            {% else %}bg-info{% endif %} fs-6 px-3 py-2">
+                            {{ reception_mobile.statut_reception_mobile }}
+                        </span>
+                    </div>
+                    <div class="col-md-3">
+                        <p class="mb-1 text-muted"><strong>Fournisseur</strong></p>
+                        <p class="mb-0">{{ reception_mobile.nom_fournisseur|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p class="mb-1 text-muted"><strong>Date création</strong></p>
+                        <p class="mb-0">{{ reception_mobile.date_created|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p class="mb-1 text-muted"><strong>Date lancement</strong></p>
+                        <p class="mb-0">{{ reception_mobile.date_statut_en_cours|date:"d/m/Y H:i"|default:"-" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques globales -->
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h5 class="text-muted mb-1">Total Prévu</h5>
+                <h3 class="text-primary mb-0">{{ total_prevue }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info">
+            <div class="card-body text-center">
+                <h5 class="text-muted mb-1">Total Reçu</h5>
+                <h3 class="text-info mb-0">{{ total_recue }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h5 class="text-muted mb-1">Total Conforme</h5>
+                <h3 class="text-success mb-0">{{ total_conforme }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body text-center">
+                <h5 class="text-muted mb-1">Total Non Conforme</h5>
+                <h3 class="text-danger mb-0">{{ total_non_conforme }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tableau des articles -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="mdi mdi-format-list-bulleted text-primary me-2"></i>
+                    Articles Réceptionnés
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="articles-table" class="table table-striped table-bordered dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Article</th>
+                                <th>Désignation</th>
+                                <th>Statut Article</th>
+                                <th>Qté Prévue</th>
+                                <th>Qté Reçue</th>
+                                <th>Qté Conforme</th>
+                                <th>Qté Non Conforme</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in lignes %}
+                            <tr>
+                                <td>{{ ligne.reference_article.reference_article|default:"-" }}</td>
+                                <td>{{ ligne.reference_article.designation_article|default:"-" }}</td>
+                                <td>
+                                    <span class="badge {% if ligne.statut_article == 'Ajoute' %}bg-warning{% else %}bg-info{% endif %}">
+                                        {{ ligne.statut_article }}
+                                    </span>
+                                </td>
+                                <td>{{ ligne.quantite_prevue }}</td>
+                                <td>{{ ligne.quantite_recue }}</td>
+                                <td class="text-success">{{ ligne.quantite_conforme }}</td>
+                                <td class="text-danger">{{ ligne.quantite_non_conforme }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if ligne.statut_reception_mobile == 'Receptionner' %}bg-success
+                                        {% elif ligne.statut_reception_mobile == 'En cours' %}bg-warning
+                                        {% else %}bg-info{% endif %}">
+                                        {{ ligne.statut_reception_mobile }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" 
+                                            onclick="afficherTransactions({{ ligne.id }})"
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#transactionsModal">
+                                        <i class="mdi mdi-history me-1"></i> Historique
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted">Aucun article réceptionné</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tableau des Transactions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="mdi mdi-history text-primary me-2"></i>
+                    Historique des Transactions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="transactions-table" class="table table-striped table-bordered dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Date/Heure</th>
+                                <th>Article</th>
+                                <th>Désignation</th>
+                                <th>Quantité</th>
+                                <th>Statut Qualité</th>
+                                <th>Statut Article</th>
+                                <th>N° Lot</th>
+                                <th>Opérateur PDA</th>
+                                <th>Observation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.date_transaction|date:"d/m/Y H:i:s" }}</td>
+                                <td>{{ transaction.reference_article.reference_article|default:"-" }}</td>
+                                <td>{{ transaction.reference_article.designation_article|default:"-" }}</td>
+                                <td><strong>{{ transaction.quantite }}</strong></td>
+                                <td>
+                                    <span class="badge {% if transaction.statut_qualite == 'Conforme' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ transaction.statut_qualite }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if transaction.statut_article == 'Ajoute' %}bg-warning{% else %}bg-info{% endif %}">
+                                        {{ transaction.statut_article }}
+                                    </span>
+                                </td>
+                                <td>{{ transaction.n_lot|default:"-" }}</td>
+                                <td>
+                                    {% if transaction.user_pda %}
+                                    <span class="badge bg-primary">
+                                        <i class="mdi mdi-account me-1"></i>
+                                        {{ transaction.user_pda.username }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ transaction.observation|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted">Aucune transaction enregistrée</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Transactions (pour historique par ligne) -->
+<div class="modal fade" id="transactionsModal" tabindex="-1" aria-labelledby="transactionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="transactionsModalLabel">
+                    <i class="mdi mdi-history me-2"></i> Historique des Transactions
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div id="transactions-content">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Chargement...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+{% block extra_javascript %}
+<script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+<script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+<script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+<script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+<script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+<script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+<script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+<script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+
+<script>
+$(document).ready(function() {
+    $('#articles-table').DataTable({
+        responsive: true,
+        language: {
+            url: "{% static 'libs/datatables.net/lang/fr.json' %}"
+        },
+        order: [[0, 'asc']],
+        pageLength: 25
+    });
+    
+    $('#transactions-table').DataTable({
+        responsive: true,
+        language: {
+            url: "{% static 'libs/datatables.net/lang/fr.json' %}"
+        },
+        order: [[0, 'desc']], // Plus récentes en premier
+        pageLength: 50,
+        dom: 'Bfrtip',
+        buttons: ['copy', 'excel', 'pdf']
+    });
+});
+
+function afficherTransactions(ligneId) {
+    const content = document.getElementById('transactions-content');
+    content.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Chargement...</span></div></div>';
+    
+    // Récupérer les transactions via API
+    fetch(`/mobile/reception-mobile/transactions/${ligneId}/`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Erreur lors de la récupération des transactions');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.length === 0) {
+            content.innerHTML = '<p class="text-muted text-center">Aucune transaction pour cette ligne</p>';
+            return;
+        }
+        
+        let html = '<div class="table-responsive"><table class="table table-sm table-striped">';
+        html += '<thead><tr><th>Date/Heure</th><th>Quantité</th><th>Qualité</th><th>N° Lot</th><th>Opérateur</th></tr></thead>';
+        html += '<tbody>';
+        
+        data.forEach(transaction => {
+            const date = new Date(transaction.dateTransaction);
+            const dateStr = date.toLocaleDateString('fr-FR') + ' ' + date.toLocaleTimeString('fr-FR');
+            const badgeClass = transaction.statutQualite === 'Conforme' ? 'bg-success' : 'bg-danger';
+            
+            html += `<tr>
+                <td>${dateStr}</td>
+                <td><strong>${transaction.quantite}</strong></td>
+                <td><span class="badge ${badgeClass}">${transaction.statutQualite}</span></td>
+                <td>${transaction.nLot || '-'}</td>
+                <td>${transaction.userPda ? transaction.userPda.username : '-'}</td>
+            </tr>`;
+        });
+        
+        html += '</tbody></table></div>';
+        content.innerHTML = html;
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        content.innerHTML = '<p class="text-danger text-center">Erreur lors du chargement des transactions</p>';
+    });
+}
+</script>
+{% endblock extra_javascript %}
+

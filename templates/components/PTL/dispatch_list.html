@@ -1,0 +1,420 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />   
+        
+{% endblock extra_css %}
+
+{% block content %}                        
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        
+                                        <div class="card-body">
+                                            <div class="button-items" >
+                                                    <a class="btn btn-success mb-2" href="{% url 'consolider_list' consolider_id %}" role="button">Consolider</a>
+
+                                            </div>
+                                        </div>
+
+                                        <!-- Filtres -->
+                                        <div class="card mb-3">
+                                            <div class="card-header bg-light">
+                                                <h5 class="card-title mb-0">
+                                                    <i class="mdi mdi-filter-variant me-2"></i>
+                                                    Filtres de recherche
+                                                </h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row g-2">
+                                                    <div class="col-md-2">
+                                                        <label class="form-label">ID</label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-id" placeholder="ID...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label">Référence Article</label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-reference" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label">CAB</label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-cab" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label">Désignation</label>
+                                                        <input type="text" class="form-control form-control-sm" id="filter-designation" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label">Quantité min</label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-quantite-min" placeholder="Min...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label">Quantité max</label>
+                                                        <input type="number" class="form-control form-control-sm" id="filter-quantite-max" placeholder="Max...">
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <label class="form-label">Statut</label>
+                                                        <select class="form-select form-select-sm" id="filter-statut">
+                                                            <option value="">Tous</option>
+                                                            <option value="Creer">Créé</option>
+                                                            <option value="DISPATCH">Dispatch</option>
+                                                            <option value="TERMINER">Terminé</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-2 d-flex align-items-end">
+                                                        <button type="button" class="btn btn-primary btn-sm w-100 me-2" id="btn-apply-filters">
+                                                            <i class="mdi mdi-filter me-1"></i> Appliquer
+                                                        </button>
+                                                        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres">
+                                                            <i class="mdi mdi-refresh"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <table id="datatable-dispatch-list" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                                            <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Référence article</th>
+                                                <th>CAB</th>
+                                                <th>Désignation</th>
+                                                <th>Quantité</th>
+                                                <th>Status</th>
+                                                <th>Détails</th>
+                                                <th>Action</th>
+                                            </tr>
+                                            </thead>
+        
+        
+                                            <tbody>
+                                                
+                        
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="card-body">
+                                        {% if consolider.statut_consolider != 'Cloturer'%} 
+
+                                        <div class="button-items" >
+                                                <a class="btn btn-success mb-2" href="{% url 'cloturer_consolider' consolider_id %}" role="button">Cloturer</a>
+
+                                        </div>
+                                        {% endif%}
+                                    </div>
+                                    <div class="card-body">
+                                    {% if messages %}
+                                        <div>
+                                            
+                                            {% include 'components/ui/messages.html' %}
+                                        </div>
+                                    {% endif %}
+                                    </div>
+                                </div>
+                            </div> <!-- end col -->
+                        </div> 
+                        <!-- end row -->
+
+
+
+                        <div class="modal" id="launchDispatchModal" tabindex="-1" role="dialog">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="launchDispatchModalLabel">Dispatch Details</h5>
+                                    </div>
+                                    <div class="modal-body">
+                                        <ul id="dispatch-items-list" class="list-group">
+                                            <!-- Dispatch item details will appear here -->
+                                        </ul>
+                                        
+                                    </div>
+                                    <div class="modal-body">
+                                        <!-- Message de succès -->
+                                        <div id="success-message" class="alert alert-success" style="display: none;"></div>
+                                        <div id="error-message" class="alert alert-danger" style="display: none;"></div>
+                                        <!-- Cercle de chargement avec progression -->
+                                        <div id="progress-container" style="display: none; text-align: center;">
+                                            <div class="spinner-border text-primary" role="status" id="loading-circle" style="width: 3rem; height: 3rem;">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                            <p id="progress-text" style="margin-top: 1rem;">0/0</p>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <!-- Bouton Fermer -->
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- Required datatable js -->
+        
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        <script>
+            $(document).ready(function() {
+                var consoliderId = '{{ consolider_id }}';
+                console.log(consoliderId);
+            
+                var a = $("#datatable-dispatch-list").DataTable({
+                    order: [[5, 'asc']],
+                    pagingType: 'full_numbers',
+                    lengthChange: true,
+                    lengthMenu: [[10, 25, 50, 100, 100000000], [10, 25, 50, 100, "All"]],
+                    processing: true,
+                    serverSide: true,
+                    dom: '<"top"lfB>rtip',
+                    sAjaxSource: "/PTL/dispatch_list_data/?consolider_id=" + consoliderId,
+                    fnServerParams: function(aoData) {
+                        // Ajouter tous les filtres personnalisés
+                        aoData.push({ "name": "id", "value": $('#filter-id').val() });
+                        aoData.push({ "name": "reference", "value": $('#filter-reference').val() });
+                        aoData.push({ "name": "cab", "value": $('#filter-cab').val() });
+                        aoData.push({ "name": "designation", "value": $('#filter-designation').val() });
+                        aoData.push({ "name": "quantite_min", "value": $('#filter-quantite-min').val() });
+                        aoData.push({ "name": "quantite_max", "value": $('#filter-quantite-max').val() });
+                        aoData.push({ "name": "statut", "value": $('#filter-statut').val() });
+                    },
+                    buttons: ["copy", "excel", "pdf", "colvis"],
+                    columns: [
+                        {name: "ID", data: 0},
+                        {name: "Référence article", data: 1},
+                        {name: "CAB", data: 2},
+                        {name: "Désignation", data: 3},
+                        {name: "Quantité", data: 4},
+                        {name: "Status", data: 5},
+                        {name: "Détails", data: 0},
+                        {name: "Action", data: 0},
+                    ],
+                    
+                    language: {
+                        paginate: { previous: "<i class='mdi mdi-chevron-left'></i>", next: "<i class='mdi mdi-chevron-right'></i>" }
+                    },
+                    
+                    drawCallback: function() {
+                        $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+                    },
+                    
+                    rowCallback: function(row, data, index) {
+                        // Définir la hauteur de chaque ligne
+                        $(row).css('height', '70px');  // Remplacez 50px par la hauteur que vous voulez
+                        // Centrer verticalement le contenu de chaque cellule
+                        $('td', row).css('vertical-align', 'middle');
+                    },
+                    
+                    columnDefs: [
+                        {
+                            targets: 5, // Colonne "Status"
+                            render: function (data, type, row) {
+                                // Détermine la couleur en fonction du statut
+                                var statusClass = "";
+                                if (data === "Creer") {
+                                    statusClass = "badge bg-primary"; // Bleu
+                                } else if (data === "DISPATCH") {
+                                    statusClass = "badge bg-warning"; // Jaune
+                                } else if (data === "TERMINER") {
+                                    statusClass = "badge bg-success"; // Vert
+                                } else {
+                                    statusClass = "badge bg-secondary"; // Gris par défaut
+                                }
+                    
+                                // Retourne le HTML stylisé
+                                return '<span class="' + statusClass + ' font-size-16"  >' + data + '</span>';
+                            },
+                        },
+                        {
+                            targets: 6,
+                            render: function (data, type, row) {
+                                var dispatchId = data;
+                                var actionsHtml = '';
+                                var urldetail = "/PTL/dispatch_list_details/" + dispatchId;
+                                var detail = '<a href="' + urldetail + '" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Detail" data-original-title="Detail"><i class="mdi mdi-book-open font-size-18"></i></a>';
+                                actionsHtml += detail;
+            
+                                return actionsHtml;
+                            },
+                        },
+                        {
+                            targets: 7,
+                            className: "text-center",
+                            width: "20%",
+                            render: function (data, type, row) {
+                                var dispatchId = data;
+                                var actionsHtml = '';
+            
+                                var article = row[1]; // Article name in column 1
+                                var status = row[5];  // Status in column 5
+                                
+                                if (status === "Creer") {
+                                    var launchDispatchButton = '<button class="btn btn-success btn-sm w-100" style="min-width: 120px;" onclick="openLaunchDispatchModal(' + dispatchId + ', \'' + article + '\')" data-toggle="tooltip" data-placement="top" title="Launch Dispatch"><i class="mdi mdi-play-circle font-size-18"></i> Launch</button>';
+                                    actionsHtml += launchDispatchButton;
+                                }
+            
+                                return actionsHtml;
+                            },
+                        },
+                    ],
+                    
+                    select: {
+                        style: 'single' // 'single' for single row selection, 'multi' for multiple row selection
+                    },
+                });
+                
+                a.buttons().container().appendTo("#datatable-buttons5_wrapper .col-md-6:eq(0)");
+                $('#datatable-dispatch-list_filter input').focus();
+                
+                // Appliquer filtres
+                $('#btn-apply-filters').on('click', function() {
+                    a.ajax.reload();
+                });
+                
+                // Réinitialiser les filtres
+                $('#btn-reset-filters').on('click', function() {
+                    // Réinitialiser tous les champs de filtre
+                    $('#filter-id').val('');
+                    $('#filter-reference').val('');
+                    $('#filter-cab').val('');
+                    $('#filter-designation').val('');
+                    $('#filter-quantite-min').val('');
+                    $('#filter-quantite-max').val('');
+                    $('#filter-statut').val('');
+                    
+                    // Recharger le tableau avec les filtres réinitialisés
+                    a.ajax.reload();
+                });
+                
+            });
+            
+
+
+        function openLaunchDispatchModal(dispatchId, article) {
+            // Afficher la fenêtre modale
+            $('#launchDispatchModal').modal('show');
+            
+            // Mettre à jour le titre de l'entête de la modale avec la référence de l'article
+            $('#launchDispatchModalLabel').text('Dispatch Details - ' + article);
+        
+            // Vider les éléments précédemment ajoutés à la liste des articles dans la modale
+            $('#dispatch-items-list').empty();
+        
+            // Initialiser la barre de progression
+            $('#progress-container').show();
+            $('#progress-bar').css('width', '0%').attr('aria-valuenow', 0);
+            $('#error-message').hide();  // Cacher les messages d'erreur au début
+        
+            // Charger les détails du dispatch
+            $.ajax({
+                url: '/PTL/get_dispatch_details/' + dispatchId,
+                method: 'GET',
+                success: function(data) {
+                    if (data.dispatchItems && data.dispatchItems.length > 0) {
+                        var totalItems = data.dispatchItems.length;
+        
+                        // Initialiser la barre de progression avec 0/totalItems
+                        $('#progress-text').text('0/' + totalItems);
+        
+                        // Traiter les éléments
+                        data.dispatchItems.forEach(item => {
+                            var listItem = `<li class="list-group-item">
+                                                <strong>Commande ID:</strong> ${item.commande_id}<br>
+                                                <strong>N° Commande:</strong> ${item.commande_id__n_commande}<br>
+                                                <strong>Quantité:</strong> ${item.quantiter}<br>
+                                                <strong>PTL ID:</strong> ${item.consolider_commande__ptl_id}
+                                            </li>`;
+                            $('#dispatch-items-list').append(listItem);
+                        });
+        
+                        // Une fois que tous les éléments sont traités, lancer le dispatch
+                        callPtlDispatch(dispatchId);
+                    } else {
+                        $('#dispatch-items-list').append('<li class="list-group-item">No items found for this dispatch.</li>');
+                        $('#progress-container').hide();  // Cacher la barre si aucun élément n'est trouvé
+                    }
+                },
+                error: function(error) {
+                    console.error("Error fetching dispatch details:", error);
+                    $('#dispatch-items-list').append('<li class="list-group-item">Failed to retrieve dispatch details.</li>');
+                    $('#progress-container').hide();  // Cacher la barre si une erreur survient
+                }
+            });
+        }
+        
+        function callPtlDispatch(dispatchId) {
+            // Afficher le cercle de chargement
+            $('#progress-container').show();
+            $('#error-message').hide(); // Cacher tout message d'erreur précédent
+            $('#success-message').hide(); // Cacher tout message de succès précédent
+        
+            // Appel AJAX pour lancer le dispatch
+            $.ajax({
+                url: '/PTL/dispatch_ptl/' + dispatchId,
+                method: 'GET',
+                success: function(data) {
+                    if (data.success) {
+                        // Dispatch réussi
+                        $('#progress-container').hide();
+                        
+                        // Afficher le message de succès
+                        $('#success-message').show().text('Dispatch terminé avec succès.');
+        
+                        // Mise à jour du texte de la progression
+                        $('#progress-text').text('Tous les articles ont été dispatchés avec succès.');
+        
+                        // Ajouter une temporisation pour fermer la modale automatiquement après quelques secondes (optionnel)
+                        setTimeout(function () {
+                            $('#launchDispatchModal').modal('hide');
+                            location.reload();
+                        }, 2000); // Fermer après 3 secondes
+                    } else {
+                        // En cas d'erreur renvoyée par l'API
+                        $('#error-message').show().text("Erreur lors du dispatch : " + data.error);
+                        $('#progress-container').hide();
+                    }
+                },
+                error: function(xhr) {
+                    console.error("Error during dispatch:", xhr);
+                    $('#error-message').show().text("Erreur lors du lancement du dispatch : " + xhr.responseText);
+                    $('#progress-container').hide(); // Masquer le cercle en cas d'erreur
+                }
+            });
+        }
+        
+        
+       
+    </script>
+{% endblock extra_javascript %}

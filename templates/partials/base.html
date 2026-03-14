@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" >
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{{title}} | WMS SLS PARTNER</title>
+	<meta content="SLS PARTNER" name="description" />
+	<meta content="SLS PARTNER" name="author" />
+	<!-- App favicon -->
+	<link rel="shortcut icon" href="{% static 'images/favicon.ico' %}">
+    <!--Extra Css-->
+    {% block extra_css %}{% endblock extra_css %}
+	<!-- Bootstrap Css -->
+	<link href="{% static 'css/bootstrap.min.css' %}" id="bootstrap-style" rel="stylesheet" type="text/css" />
+	<!-- Icons Css -->
+	<link href="{% static 'css/icons.min.css' %}" rel="stylesheet" type="text/css" />
+	<!-- App Css-->
+	<link href="{% static 'css/app.min.css' %}" id="app-style" rel="stylesheet" type="text/css" />
+	<!-- Bootstrap select Css -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css">
+	<!-- Toastr CSS -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+	<!-- Améliorations typographie et lisibilité -->
+	<link href="{% static 'css/typography-improvements.css' %}" rel="stylesheet" type="text/css" />
+	<!-- Standardisation des boutons -->
+	<link href="{% static 'css/buttons-standardization.css' %}" rel="stylesheet" type="text/css" />
+	<!-- Typographie des tableaux -->
+	<link href="{% static 'css/table-typography.css' %}" rel="stylesheet" type="text/css" />
+	<!-- Système de couleurs unifié -->
+	<link href="{% static 'css/color-system.css' %}" rel="stylesheet" type="text/css" />
+	<!-- Améliorations des messages -->
+	<link href="{% static 'css/messages-improvements.css' %}" rel="stylesheet" type="text/css" />
+	<!-- Améliorations visuelles globales (Priorité 1 & 2) -->
+	<link href="{% static 'css/global-visual-improvements.css' %}" rel="stylesheet" type="text/css" />
+	<style>
+		/* Styles inline pour compatibilité */
+		.designation-ellipsis {
+			display: inline-block;
+			max-width: 250px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			cursor: pointer;
+			position: relative;
+			transition: all 0.2s ease;
+		}
+		.designation-ellipsis:hover {
+			max-width: 100%;
+			white-space: normal;
+			background-color: #f8f9fa;
+			padding: 2px 4px;
+			border-radius: 4px;
+			z-index: 10;
+			box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		}
+	</style>
+	<script src="{% static 'libs/apexcharts/apexcharts.min.js' %}"></script>
+</head>
+
+<body class="sidebar-enable vertical-collpsed" data-sidebar="dark">
+
+    {% block preloader %}
+    {% comment %} {% include 'partials/preloader.html' %} {% endcomment %}
+    {% endblock preloader %}
+	<!-- Begin page -->
+	<div id="layout-wrapper">
+
+        {% block header %}
+		{% include 'partials/header.html' %}
+        {% comment %} {% include 'partials/hori-header.html' %} {% endcomment %}
+        {% endblock header %}
+    
+	    {% block sidebar %}
+        {% include 'partials/sidebar.html' %}
+		{% comment %} {% include 'partials/hori-sidebar.html' %} {% endcomment %}
+        {% endblock sidebar %}
+	
+		<!-- ============================================================== -->
+		<!-- Start right Content here -->
+		<!-- ============================================================== -->
+		<div class="main-content">
+			<div class="page-content">
+				<div class="container-fluid">
+					<!-- start page title -->
+					<div class="row">
+						<div class="col-12">
+							<div class="page-title-box d-sm-flex align-items-center justify-content-between">
+								<h4 class="mb-sm-0">{{title}}</h4>
+								<div class="page-title-right">
+									<nav aria-label="breadcrumb">
+									<ol class="breadcrumb m-0">
+											<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Accueil</a></li>
+											{% if pageview and pageview != "WMS" %}
+												{% if pageview|lower == "commande" %}
+													<li class="breadcrumb-item"><a href="{% url 'commande' %}">Commandes</a></li>
+												{% elif pageview|lower == "reception" %}
+													<li class="breadcrumb-item"><a href="{% url 'reception' %}">Réceptions</a></li>
+												{% elif pageview|lower == "rangement" %}
+													<li class="breadcrumb-item"><a href="{% url 'rangement' %}">Rangements</a></li>
+												{% elif pageview|lower == "etat_stock" or pageview|lower == "stock" %}
+													<li class="breadcrumb-item"><a href="{% url 'etat_stock' %}">État de Stock</a></li>
+												{% elif pageview|lower == "mouvement" %}
+													<li class="breadcrumb-item"><a href="{% url 'mouvement' %}">Mouvements</a></li>
+												{% elif pageview|lower == "preparation" %}
+													<li class="breadcrumb-item"><a href="{% url 'commande' %}">Commandes</a></li>
+													<li class="breadcrumb-item">Préparation</li>
+												{% else %}
+													<li class="breadcrumb-item">{{ pageview }}</li>
+												{% endif %}
+											{% endif %}
+											<li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+									</ol>
+									</nav>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- end page title -->{% block content %}{% endblock content %}</div>
+			</div>
+			<!-- End Page-content -->
+            {% block footer %}
+            {% include 'partials/footer.html' %}
+            {% endblock footer %}
+            </div>
+		<!-- end main content-->
+	</div>
+	<!-- END layout-wrapper
+    {% block right_sidebar %}
+    {% include 'partials/right-sidebar.html' %}
+    {% endblock right_sidebar %} -->
+	<!-- JAVASCRIPT -->
+	<script src="{% static 'js/pages/button-disable.js' %}"></script>
+	<script src="{% static 'libs/jquery/jquery.min.js' %}"></script>
+	<script src="{% static 'libs/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+	<script src="{% static 'libs/metismenu/metisMenu.min.js' %}"></script>
+	<script src="{% static 'libs/simplebar/simplebar.min.js' %}"></script>
+	<script src="{% static 'libs/node-waves/waves.min.js' %}"></script>
+    <!--Extra Javascript-->
+	<!-- Latest compiled and minified JavaScript -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
+	<!-- Toastr JS -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+	<!-- Messages et configuration -->
+	<script src="{% static 'js/messages.js' %}"></script>
+	<script src="{% static 'js/toastr-config.js' %}"></script>
+	<script src="{% static 'js/loading-overlay.js' %}"></script>
+	<script src="{% static 'js/ajax-error-handler.js' %}"></script>
+	<script src="{% static 'js/messages-django-handler.js' %}"></script>
+	<script src="{% static 'js/breadcrumbs.js' %}"></script>
+	<script src="{% static 'js/sidebar-toggle.js' %}"></script>
+	<script src="{% static 'js/error-fallback.js' %}"></script>
+	<script src="{% static 'js/form-validation-enhanced.js' %}"></script>
+	<script src="{% static 'js/input-formatting.js' %}"></script>
+
+	<!-- (Optional) Latest compiled and minified JavaScript translation files -->
+	<!-- Bootstrap-select i18n - chargement conditionnel si nécessaire -->
+	<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/i18n/defaults-fr_FR.min.js"></script> -->
+    
+	<!-- Modal global pour affichage complet des désignations -->
+	<div class="modal fade" id="designationGlobalModal" tabindex="-1" aria-hidden="true">
+	  <div class="modal-dialog">
+	    <div class="modal-content">
+	      <div class="modal-header">
+	        <h5 class="modal-title">Désignation complète</h5>
+	        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+	      </div>
+	      <div class="modal-body">
+	        <p id="designationGlobalModalBody" class="mb-0"></p>
+	      </div>
+	      <div class="modal-footer">
+	        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+	      </div>
+	    </div>
+	  </div>
+	</div>
+
+	{% block extra_javascript %} {% endblock extra_javascript %}
+	
+	<!-- Script d'optimisation globale pour DataTables -->
+	<script src="{% static 'js/datatables-optimization.js' %}"></script>
+	<!-- App js -->
+	<script src="{% static 'js/app.js' %}"></script>
+	<script>
+		function myFunction(button,url) {
+			button.prop('disabled', true);
+			window.location.href = url;
+		  }
+		// Masquer le sidebar par défaut sur tout le projet
+		$(document).ready(function() {
+			// Retirer la classe immédiatement
+			$("body").removeClass("sidebar-enable");
+			// S'assurer qu'il reste masqué après toutes les initialisations
+			setTimeout(function() {
+				$("body").removeClass("sidebar-enable");
+			}, 100);
+			// Affichage complet désignation sur clic
+			$(document).on('click', '.designation-ellipsis', function(e) {
+				e.preventDefault();
+				var full = $(this).data('full') || $(this).text();
+				$('#designationGlobalModalBody').text(full);
+				var modal = new bootstrap.Modal(document.getElementById('designationGlobalModal'));
+				modal.show();
+			});
+		});
+	</script>
+</body>
+
+</html>

@@ -1,0 +1,292 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        
+        <style>
+            .info-box {
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+            .info-box:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+            .table-hover tbody tr:hover {
+                background-color: rgba(255,193,7,0.05);
+            }
+            .card {
+                transition: box-shadow 0.3s ease;
+            }
+            .card:hover {
+                box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+            }
+        </style>
+
+{% endblock extra_css %}
+{% block preloader %}
+     {% include 'partials/preloader.html' %} 
+{% endblock preloader %}
+{% block content %}
+
+<!-- Boutons d'action rapide -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body bg-light">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <a class="btn btn-info btn-lg d-flex align-items-center" href="{% url 'commande_recolte_serie' pk=object.id %}" role="button" data-disable-on-click>
+                        <i class="mdi mdi-arrow-left me-2"></i> Retour à la récolte série
+                    </a>
+                    <a class="btn btn-secondary btn-lg d-flex align-items-center" href="{% url 'commande_detail' pk=object.id %}" role="button" data-disable-on-click>
+                        <i class="mdi mdi-arrow-left me-2"></i> Retour au détail
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- En-tête de la commande -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h4 class="mb-1">
+                            <i class="mdi mdi-barcode-scan text-warning me-2"></i>
+                            Liste des Numéros de Série Récoltés
+                        </h4>
+                        <small class="text-muted">Numéros de série récoltés pour la commande {{ object.n_commande }}</small>
+                    </div>
+                    <span class="badge bg-warning fs-6 px-3 py-2 shadow-sm">
+                        <i class="mdi mdi-barcode me-1"></i>
+                        {{ total_numeros }} numéro{{ total_numeros|pluralize }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-receipt text-warning fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">N° de Commande</small>
+                                    <h5 class="mb-0 fw-bold">{{ object.n_commande }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-domain text-success fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">Client</small>
+                                    <h5 class="mb-0 fw-bold">{{ object.client }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="info-box p-3 bg-light rounded-3 border border-light h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="mdi mdi-barcode-scan text-warning fs-4 me-3"></i>
+                                <div class="flex-grow-1">
+                                    <small class="text-muted d-block mb-1">Total Numéros Récoltés</small>
+                                    <h5 class="mb-0 fw-bold">{{ total_numeros }} numéro{{ total_numeros|pluralize }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques par article -->
+{% if stats_par_article %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0">
+                    <i class="mdi mdi-chart-bar text-primary me-2"></i>
+                    Répartition par Article
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for ref_article, stats in stats_par_article.items %}
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card border-primary h-100">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted mb-2">{{ ref_article }}</h6>
+                                <h3 class="text-primary mb-1">{{ stats.count }}</h3>
+                                <small class="text-muted">{{ stats.designation|truncatewords:5 }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tableau des numéros de série -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="card-title mb-1">
+                            <i class="mdi mdi-format-list-bulleted text-warning me-2"></i>
+                            Détail des Numéros de Série
+                        </h4>
+                        <small class="text-muted">Liste complète des numéros de série récoltés</small>
+                    </div>
+                    <span class="badge bg-warning fs-6 px-3 py-2">
+                        {{ total_numeros }} numéro{{ total_numeros|pluralize }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table id="datatable-numeros-serie" class="table table-hover align-middle mb-0" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="fw-semibold">#</th>
+                                <th class="fw-semibold">Numéro de Série</th>
+                                <th class="fw-semibold">Référence Article</th>
+                                <th class="fw-semibold">Désignation</th>
+                                <th class="fw-semibold">N° Lot</th>
+                                <th class="fw-semibold">PDA (Utilisateur)</th>
+                                <th class="fw-semibold">Date Récolte</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ns in numeros_serie %}
+                            <tr>
+                                <td class="fw-semibold">{{ forloop.counter }}</td>
+                                <td>
+                                    <code class="text-primary fs-6">{{ ns.numero_serie }}</code>
+                                </td>
+                                <td>
+                                    {% if ns.reference_article %}
+                                        <span class="badge bg-light text-dark border">{{ ns.reference_article.reference_article|default:"-" }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="mdi mdi-package-variant text-muted me-2"></i>
+                                        <span>{{ ns.reference_article.designation_article|default:"-" }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if ns.n_lot %}
+                                        <span class="badge bg-info">{{ ns.n_lot }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ns.user_creation %}
+                                        <span class="badge bg-info">
+                                            <i class="mdi mdi-account me-1"></i>{{ ns.user_creation.username }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ns.date_creation %}
+                                        <small class="text-muted">
+                                            <i class="mdi mdi-calendar-clock me-1"></i>
+                                            {{ ns.date_creation|date:"d/m/Y H:i:s" }}
+                                        </small>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="mdi mdi-information-outline fs-1 d-block mb-2"></i>
+                                        <p class="mb-0">Aucun numéro de série récolté pour cette commande</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+                        
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        <!-- Required datatable js -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        
+        <script>
+            $(document).ready(function() {
+                $('#datatable-numeros-serie').DataTable({
+                    "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/French.json"
+                    },
+                    "order": [[6, "desc"]], // Trier par date de récolte (plus récent en premier)
+                    "pageLength": 25,
+                    "responsive": true,
+                    "dom": 'Bfrtip',
+                    "buttons": [
+                        'copy', 'csv', 'excel', 'pdf', 'print'
+                    ]
+                });
+            });
+        </script>
+{% endblock extra_javascript %}
+

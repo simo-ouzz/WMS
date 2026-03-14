@@ -1,0 +1,618 @@
+2025-03-17 01:39:00,888 - INFO - Début de la synchronisation des données de la table Compte...
+2025-03-17 01:39:01,435 - INFO - Données de Compte synchronisées avec succès!
+2025-03-17 01:39:01,436 - INFO - Début de la synchronisation des données de la table Magasin...
+2025-03-17 01:39:01,769 - INFO - Données de Magasin synchronisées avec succès!
+2025-03-17 01:39:01,770 - INFO - Début de la synchronisation des données de la table Emplacement...
+2025-03-17 01:39:13,731 - INFO - Données de Emplacement synchronisées avec succès!
+2025-03-17 01:39:13,732 - INFO - Début de la synchronisation des données de la table Famille...
+2025-03-17 01:39:14,241 - INFO - Données de Famille synchronisées avec succès!
+2025-03-17 01:39:14,241 - INFO - Début de la synchronisation des données de la table Article...
+2025-03-17 01:39:32,979 - INFO - Données de Article synchronisées avec succès!
+2025-03-17 01:39:32,980 - INFO - Début de la synchronisation des données de la table Stock...
+2025-03-17 01:39:56,471 - INFO - Données de Stock synchronisées avec succès!
+2025-03-17 01:39:56,472 - INFO - Début de la synchronisation des données de la table Fournisseur...
+2025-03-17 01:39:58,175 - INFO - Données de Fournisseur synchronisées avec succès!
+2025-03-17 01:43:25,865 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-03-17 01:43:26,131 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-03-17 01:43:26,131 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-03-17 01:43:26,377 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-03-17 01:43:26,378 - INFO - Début de la synchronisation des données de la table Emplacement (2536 lignes)...
+2025-03-17 01:43:34,793 - INFO - Données de Emplacement synchronisées avec succès (2536 lignes).
+2025-03-17 01:43:34,794 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-03-17 01:43:35,297 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-03-17 01:43:35,298 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-03-17 01:43:53,648 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-03-17 01:43:53,649 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-03-17 01:44:19,560 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-03-17 01:44:19,561 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-03-17 01:44:21,161 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-03-17 01:52:40,835 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-03-17 01:52:41,104 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-03-17 01:52:41,104 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-03-17 01:52:41,333 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-03-17 01:52:41,334 - INFO - Début de la synchronisation des données de la table Emplacement (2536 lignes)...
+2025-03-17 01:52:48,960 - INFO - Données de Emplacement synchronisées avec succès (2536 lignes).
+2025-03-17 01:52:48,961 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-03-17 01:52:49,920 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-03-17 01:52:49,922 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-03-17 01:53:08,854 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-03-17 01:53:08,855 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-03-17 01:53:31,917 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-03-17 01:53:31,918 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-03-17 01:53:33,485 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-03-17 01:55:32,057 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-03-17 01:55:32,316 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-03-17 01:55:32,317 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-03-17 01:55:32,565 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-03-17 01:55:32,566 - INFO - Début de la synchronisation des données de la table Emplacement (2536 lignes)...
+2025-03-17 01:55:40,803 - INFO - Données de Emplacement synchronisées avec succès (2536 lignes).
+2025-03-17 01:55:40,804 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-03-17 01:55:41,357 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-03-17 01:55:41,358 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-03-17 01:55:58,675 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-03-17 01:55:58,676 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-03-17 01:56:26,031 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-03-17 01:56:26,031 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-03-17 01:56:28,441 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-03-17 02:00:33,704 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-03-17 02:00:33,953 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-03-17 02:00:33,954 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-03-17 02:00:34,198 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-03-17 02:00:34,199 - INFO - Début de la synchronisation des données de la table Emplacement (2536 lignes)...
+2025-03-17 02:00:43,885 - INFO - Données de Emplacement synchronisées avec succès (2536 lignes).
+2025-03-17 02:00:43,886 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-03-17 02:00:44,609 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-03-17 02:00:44,610 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-03-17 02:01:09,346 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-03-17 02:01:09,347 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-03-17 02:01:36,640 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-03-17 02:01:36,640 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-03-17 02:01:38,589 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-03-17 02:03:20,571 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-03-17 02:03:20,816 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-03-17 02:03:20,816 - INFO - Envoi: 13, Insertion: 13, Écart: 0
+2025-03-17 02:03:20,817 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-03-17 02:03:21,050 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-03-17 02:03:21,050 - INFO - Envoi: 2, Insertion: 2, Écart: 0
+2025-03-17 02:03:21,051 - INFO - Début de la synchronisation des données de la table Emplacement (2536 lignes)...
+2025-03-17 02:03:29,444 - INFO - Données de Emplacement synchronisées avec succès (2536 lignes).
+2025-03-17 02:03:29,445 - INFO - Envoi: 2536, Insertion: 2536, Écart: 0
+2025-03-17 02:03:29,446 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-03-17 02:03:30,027 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-03-17 02:03:30,028 - INFO - Envoi: 78, Insertion: 78, Écart: 0
+2025-03-17 02:03:30,029 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-03-17 02:03:47,096 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-03-17 02:03:47,096 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-03-17 02:03:47,097 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-03-17 02:04:11,143 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-03-17 02:04:11,144 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-03-17 02:04:11,145 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-03-17 02:04:12,733 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-03-17 02:04:12,733 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-03-20 15:23:16,815 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-03-20 15:23:17,378 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-03-20 15:23:17,378 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-03-20 15:23:17,742 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-03-20 15:23:17,742 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-03-20 15:23:18,102 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-03-20 15:23:18,102 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-03-20 15:23:18,495 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-03-20 15:23:18,495 - ERROR - Échec de la synchronisation de Compte: 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-03-20 15:23:18,495 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-03-20 15:23:18,855 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_magasin/
+2025-03-20 15:23:18,855 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-03-20 15:23:19,278 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_magasin/
+2025-03-20 15:23:19,278 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-03-20 15:23:19,655 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_magasin/
+2025-03-20 15:23:19,655 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-03-20 15:23:20,078 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_magasin/
+2025-03-20 15:23:20,078 - ERROR - Échec de la synchronisation de Magasin: 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_magasin/
+2025-03-20 15:23:20,078 - INFO - Début de la synchronisation des données de la table Emplacement (2536 lignes)...
+2025-03-20 15:23:20,497 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-03-20 15:23:20,497 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-03-20 15:23:20,887 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-03-20 15:23:20,887 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-03-20 15:23:21,298 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-03-20 15:23:21,299 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-03-20 15:23:21,738 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-03-20 15:23:21,738 - ERROR - Échec de la synchronisation de Emplacement: 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-03-20 15:23:21,738 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-03-20 15:23:22,107 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-03-20 15:23:22,108 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-03-20 15:23:22,482 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-03-20 15:23:22,482 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-03-20 15:23:22,899 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-03-20 15:23:22,899 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-03-20 15:23:23,248 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-03-20 15:23:23,248 - ERROR - Échec de la synchronisation de Famille: 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-03-20 15:23:23,248 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-03-20 15:23:23,658 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-03-20 15:23:23,658 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-03-20 15:23:24,076 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-03-20 15:23:24,076 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-03-20 15:23:25,108 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-03-20 15:23:25,108 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-03-20 15:23:25,849 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-03-20 15:23:25,849 - ERROR - Échec de la synchronisation de Article: 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-03-20 15:23:25,849 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-03-20 15:23:26,852 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-03-20 15:23:26,852 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-03-20 15:23:27,710 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-03-20 15:23:27,710 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-03-20 15:23:28,699 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-03-20 15:23:28,699 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-03-20 15:23:29,689 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-03-20 15:23:29,690 - ERROR - Échec de la synchronisation de Stock: 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-03-20 15:23:29,691 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-03-20 15:23:30,724 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_fournisseur/
+2025-03-20 15:23:30,724 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-03-20 15:23:31,596 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_fournisseur/
+2025-03-20 15:23:31,596 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-03-20 15:23:32,089 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_fournisseur/
+2025-03-20 15:23:32,089 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-03-20 15:23:32,477 - ERROR - Erreur lors de l'envoi des données à l'API : 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_fournisseur/
+2025-03-20 15:23:32,477 - ERROR - Échec de la synchronisation de Fournisseur: 405 Client Error: Method Not Allowed for url: https://prolog-wms-portail.ma/api/sync_fournisseur/
+2025-03-20 15:27:43,437 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-03-20 15:27:43,812 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-03-20 15:27:43,812 - INFO - Envoi: 13, Insertion: 13, Écart: 0
+2025-03-20 15:27:43,812 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-03-20 15:27:44,165 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-03-20 15:27:44,169 - INFO - Envoi: 2, Insertion: 2, Écart: 0
+2025-03-20 15:27:44,169 - INFO - Début de la synchronisation des données de la table Emplacement (2536 lignes)...
+2025-03-20 15:27:52,188 - INFO - Données de Emplacement synchronisées avec succès (2536 lignes).
+2025-03-20 15:27:52,188 - INFO - Envoi: 2536, Insertion: 2536, Écart: 0
+2025-03-20 15:27:52,188 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-03-20 15:27:52,882 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-03-20 15:27:52,882 - INFO - Envoi: 78, Insertion: 78, Écart: 0
+2025-03-20 15:27:52,882 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-03-20 15:28:14,869 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-03-20 15:28:14,869 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-03-20 15:28:14,869 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-03-20 15:28:39,806 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-03-20 15:28:39,806 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-03-20 15:28:39,806 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-03-20 15:28:41,535 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-03-20 15:28:41,535 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 00:27:41,777 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 00:27:42,085 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:27:42,101 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:27:42,400 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:27:42,400 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:27:42,703 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:27:42,712 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:27:43,011 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:27:43,011 - ERROR - Échec de la synchronisation de Compte: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:27:43,011 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-04-09 00:27:43,309 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-04-09 00:27:43,309 - INFO - Envoi: 2, Insertion: 0, Écart: 2
+2025-04-09 00:27:43,309 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 00:27:44,126 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:27:44,126 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:27:44,955 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:27:44,955 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:27:45,679 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:27:45,679 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:27:46,385 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:27:46,385 - ERROR - Échec de la synchronisation de Emplacement: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:27:46,385 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 00:27:46,698 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:27:46,698 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:27:46,978 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:27:46,978 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:27:47,298 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:27:47,298 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:27:47,605 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:27:47,605 - ERROR - Échec de la synchronisation de Famille: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:27:47,605 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 00:27:48,821 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:27:48,821 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:27:49,959 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:27:49,959 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:27:50,865 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:27:50,865 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:27:52,341 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:27:52,341 - ERROR - Échec de la synchronisation de Article: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:27:52,341 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 00:27:53,579 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:27:53,579 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:27:54,568 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:27:54,568 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:27:55,412 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:27:55,412 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:27:56,950 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:27:56,950 - ERROR - Échec de la synchronisation de Stock: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:27:56,950 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 00:27:59,114 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 00:27:59,114 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 00:48:24,689 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 00:48:25,019 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:48:25,019 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:48:25,328 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:48:25,328 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:48:25,629 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:48:25,629 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:48:25,889 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:48:25,889 - ERROR - Échec de la synchronisation de Compte: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:48:25,889 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-04-09 00:48:26,374 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-04-09 00:48:26,374 - INFO - Envoi: 2, Insertion: 0, Écart: 2
+2025-04-09 00:48:26,374 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 00:48:27,204 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:48:27,204 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:48:28,003 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:48:28,003 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:48:28,723 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:48:28,723 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:48:29,429 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:48:29,429 - ERROR - Échec de la synchronisation de Emplacement: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:48:29,429 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 00:48:29,719 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:48:29,719 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:48:29,949 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:48:29,949 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:48:30,238 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:48:30,238 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:48:30,651 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:48:30,651 - ERROR - Échec de la synchronisation de Famille: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:48:30,651 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 00:48:31,869 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:48:31,869 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:48:32,784 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:48:32,784 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:48:33,737 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:48:33,737 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:48:34,834 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:48:34,839 - ERROR - Échec de la synchronisation de Article: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:48:34,840 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 00:48:36,199 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:48:36,199 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:48:37,599 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:48:37,599 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:48:38,618 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:48:38,618 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:48:39,644 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:48:39,645 - ERROR - Échec de la synchronisation de Stock: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:48:39,646 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 00:48:41,539 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 00:48:41,539 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 00:51:07,489 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 00:51:07,838 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:51:07,838 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:51:08,090 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:51:08,091 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:51:08,369 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:51:08,369 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:51:08,699 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:51:08,699 - ERROR - Échec de la synchronisation de Compte: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 00:51:08,699 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-04-09 00:51:08,975 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-04-09 00:51:08,975 - INFO - Envoi: 2, Insertion: 0, Écart: 2
+2025-04-09 00:51:08,975 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 00:51:09,979 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:51:09,979 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:51:10,726 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:51:10,726 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:51:11,515 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:51:11,515 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:51:12,246 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:51:12,246 - ERROR - Échec de la synchronisation de Emplacement: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_emplacement/
+2025-04-09 00:51:12,246 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 00:51:12,529 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:51:12,529 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:51:13,153 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:51:13,153 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:51:13,379 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:51:13,379 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:51:13,769 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:51:13,769 - ERROR - Échec de la synchronisation de Famille: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:51:13,777 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 00:51:15,113 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:51:15,113 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:51:17,349 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:51:17,349 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:51:18,569 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:51:18,569 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:51:21,958 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:51:21,958 - ERROR - Échec de la synchronisation de Article: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:51:21,960 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 00:51:23,379 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:51:23,379 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:51:24,512 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:51:24,512 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:51:25,446 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:51:25,446 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:51:26,480 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:51:26,480 - ERROR - Échec de la synchronisation de Stock: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:51:26,480 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 00:51:28,339 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 00:51:28,339 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 00:53:28,709 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 00:53:29,059 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 00:53:29,059 - INFO - Envoi: 13, Insertion: 1, Écart: 12
+2025-04-09 00:53:29,059 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-04-09 00:53:29,428 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-04-09 00:53:29,428 - INFO - Envoi: 2, Insertion: 0, Écart: 2
+2025-04-09 00:53:29,428 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 00:53:36,049 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 00:53:36,049 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 00:53:36,049 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 00:53:36,329 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:53:36,329 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:53:36,722 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:53:36,722 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:53:37,033 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:53:37,033 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:53:37,339 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:53:37,339 - ERROR - Échec de la synchronisation de Famille: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_famille/
+2025-04-09 00:53:37,339 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 00:53:38,359 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:53:38,359 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:53:39,479 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:53:39,479 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:53:40,502 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:53:40,502 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:53:41,730 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:53:41,730 - ERROR - Échec de la synchronisation de Article: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 00:53:41,731 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 00:53:42,762 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:53:42,762 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 00:53:43,670 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:53:43,670 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 00:53:44,902 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:53:44,902 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 00:53:45,773 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:53:45,774 - ERROR - Échec de la synchronisation de Stock: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 00:53:45,775 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 00:53:47,789 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 00:53:47,789 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:04:23,898 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:04:24,248 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 01:04:24,248 - INFO - Envoi: 13, Insertion: 0, Écart: 13
+2025-04-09 01:04:24,248 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-04-09 01:04:24,516 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-04-09 01:04:24,518 - INFO - Envoi: 2, Insertion: 0, Écart: 2
+2025-04-09 01:04:24,518 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:04:34,470 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:04:34,470 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:04:34,470 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 01:04:35,088 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-04-09 01:04:35,088 - INFO - Envoi: 78, Insertion: 0, Écart: 78
+2025-04-09 01:04:35,088 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:04:53,904 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:04:53,904 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:04:53,908 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:05:24,728 - ERROR - Erreur lors de l'envoi des données à l'API : 502 Server Error: Bad Gateway for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 01:05:24,728 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 01:05:56,105 - ERROR - Erreur lors de l'envoi des données à l'API : 502 Server Error: Bad Gateway for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 01:05:56,105 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 01:06:26,418 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:06:26,418 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:06:26,418 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:06:28,726 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:06:28,726 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:10:42,171 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:10:42,471 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 01:10:42,471 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 01:10:42,721 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 01:10:42,721 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 01:10:42,981 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 01:10:42,981 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 1
+2025-04-09 01:10:43,215 - ERROR - Erreur lors de l'envoi des données à l'API : 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 01:10:43,215 - ERROR - Échec de la synchronisation de Compte: 400 Client Error: Bad Request for url: https://prolog-wms-portail.ma/api/sync_compte/
+2025-04-09 01:10:43,215 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-04-09 01:10:43,421 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-04-09 01:10:43,421 - INFO - Envoi: 2, Insertion: 0, Écart: 2
+2025-04-09 01:10:43,422 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:10:58,809 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:10:58,809 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:10:58,811 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 01:10:59,625 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-04-09 01:10:59,625 - INFO - Envoi: 78, Insertion: 0, Écart: 78
+2025-04-09 01:10:59,625 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:11:22,005 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:11:22,005 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:11:22,005 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:11:48,653 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:11:48,653 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:11:48,653 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:11:50,575 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:11:50,575 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:17:44,397 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:17:44,772 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 01:17:44,772 - INFO - Envoi: 13, Insertion: 0, Écart: 13
+2025-04-09 01:17:44,780 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-04-09 01:17:45,087 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-04-09 01:17:45,087 - INFO - Envoi: 2, Insertion: 0, Écart: 2
+2025-04-09 01:17:45,088 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:17:55,356 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:17:55,356 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:17:55,357 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 01:17:55,989 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-04-09 01:17:55,989 - INFO - Envoi: 78, Insertion: 0, Écart: 78
+2025-04-09 01:17:55,989 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:18:22,205 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:18:22,206 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:18:22,206 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:18:51,785 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:18:51,785 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:18:51,786 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:18:54,137 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:18:54,137 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:22:42,206 - INFO - Début de la synchronisation des données de la table Compte (12 lignes)...
+2025-04-09 01:22:42,611 - INFO - Données de Compte synchronisées avec succès (12 lignes).
+2025-04-09 01:22:42,611 - INFO - Envoi: 12, Insertion: 0, Écart: 12
+2025-04-09 01:22:42,611 - INFO - Début de la synchronisation des données de la table Magasin (2 lignes)...
+2025-04-09 01:22:42,979 - INFO - Données de Magasin synchronisées avec succès (2 lignes).
+2025-04-09 01:22:42,979 - INFO - Envoi: 2, Insertion: 0, Écart: 2
+2025-04-09 01:22:42,979 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:22:52,541 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:22:52,541 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:22:52,541 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 01:22:53,210 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-04-09 01:22:53,210 - INFO - Envoi: 78, Insertion: 0, Écart: 78
+2025-04-09 01:22:53,211 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:23:19,831 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:23:19,831 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:23:19,831 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:23:49,117 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:23:49,117 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:23:49,118 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:23:51,165 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:23:51,165 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:27:55,050 - INFO - Début de la synchronisation des données de la table Compte (12 lignes)...
+2025-04-09 01:27:55,332 - INFO - Données de Compte synchronisées avec succès (12 lignes).
+2025-04-09 01:27:55,332 - INFO - Envoi: 12, Insertion: 0, Écart: 12
+2025-04-09 01:27:55,332 - INFO - Début de la synchronisation des données de la table Magasin (4 lignes)...
+2025-04-09 01:27:55,591 - INFO - Données de Magasin synchronisées avec succès (4 lignes).
+2025-04-09 01:27:55,591 - INFO - Envoi: 4, Insertion: 2, Écart: 2
+2025-04-09 01:27:55,591 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:28:07,784 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:28:07,784 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:28:07,785 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 01:28:08,339 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-04-09 01:28:08,339 - INFO - Envoi: 78, Insertion: 0, Écart: 78
+2025-04-09 01:28:08,340 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:28:30,650 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:28:30,650 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:28:30,650 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:28:58,677 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:28:58,677 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:28:58,681 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:29:01,580 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:29:01,581 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:29:34,440 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:29:34,747 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 01:29:34,747 - INFO - Envoi: 13, Insertion: 1, Écart: 12
+2025-04-09 01:29:34,747 - INFO - Début de la synchronisation des données de la table Magasin (4 lignes)...
+2025-04-09 01:29:35,025 - INFO - Données de Magasin synchronisées avec succès (4 lignes).
+2025-04-09 01:29:35,025 - INFO - Envoi: 4, Insertion: 0, Écart: 4
+2025-04-09 01:29:35,025 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:29:46,496 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:29:46,496 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:29:46,498 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 01:29:47,210 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-04-09 01:29:47,210 - INFO - Envoi: 78, Insertion: 0, Écart: 78
+2025-04-09 01:29:47,210 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:30:18,445 - ERROR - Erreur lors de l'envoi des données à l'API : 502 Server Error: Bad Gateway for url: https://prolog-wms-portail.ma/api/sync_article/
+2025-04-09 01:30:18,445 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 01:30:46,811 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:30:46,811 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:30:46,812 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:31:17,841 - ERROR - Erreur lors de l'envoi des données à l'API : 502 Server Error: Bad Gateway for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 01:31:17,841 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 01:31:46,841 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:31:46,841 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:31:46,841 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:31:48,988 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:31:48,988 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:33:34,860 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:33:35,299 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 01:33:35,299 - INFO - Envoi: 13, Insertion: 0, Écart: 13
+2025-04-09 01:33:35,300 - INFO - Début de la synchronisation des données de la table Magasin (4 lignes)...
+2025-04-09 01:33:35,680 - INFO - Données de Magasin synchronisées avec succès (4 lignes).
+2025-04-09 01:33:35,680 - INFO - Envoi: 4, Insertion: 0, Écart: 4
+2025-04-09 01:33:35,680 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:33:45,628 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:33:45,628 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:33:45,628 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 01:33:46,218 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-04-09 01:33:46,218 - INFO - Envoi: 78, Insertion: 0, Écart: 78
+2025-04-09 01:33:46,218 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:34:11,203 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:34:11,203 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:34:11,204 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:34:39,710 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:34:39,710 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:34:39,717 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:34:41,636 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:34:41,636 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:36:09,343 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:36:09,690 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 01:36:09,690 - INFO - Envoi: 13, Insertion: 0, Écart: 13
+2025-04-09 01:36:09,690 - INFO - Début de la synchronisation des données de la table Magasin (5 lignes)...
+2025-04-09 01:36:09,990 - INFO - Données de Magasin synchronisées avec succès (5 lignes).
+2025-04-09 01:36:09,990 - INFO - Envoi: 5, Insertion: 3, Écart: 2
+2025-04-09 01:36:09,990 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:36:20,340 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:36:20,340 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:36:20,340 - INFO - Début de la synchronisation des données de la table Famille (78 lignes)...
+2025-04-09 01:36:20,940 - INFO - Données de Famille synchronisées avec succès (78 lignes).
+2025-04-09 01:36:20,940 - INFO - Envoi: 78, Insertion: 0, Écart: 78
+2025-04-09 01:36:20,940 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:36:44,821 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:36:44,821 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:36:44,821 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:37:15,114 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:37:15,114 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:37:15,114 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:37:17,414 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:37:17,414 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:43:25,307 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:43:25,654 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 01:43:25,654 - INFO - Envoi: 13, Insertion: 0, Écart: 13
+2025-04-09 01:43:25,654 - INFO - Début de la synchronisation des données de la table Magasin (5 lignes)...
+2025-04-09 01:43:25,959 - INFO - Données de Magasin synchronisées avec succès (5 lignes).
+2025-04-09 01:43:25,959 - INFO - Envoi: 5, Insertion: 0, Écart: 5
+2025-04-09 01:43:25,960 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:43:35,634 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:43:35,634 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:43:35,634 - INFO - Début de la synchronisation des données de la table Famille (81 lignes)...
+2025-04-09 01:43:36,254 - INFO - Données de Famille synchronisées avec succès (81 lignes).
+2025-04-09 01:43:36,254 - INFO - Envoi: 81, Insertion: 3, Écart: 78
+2025-04-09 01:43:36,254 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:44:02,095 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:44:02,095 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:44:02,104 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:44:32,164 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:44:32,164 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:44:32,164 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:44:34,313 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:44:34,314 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:47:09,214 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:47:09,544 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 01:47:09,544 - INFO - Envoi: 13, Insertion: 0, Écart: 13
+2025-04-09 01:47:09,554 - INFO - Début de la synchronisation des données de la table Magasin (5 lignes)...
+2025-04-09 01:47:09,774 - INFO - Données de Magasin synchronisées avec succès (5 lignes).
+2025-04-09 01:47:09,774 - INFO - Envoi: 5, Insertion: 0, Écart: 5
+2025-04-09 01:47:09,784 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:47:19,684 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:47:19,684 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:47:19,684 - INFO - Début de la synchronisation des données de la table Famille (81 lignes)...
+2025-04-09 01:47:20,404 - INFO - Données de Famille synchronisées avec succès (81 lignes).
+2025-04-09 01:47:20,404 - INFO - Envoi: 81, Insertion: 2, Écart: 79
+2025-04-09 01:47:20,404 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:47:45,394 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:47:45,394 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:47:45,394 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:48:16,015 - ERROR - Erreur lors de l'envoi des données à l'API : 502 Server Error: Bad Gateway for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 01:48:16,015 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 01:48:45,334 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:48:45,334 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:48:45,334 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:48:47,654 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:48:47,654 - INFO - Envoi: 448, Insertion: 448, Écart: 0
+2025-04-09 01:49:09,069 - INFO - Début de la synchronisation des données de la table Compte (13 lignes)...
+2025-04-09 01:49:09,365 - INFO - Données de Compte synchronisées avec succès (13 lignes).
+2025-04-09 01:49:09,365 - INFO - Envoi: 13, Insertion: 0, Écart: 13
+2025-04-09 01:49:09,365 - INFO - Début de la synchronisation des données de la table Magasin (5 lignes)...
+2025-04-09 01:49:09,671 - INFO - Données de Magasin synchronisées avec succès (5 lignes).
+2025-04-09 01:49:09,671 - INFO - Envoi: 5, Insertion: 0, Écart: 5
+2025-04-09 01:49:09,671 - INFO - Début de la synchronisation des données de la table Emplacement (2538 lignes)...
+2025-04-09 01:49:18,884 - INFO - Données de Emplacement synchronisées avec succès (2538 lignes).
+2025-04-09 01:49:18,884 - INFO - Envoi: 2538, Insertion: 2538, Écart: 0
+2025-04-09 01:49:18,884 - INFO - Début de la synchronisation des données de la table Famille (81 lignes)...
+2025-04-09 01:49:19,500 - INFO - Données de Famille synchronisées avec succès (81 lignes).
+2025-04-09 01:49:19,500 - INFO - Envoi: 81, Insertion: 1, Écart: 80
+2025-04-09 01:49:19,500 - INFO - Début de la synchronisation des données de la table Article (5475 lignes)...
+2025-04-09 01:49:39,724 - INFO - Données de Article synchronisées avec succès (5475 lignes).
+2025-04-09 01:49:39,724 - INFO - Envoi: 5475, Insertion: 5475, Écart: 0
+2025-04-09 01:49:39,724 - INFO - Début de la synchronisation des données de la table Stock (7285 lignes)...
+2025-04-09 01:50:10,604 - ERROR - Erreur lors de l'envoi des données à l'API : 502 Server Error: Bad Gateway for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 01:50:10,604 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 3
+2025-04-09 01:50:41,009 - ERROR - Erreur lors de l'envoi des données à l'API : 502 Server Error: Bad Gateway for url: https://prolog-wms-portail.ma/api/sync_stock/
+2025-04-09 01:50:41,009 - INFO - Nouvelle tentative après erreur. Tentatives restantes: 2
+2025-04-09 01:51:08,714 - INFO - Données de Stock synchronisées avec succès (7285 lignes).
+2025-04-09 01:51:08,714 - INFO - Envoi: 7285, Insertion: 7285, Écart: 0
+2025-04-09 01:51:08,714 - INFO - Début de la synchronisation des données de la table Fournisseur (448 lignes)...
+2025-04-09 01:51:10,504 - INFO - Données de Fournisseur synchronisées avec succès (448 lignes).
+2025-04-09 01:51:10,504 - INFO - Envoi: 448, Insertion: 448, Écart: 0

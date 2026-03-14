@@ -1,0 +1,134 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />   
+{% endblock extra_css %}
+
+{% block content %}                        
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        
+                                        <div class="card-body">
+                                            <div class="button-items" >
+                                                    <a class="btn btn-success mb-2" href="{% url 'dispatch_list' consolider_id %}" role="button">Dispatch</a>
+                                            </div>
+                                        </div>
+                                        
+                                        <table id="datatable-consolider-list" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                                            <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Référence article</th>
+                                                <th>CAB</th>
+                                                <th>Désignation</th>
+                                                <th>Emplacement</th>
+                                                <th>Quantité</th>
+                                                
+                                            </tr>
+                                            </thead>
+        
+        
+                                            <tbody>
+                                                
+                        
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+
+                                    <div class="button-items" >
+                                        <a class="btn btn-primary mb-2" href="{% url 'bon_preparation_consolider' consolider_id %}" role="button">BON PREPARATION</a>
+
+                                    </div>
+                                </div>
+                            </div> <!-- end col -->
+                        </div> 
+                        <!-- end row -->
+                        
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- Required datatable js -->
+        
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+        <script>
+        $(document).ready(function() {
+            $("#datatable").DataTable({ language: { paginate: { previous: "<i class='mdi mdi-chevron-left'>", next: "<i class='mdi mdi-chevron-right'>" } }, drawCallback: function() { $(".dataTables_paginate > .pagination").addClass("pagination-rounded") } });
+            var consoliderId = '{{ consolider_id }}';
+            console.log(consoliderId);
+            var a = $("#datatable-consolider-list").DataTable({
+                order: [[0, 'desc']],
+                pagingType: 'full_numbers',
+                lengthChange: true,
+                lengthMenu: [[10, 25, 50, 100, 100000000], [10, 25, 50, 100, "All"]],
+                stateSave: true,
+                processing: true,
+                serverSide: true,
+                dom: '<"top"lfB>rtip',
+                sAjaxSource: "/PTL/consolider_list_data/?consolider_id=" + consoliderId, 
+                
+                buttons: ["copy", "excel", "pdf", "colvis"],
+                columns: [
+                    {name: "ID", data: 0},
+                    {name: "Référence article", data: 1},
+                    {name: "CAB", data: 2},
+                    {name: "Désignation", data: 3},
+                    {name: "Emplacement", data: 4},
+                    {name: "Quantité", data: 5},
+                    
+                    
+                ],
+        
+                language: {
+                    paginate: { previous: "<i class='mdi mdi-chevron-left'></i>", next: "<i class='mdi mdi-chevron-right'></i>" }
+                },
+                drawCallback: function () {
+                    $(".dataTables_paginate > .pagination").addClass("pagination-rounded");
+                },
+                
+                
+                
+                select: {
+                    style: 'single' // 'single' for single row selection, 'multi' for multiple row selection
+                  },
+                
+            });
+            a.buttons().container().appendTo("#datatable-buttons5_wrapper .col-md-6:eq(0)");
+        
+            
+        });
+    </script>
+{% endblock extra_javascript %}

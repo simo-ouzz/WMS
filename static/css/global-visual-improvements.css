@@ -1,0 +1,938 @@
+/* ============================================
+   AMÉLIORATIONS VISUELLES GLOBALES WMS
+   Priorité 1 & 2 - Application sur tout le projet
+   ============================================ */
+
+/* ============================================
+   1. FEEDBACK VISUEL IMMÉDIAT - ANIMATIONS
+   ============================================ */
+
+/* Transitions sur tous les boutons */
+.btn-success, .btn-primary, .btn-warning, .btn-danger, .btn-info, .btn-secondary {
+    transition: all 0.3s ease;
+}
+
+/* Effet hover avec élévation */
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+}
+
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3);
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+/* Animation de chargement sur bouton */
+.btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn-loading::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spinner 0.6s linear infinite;
+}
+
+@keyframes spinner {
+    to { transform: rotate(360deg); }
+}
+
+/* Animation fade-in pour les lignes de tableau */
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(10px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+.table tbody tr {
+    animation: fadeIn 0.3s ease;
+}
+
+/* ============================================
+   2. AMÉLIORATION CONTRASTE BADGES
+   ============================================ */
+
+/* Badges avec texte blanc pour meilleur contraste */
+.badge.bg-info,
+.badge.bg-warning,
+.badge.bg-primary,
+.badge.bg-success,
+.badge.bg-danger,
+.badge.bg-secondary {
+    color: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Badges avec icônes */
+.badge-with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-with-icon i {
+    font-size: 0.9em;
+}
+
+/* ============================================
+   3. TAILLE POLICE OPTIMISÉE
+   ============================================ */
+
+/* Tableaux - Taille police minimale */
+.table {
+    font-size: 14px;
+}
+
+.table td, .table th {
+    font-size: 14px;
+}
+
+/* Données critiques - Taille plus grande */
+.table td[data-critical="true"],
+.table .critical-data {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Actions primaires - Taille police */
+.action-primary {
+    font-size: 16px;
+    font-weight: 600;
+    padding: 12px 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.action-secondary {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+}
+
+.action-tertiary {
+    font-size: 12px;
+    padding: 6px 12px;
+    opacity: 0.8;
+}
+
+/* ============================================
+   4. ZONES DE CLIC AGRANDIES
+   ============================================ */
+
+/* Boutons - Taille minimale pour confort */
+.btn {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 8px 16px;
+}
+
+.btn-sm {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 6px 12px;
+}
+
+.btn-lg {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 12px 24px;
+}
+
+/* Icônes cliquables - Zone de clic agrandie */
+a[data-toggle="tooltip"],
+a[title] {
+    display: inline-block;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 8px;
+    text-align: center;
+    line-height: 24px;
+}
+
+/* Espacement entre boutons */
+.btn + .btn {
+    margin-left: 8px;
+}
+
+/* ============================================
+   5. INDICATEUR DE PROGRESSION VISUEL
+   ============================================ */
+
+.progress-container {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.progress-bar-custom {
+    height: 25px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+    transition: width 0.6s ease;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2);
+}
+
+.progress {
+    height: 25px;
+    border-radius: 12px;
+    background-color: #e9ecef;
+}
+
+/* ============================================
+   6. PALETTE DE COULEURS NORMALISÉE
+   ============================================ */
+
+/* Palette standardisée */
+.badge.bg-success {
+    background-color: #28a745 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-danger {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-info {
+    background-color: #17a2b8 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-primary {
+    background-color: #007bff !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-secondary {
+    background-color: #6c757d !important;
+    color: #ffffff !important;
+}
+
+/* Application cohérente avec icônes pour statuts */
+.badge-statut-ranger {
+    background-color: #28a745;
+    color: #ffffff;
+}
+
+.badge-statut-a-ranger {
+    background-color: #ffc107;
+    color: #ffffff;
+}
+
+.badge-statut-rangement {
+    background-color: #17a2b8;
+    color: #ffffff;
+}
+
+.badge-statut-transfere {
+    background-color: #007bff;
+    color: #ffffff;
+}
+
+/* ============================================
+   7. CLARIFICATION VISUELLE EMPLACEMENTS
+   ============================================ */
+
+.emplacement-prefere {
+    color: #007bff;
+    font-weight: 600;
+}
+
+.emplacement-prefere::before {
+    content: "📍 ";
+    font-size: 14px;
+}
+
+.emplacement-actuel {
+    color: #28a745;
+    font-weight: 500;
+}
+
+.emplacement-actuel::before {
+    content: "📦 ";
+    font-size: 14px;
+}
+
+/* ============================================
+   8. HIÉRARCHIE VISUELLE DES ACTIONS
+   ============================================ */
+
+/* Actions primaires - Boutons larges et visibles */
+.action-primary {
+    font-size: 16px;
+    font-weight: 600;
+    padding: 12px 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-radius: 6px;
+}
+
+.action-primary:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Actions secondaires - Boutons compacts */
+.action-secondary {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    box-shadow: none;
+}
+
+/* Actions tertiaires - Menu déroulant ou icône */
+.action-tertiary {
+    font-size: 12px;
+    padding: 6px 12px;
+    opacity: 0.8;
+}
+
+/* ============================================
+   9. TOAST NOTIFICATIONS AMÉLIORÉES
+   ============================================ */
+
+.toast-custom {
+    border-left: 4px solid;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-radius: 6px;
+}
+
+.toast-success {
+    border-left-color: #28a745;
+}
+
+.toast-error {
+    border-left-color: #dc3545;
+}
+
+.toast-warning {
+    border-left-color: #ffc107;
+}
+
+.toast-info {
+    border-left-color: #17a2b8;
+}
+
+/* ============================================
+   10. AMÉLIORATION TABLEAUX
+   ============================================ */
+
+/* Highlight ligne au survol */
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+    transition: background-color 0.2s ease;
+}
+
+/* Ligne sélectionnée */
+.table tbody tr.selected {
+    background-color: #e7f3ff;
+    border-left: 3px solid #007bff;
+}
+
+/* Indicateur focus */
+.table tbody td:focus {
+    outline: 2px dotted #007bff;
+    outline-offset: -2px;
+}
+
+/* ============================================
+   11. AMÉLIORATION FILTRES
+   ============================================ */
+
+/* Filtres primaires - Bordure colorée */
+.filter-primary {
+    border: 2px solid #007bff !important;
+}
+
+.filter-primary:focus {
+    border-color: #0056b3 !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Filtres secondaires - Style réduit */
+.filter-secondary {
+    font-size: 0.9em;
+}
+
+/* ============================================
+   12. ACCESSIBILITÉ
+   ============================================ */
+
+/* Contraste minimum WCAG AA */
+.text-muted {
+    color: #6c757d !important; /* Contraste 4.5:1 sur fond blanc */
+}
+
+/* Focus visible pour navigation clavier */
+.btn:focus,
+.form-control:focus,
+.form-select:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
+/* ============================================
+   13. RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+    .table {
+        font-size: 12px;
+    }
+    
+    .btn {
+        min-width: 36px;
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 14px;
+    }
+    
+    .action-primary {
+        font-size: 14px;
+        padding: 10px 20px;
+    }
+}
+
+/* ============================================
+   14. ANIMATIONS SUPPLÉMENTAIRES
+   ============================================ */
+
+/* Animation pulse pour succès */
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.animate-pulse {
+    animation: pulse 0.6s ease;
+}
+
+/* Animation shake pour erreur */
+@keyframes shakeX {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+.animate-shakeX {
+    animation: shakeX 0.5s ease;
+}
+
+/* ============================================
+   15. AMÉLIORATION MODALS
+   ============================================ */
+
+.modal-content {
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+    border-bottom: 2px solid #e9ecef;
+    padding: 1rem 1.5rem;
+}
+
+.modal-footer {
+    border-top: 2px solid #e9ecef;
+    padding: 1rem 1.5rem;
+}
+
+/* ============================================
+   16. AMÉLIORATION CARDS
+   ============================================ */
+
+.card {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    border-bottom: 2px solid #e9ecef;
+    font-weight: 600;
+}
+
+/* ============================================
+   17. AMÉLIORATION FORMULAIRES
+   ============================================ */
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #495057;
+}
+
+/* ============================================
+   18. AMÉLIORATION BREADCRUMBS
+   ============================================ */
+
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    content: "›";
+    color: #6c757d;
+    font-size: 1.2em;
+}
+
+.breadcrumb-item.active {
+    color: #007bff;
+    font-weight: 500;
+}
+
+/* ============================================
+   19. AMÉLIORATION ALERTES
+   ============================================ */
+
+.alert {
+    border-left: 4px solid;
+    border-radius: 6px;
+}
+
+.alert-success {
+    border-left-color: #28a745;
+}
+
+.alert-danger {
+    border-left-color: #dc3545;
+}
+
+.alert-warning {
+    border-left-color: #ffc107;
+}
+
+.alert-info {
+    border-left-color: #17a2b8;
+}
+
+/* ============================================
+   20. AMÉLIORATION PAGINATION
+   ============================================ */
+
+.pagination .page-link {
+    min-width: 40px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    margin: 0 2px;
+    transition: all 0.2s ease;
+}
+
+.pagination .page-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: #ffffff;
+}
+
+/* ============================================
+   21. OPTIMISATION ESPACE VERTICAL WMS
+   ============================================ */
+
+/* Réduction des marges pour maximiser l'espace datatable */
+.page-title-box {
+    margin-bottom: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+}
+
+/* Header ultra-compact pour réception */
+.page-title-box.py-1 {
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+}
+
+/* Breadcrumbs compacts */
+.breadcrumb {
+    font-size: 12px !important;
+    margin-bottom: 0 !important;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    padding: 0 0.25rem !important;
+    font-size: 0.9em !important;
+}
+
+/* Cards compactes */
+.card-body {
+    padding: 0.75rem !important;
+}
+
+.card-body.py-2 {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+}
+
+.card-header {
+    padding: 0.5rem 0.75rem !important;
+}
+
+/* KPI Stats compactes */
+#kpi-actions-section .card-body {
+    padding: 0.5rem 0.75rem !important;
+}
+
+/* Réduction espacement entre sections */
+.row.mb-2 {
+    margin-bottom: 0.5rem !important;
+}
+
+/* Datatable - maximiser l'espace */
+#datatable-reception_wrapper {
+    margin-top: 0.5rem;
+}
+
+#datatable-reception_wrapper .dataTables_length,
+#datatable-reception_wrapper .dataTables_filter {
+    margin-bottom: 0.5rem;
+}
+
+/* Header DataTables sur une seule ligne */
+#datatable-header-custom {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+    margin-bottom: 0.5rem !important;
+    position: relative !important;
+}
+
+#datatable-header-custom > * {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#datatable-header-custom .dataTables_length,
+#datatable-header-custom .dataTables_filter,
+#datatable-header-custom .dt-buttons {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+#datatable-header-custom .dataTables_length label,
+#datatable-header-custom .dataTables_filter label {
+    margin-bottom: 0 !important;
+    font-size: 13px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    margin-right: 0 !important;
+}
+
+#datatable-header-custom .dataTables_length select {
+    font-size: 13px !important;
+    padding: 0.25rem 0.5rem !important;
+    height: 28px !important;
+    width: auto !important;
+}
+
+#datatable-header-custom .dataTables_filter input {
+    font-size: 13px !important;
+    padding: 0.25rem 0.5rem !important;
+    height: 28px !important;
+    width: auto !important;
+    min-width: 200px !important;
+    margin-left: 0.5rem !important;
+}
+
+#datatable-header-custom .dt-buttons {
+    display: flex !important;
+    gap: 0.25rem !important;
+}
+
+#datatable-header-custom .dt-buttons .btn {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 12px !important;
+    min-height: 28px !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+/* Masquer la row DataTables par défaut */
+#datatable-reception_wrapper > .row:first-child {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* Responsive pour petits écrans */
+@media (max-width: 768px) {
+    #datatable-header-custom {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+    
+    #datatable-header-custom > * {
+        width: 100% !important;
+        margin-bottom: 0.5rem !important;
+    }
+}
+
+/* Positionner le menu Column visibility sous le bouton */
+#datatable-header-custom .dt-buttons {
+    position: relative !important;
+}
+
+.dt-button-collection {
+    right: 0 !important;
+    left: auto !important;
+    top: calc(100% + 4px) !important;
+    z-index: 2000 !important;
+    min-width: 180px !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+}
+
+/* DataTables Select : éviter que l'icône de sélection chevauche la première colonne */
+table.dataTable tbody td.select-checkbox,
+table.dataTable thead th.select-checkbox {
+    position: relative !important;
+    padding-left: 32px !important;
+}
+
+table.dataTable tbody td.select-checkbox:before,
+table.dataTable thead th.select-checkbox:before {
+    left: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+}
+
+/* Si la colonne de sélection est seule, garder une largeur réduite */
+table.dataTable tbody td.select-checkbox:first-child,
+table.dataTable thead th.select-checkbox:first-child {
+    width: 36px !important;
+    min-width: 36px !important;
+    padding-left: 12px !important;
+}
+
+/* Optimisation header datatable */
+#datatable-reception_wrapper .dataTables_scrollHead {
+    margin-bottom: 0;
+}
+
+/* Réduction padding table */
+.table td, .table th {
+    padding: 0.5rem 0.75rem !important;
+}
+
+/* Filtres compacts */
+.filter-primary {
+    padding: 0.375rem 0.5rem !important;
+    font-size: 0.875rem !important;
+}
+
+.form-label {
+    margin-bottom: 0.25rem !important;
+    font-size: 0.875rem !important;
+}
+
+/* Boutons compacts */
+.btn-sm {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.875rem !important;
+}
+
+/* Section KPI/Actions masquable */
+#kpi-actions-section {
+    transition: all 0.3s ease;
+}
+
+/* Optimisation responsive pour datatable */
+@media (max-width: 768px) {
+    #kpi-actions-section .row {
+        flex-direction: column;
+    }
+    
+    #kpi-actions-section .col-lg-9,
+    #kpi-actions-section .col-lg-3 {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* ============================================
+   22. OPTIMISATIONS GLOBALES DATATABLES
+   Application automatique à toutes les pages
+   ============================================ */
+
+/* Header personnalisé pour toutes les datatables */
+[id$="-header-custom"],
+.datatable-header-custom {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+    margin-bottom: 0.5rem !important;
+    position: relative !important;
+}
+
+[id$="-header-custom"] > *,
+.datatable-header-custom > * {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+[id$="-header-custom"] .dataTables_length,
+[id$="-header-custom"] .dataTables_filter,
+[id$="-header-custom"] .dt-buttons,
+.datatable-header-custom .dataTables_length,
+.datatable-header-custom .dataTables_filter,
+.datatable-header-custom .dt-buttons {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+[id$="-header-custom"] .dataTables_length label,
+[id$="-header-custom"] .dataTables_filter label,
+.datatable-header-custom .dataTables_length label,
+.datatable-header-custom .dataTables_filter label {
+    margin-bottom: 0 !important;
+    font-size: 13px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    margin-right: 0 !important;
+}
+
+[id$="-header-custom"] .dataTables_length select,
+.datatable-header-custom .dataTables_length select {
+    font-size: 13px !important;
+    padding: 0.25rem 0.5rem !important;
+    height: 28px !important;
+    width: auto !important;
+}
+
+[id$="-header-custom"] .dataTables_filter input,
+.datatable-header-custom .dataTables_filter input {
+    font-size: 13px !important;
+    padding: 0.25rem 0.5rem !important;
+    height: 28px !important;
+    width: auto !important;
+    min-width: 200px !important;
+    margin-left: 0.5rem !important;
+}
+
+[id$="-header-custom"] .dt-buttons,
+.datatable-header-custom .dt-buttons {
+    display: flex !important;
+    gap: 0.25rem !important;
+    position: relative !important;
+}
+
+[id$="-header-custom"] .dt-buttons .btn,
+.datatable-header-custom .dt-buttons .btn {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 12px !important;
+    min-height: 28px !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+/* Fix pour le menu Column visibility - Application globale */
+[id$="-header-custom"] .dt-buttons .dt-button-collection,
+.datatable-header-custom .dt-buttons .dt-button-collection {
+    position: absolute !important;
+    top: calc(100% + 4px) !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 2000 !important;
+    min-width: 200px !important;
+    background: white !important;
+    border: 1px solid #ddd !important;
+    border-radius: 4px !important;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+    padding: 0.5rem !important;
+}
+
+/* Masquer les rows DataTables vides - Application globale */
+.dataTables_wrapper > .row:first-child:empty {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* Responsive global pour headers datatables */
+@media (max-width: 768px) {
+    [id$="-header-custom"],
+    .datatable-header-custom {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+    
+    [id$="-header-custom"] > *,
+    .datatable-header-custom > * {
+        width: 100% !important;
+        margin-bottom: 0.5rem !important;
+    }
+}
+

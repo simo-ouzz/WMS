@@ -1,0 +1,1358 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block extra_css %}
+
+        <!-- DataTables -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+        <!-- Responsive datatable examples -->
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />     
+
+{% endblock extra_css %}
+{% block preloader %}
+     {% include 'partials/preloader.html' %} 
+{% endblock preloader %}
+{% block content %}
+<!-- Bouton de retour -->
+<div class="row mb-3">
+    <div class="col-12">
+        <a href="{% url 'commande' %}" class="btn btn-outline-secondary btn-lg mb-2" aria-label="Retour à la liste des commandes" style="min-width: 44px; min-height: 44px;">
+            <i class="mdi mdi-arrow-left me-1"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+<!-- Bouton d'action rapide -->
+{% if object.statut_commande != "En cours" and object.statut_commande != "Creer" and object.statut_commande != "Suprimer" %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card border-info shadow-sm">
+            <div class="card-body bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h5 class="mb-0">
+                            <i class="mdi mdi-package-variant text-info me-2"></i>
+                            Accès à la préparation
+                        </h5>
+                        <small class="text-muted">Consultez les détails de la préparation de cette commande</small>
+                    </div>
+                    <a class="btn btn-info btn-lg d-flex align-items-center" href="{% url 'commande_preparation' pk=object.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-arrow-right me-2"></i> Voir la préparation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<!-- Bouton récolte série -->
+{% if object.statut_commande == "Preparer" and has_articles_serie %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card border-warning shadow-sm">
+            <div class="card-body bg-light">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h5 class="mb-0">
+                            <i class="mdi mdi-barcode-scan text-warning me-2"></i>
+                            Récolte des numéros de série
+                        </h5>
+                        <small class="text-muted">Consultez et lancez la récolte des numéros de série sur PDA</small>
+                    </div>
+                    <a class="btn btn-warning btn-lg d-flex align-items-center" href="{% url 'commande_recolte_serie' pk=object.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-arrow-right me-2"></i> Voir la récolte série
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<!-- En-tête de la commande -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-gradient-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="mdi mdi-file-document-outline me-2"></i>
+                        Informations de la Commande
+                    </h4>
+                    <span class="badge {% if object.statut_commande == 'Suprimer' %}bg-danger
+                                                      {% elif object.statut_commande == 'Creer' %}bg-secondary
+                                                      {% elif object.statut_commande == 'En cours' %}bg-warning
+                                                      {% elif object.statut_commande == 'A Preparer' %}bg-dark
+                                                      {% elif object.statut_commande == 'En Preparation' %}bg-warning
+                                                      {% elif object.statut_commande == 'Preparer' %}bg-info
+                                                      {% elif object.statut_commande == 'Livraison' %}bg-primary
+                                                      {% else %}bg-success{% endif %} fs-6 px-3 py-2">
+                        <i class="mdi mdi-{% if object.statut_commande == 'Suprimer' %}cancel
+                                          {% elif object.statut_commande == 'Preparer' %}check-circle
+                                          {% elif object.statut_commande == 'Livrer' %}truck-delivery
+                                          {% else %}clock-outline{% endif %} me-1"></i>
+                        {{object.statut_commande}}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <div class="info-box p-3 bg-light rounded">
+                            <p class="mb-1 text-muted">
+                                <i class="mdi mdi-identifier text-primary me-2"></i>
+                                <strong>N° de Commande</strong>
+                            </p>
+                            <h5 class="mb-0">{{object.n_commande}}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-box p-3 bg-light rounded">
+                            <p class="mb-1 text-muted">
+                                <i class="mdi mdi-calendar-check text-info me-2"></i>
+                                <strong>Date prévue</strong>
+                            </p>
+                            <h5 class="mb-0">{{object.date_prevu_commande|date:"d/m/Y"|default:"-"}}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-box p-3 bg-light rounded">
+                            <p class="mb-1 text-muted">
+                                <i class="mdi mdi-account text-success me-2"></i>
+                                <strong>Client</strong>
+                            </p>
+                            <h5 class="mb-0">{{object.client}}</h5>
+                        </div>
+                    </div>
+                </div>
+                
+                <a class="btn btn-link text-decoration-none" data-bs-toggle="collapse" href="#collapseDetails" aria-expanded="false">
+                    <i class="mdi mdi-chevron-down me-1"></i> Voir plus de détails
+                </a>
+                
+                <div class="collapse" id="collapseDetails">
+                    <hr>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Date de création</span>
+                                <strong>{{object.date_created_commande}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Date prévue</span>
+                                <strong>{{object.date_prevu_commande}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Condition</span>
+                                <strong>{{object.condition}}</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Quantité Prévue</span>
+                                <strong>{{object.quantite}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Quantité Préparée</span>
+                                <strong>{{object.quantite_preparer}}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted">Préparateur</span>
+                                <strong>{{object.preparateur}}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if object.statut_commande == "Creer" %}
+                <hr>
+                <div class="mt-3">
+                    <a class="btn btn-primary" href="{% url 'commande_update' commande.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-pencil me-2"></i>Modifier la commande
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Détail de la commande -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">
+                        <i class="mdi mdi-format-list-bulleted text-primary me-2"></i>
+                        Détail de la Commande
+                    </h4>
+                    {% if object.statut_commande == "Creer" or object.statut_commande == "En cours" %}
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addnewmember">
+                        <i class="mdi mdi-plus-circle me-2"></i> Ajouter un article
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                                           
+                <!-- Modal -->
+                <div class="modal fade" id="addnewmember" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content shadow-lg">
+                            <div class="modal-header bg-success text-white">
+                                <h5 class="modal-title" id="exampleModalLabel">
+                                    <i class="mdi mdi-plus-circle me-2"></i> Ajouter un article
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                            </div>
+                    <div class="modal-body">
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input id="instance" 
+                                   name="instance"
+                                   type="hidden" 
+                                   value='{{instance}}' 
+                                   class="form-control"
+                                   aria-label="Identifiant de la commande">
+                            
+                            <div class="mb-3">
+                                <label for="ref_ar" class="form-label fw-bold">
+                                    <i class="mdi mdi-barcode-scan text-primary me-2" aria-hidden="true"></i>
+                                    Référence Article
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input list="brow" 
+                                       id="ref_ar" 
+                                       name="ref_ar" 
+                                       class="form-control form-control-lg" 
+                                       required 
+                                       aria-required="true"
+                                       aria-describedby="ref_ar_help"
+                                       placeholder="Sélectionnez ou saisissez une référence">
+                                <small id="ref_ar_help" class="form-text text-muted">
+                                    Saisissez la référence de l'article ou sélectionnez-la dans la liste
+                                </small> 
+                                <datalist id="brow">
+                                    {% for article in reference_article %}
+                                    <option value="{{ article.reference_article }}"
+                                            data-designation="{{ article.designation_article }}"
+                                            data-famille="{{ article.famille_article.nom_famille }}"
+                                            data-codbar="{{ article.cod_bar1 }}"
+                                            data-tracabilite="{{ article.tracabilite|upper }}"
+                                            data-controle_lot="{{ article.controle_lot_par_prevu|yesno:'Oui,Non' }}">
+                                    {% endfor %}
+                                </datalist>
+                            </div>
+                            
+                            <!-- Détails Article -->
+                            <div class="card mb-3 border-info" id="article-details" style="display:none;">
+                                <div class="card-header bg-info text-white">
+                                    <i class="mdi mdi-information me-2"></i>Informations de l'article sélectionné
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <p class="mb-1 text-muted"><small>Désignation</small></p>
+                                            <p id="designation" class="fw-bold text-primary mb-0">-</p>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <p class="mb-1 text-muted"><small>Famille</small></p>
+                                            <p id="famille" class="fw-bold text-info mb-0">-</p>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <p class="mb-1 text-muted"><small>Code-barres</small></p>
+                                            <p id="codbar" class="fw-bold text-secondary mb-0">-</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <p class="mb-1 text-muted"><small>Traçabilité</small></p>
+                                            <p id="tracabilite" class="fw-bold text-warning mb-0">-</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <p class="mb-1 text-muted"><small>Contrôle Lot</small></p>
+                                            <p id="controle-lot" class="fw-bold mb-0">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Champ N° LOT -->
+                            <div class="mb-3" id="nlot-field" style="display:none;">
+                                <label for="nlot" class="form-label fw-bold">
+                                    <i class="mdi mdi-identifier text-warning me-2" aria-hidden="true"></i>
+                                    N° LOT
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input type="text" 
+                                       id="nlot" 
+                                       name="nlot" 
+                                       class="form-control" 
+                                       aria-required="true"
+                                       aria-describedby="nlot_help"
+                                       placeholder="Numéro de lot">
+                                <small id="nlot_help" class="form-text text-muted">
+                                    Numéro de lot obligatoire pour cet article
+                                </small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="quantite_prevue" class="form-label fw-bold">
+                                    <i class="mdi mdi-numeric text-success me-2" aria-hidden="true"></i>
+                                    Quantité prévue
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input type='number' 
+                                       id="quantite_prevue" 
+                                       name="quantite_prevue"
+                                       class="form-control" 
+                                       required
+                                       aria-required="true"
+                                       aria-describedby="quantite_help"
+                                       placeholder="Entrez la quantité" 
+                                       min="1">
+                                <small id="quantite_help" class="form-text text-muted">
+                                    Quantité à préparer pour cette commande
+                                </small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="observation" class="form-label fw-bold">
+                                    <i class="mdi mdi-comment-text-outline me-2" aria-hidden="true"></i>
+                                    Observation
+                                </label>
+                                <textarea id="observation" 
+                                          name="observation"
+                                          class="form-control" 
+                                          rows="3" 
+                                          aria-label="Observation optionnelle pour cet article"
+                                          placeholder="Ajoutez une observation (optionnel)"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="mdi mdi-close me-1"></i> Annuler
+                        </button>
+                        <button type="button" class="btn btn-success" id="submit_commande">
+                            <i class="mdi mdi-check me-1"></i> Enregistrer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal update commande -->
+        <div class="modal fade" id="addnewmember_update" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Update Product</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="ref_ar1">Référence Article <span class="text-danger">*</span></label>
+                                <input list="brow" 
+                                       id="ref_ar1" 
+                                       name="ref_ar1"
+                                       class="form-control"
+                                       required
+                                       aria-required="true"
+                                       aria-label="Référence de l'article à modifier">
+                                <datalist id="brow">
+                                    {% for i in reference_article %}
+                                    <option value="{{ i }}">
+                                    {% endfor %}
+                                </datalist> 
+                            </div>
+                            <div class="mb-3">
+                                <label for="quantite_prevue1">Quantité prévue <span class="text-danger">*</span></label>
+                                <input type='number' 
+                                       id="quantite_prevue1" 
+                                       name="quantite_prevue1"
+                                       class="form-control"
+                                       required
+                                       aria-required="true"
+                                       min="1"
+                                       aria-label="Quantité prévue pour cet article">
+                            </div>
+                            <div class="mb-3">
+                                <input id="instance1" 
+                                       type="hidden"
+                                       value='{{instance}}' 
+                                       class="form-control"
+                                       aria-label="Identifiant de la commande">
+                                <input id="list_commande_id" 
+                                       type="hidden"
+                                       class="form-control"
+                                       aria-label="Identifiant de l'article à modifier">
+                            </div>
+                            <div class="mb-3">
+                                <label for="observation1">Observation</label>
+                                <input type="text" 
+                                       id="observation1" 
+                                       name="observation1"
+                                       class="form-control"
+                                       aria-label="Observation optionnelle pour cet article">
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-lg" data-bs-dismiss="modal" aria-label="Fermer">Fermer</button>
+                        <button type="button" class="btn btn-primary btn-lg" id="submit_commande_update" aria-label="Enregistrer les modifications">Enregistrer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                                        <!-- Filtres -->
+                                        <div class="card mb-2">
+                                            <div class="card-header bg-light py-2">
+                                                <div class="d-flex align-items-center justify-content-between">
+                                                    <h6 class="card-title mb-0" style="font-size: 14px;">
+                                                        <i class="mdi mdi-filter-variant me-1"></i>
+                                                        Filtres de recherche
+                                                    </h6>
+                                                    <button class="btn btn-sm btn-link text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#commandeDetailFiltresAvances" aria-expanded="false" aria-controls="commandeDetailFiltresAvances">
+                                                        <small><i class="mdi mdi-chevron-down me-1"></i>Filtres avancés</small>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="card-body py-2">
+                                                <!-- Filtres Primaires -->
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-md-3">
+                                                        <label class="form-label fw-bold"><i class="mdi mdi-tag-outline me-1"></i>Référence Article</label>
+                                                        <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-reference" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label class="form-label fw-bold"><i class="mdi mdi-barcode-scan me-1"></i>CAB</label>
+                                                        <input type="text" class="form-control form-control-sm border-primary filter-primary" id="filter-cab" placeholder="Rechercher...">
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <label class="form-label fw-bold"><i class="mdi mdi-filter-outline me-1"></i>Statut</label>
+                                                        <select class="form-select form-select-sm border-primary filter-primary" id="filter-statut">
+                                                            <option value="">Tous</option>
+                                                            <option value="Creer">Créé</option>
+                                                            <option value="Valider">Validé</option>
+                                                            <option value="Suprimer">Supprimé</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-3 d-flex align-items-end justify-content-end gap-2">
+                                                        <button type="button" class="btn btn-primary btn-sm w-100" id="btn-apply-filters" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                                            <i class="mdi mdi-filter me-1"></i> Appliquer
+                                                        </button>
+                                                        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-filters" title="Réinitialiser les filtres" style="min-width: 40px; min-height: 40px; padding: 12px;">
+                                                            <i class="mdi mdi-refresh"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <!-- Filtres avancés -->
+                                                <div class="collapse" id="commandeDetailFiltresAvances">
+                                                    <div class="row g-2">
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Désignation</small></label>
+                                                            <input type="text" class="form-control form-control-sm" id="filter-designation" placeholder="Rechercher...">
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>N° Lot</small></label>
+                                                            <input type="text" class="form-control form-control-sm" id="filter-n-lot" placeholder="Rechercher...">
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Qté prévue min</small></label>
+                                                            <input type="number" class="form-control form-control-sm" id="filter-qte-prevue-min" placeholder="Min">
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Qté prévue max</small></label>
+                                                            <input type="number" class="form-control form-control-sm" id="filter-qte-prevue-max" placeholder="Max">
+                                                        </div>
+                                                        {% if object.statut_commande != "En Preparation" and object.statut_commande != "Preparer" and object.statut_commande != "Livraison" and object.statut_commande != "Livrer" and object.statut_commande != "Archiver" %}
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Disponibilité</small></label>
+                                                            <select class="form-select form-select-sm" id="filter-disponibilite">
+                                                                <option value="">Tous</option>
+                                                                <option value="disponible">Disponible</option>
+                                                                <option value="insuffisant">Insuffisant</option>
+                                                                <option value="aucun">Aucun stock</option>
+                                                            </select>
+                                                        </div>
+                                                        {% endif %}
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Qté préparée min</small></label>
+                                                            <input type="number" class="form-control form-control-sm" id="filter-qte-preparee-min" placeholder="Min">
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Qté préparée max</small></label>
+                                                            <input type="number" class="form-control form-control-sm" id="filter-qte-preparee-max" placeholder="Max">
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Ecart min</small></label>
+                                                            <input type="number" class="form-control form-control-sm" id="filter-ecart-min" placeholder="Min">
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Ecart max</small></label>
+                                                            <input type="number" class="form-control form-control-sm" id="filter-ecart-max" placeholder="Max">
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <label class="form-label"><small>Observation</small></label>
+                                                            <input type="text" class="form-control form-control-sm" id="filter-observation" placeholder="Rechercher...">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="card mt-2">
+                                            <div class="card-body py-1">
+                                                <div id="datatable-buttons-header-custom" class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2" style="min-height: 32px;">
+                                                    <div class="d-flex align-items-center gap-2 flex-wrap" id="datatable-buttons-header-left">
+                                                        <h6 class="mb-0" style="font-size: 14px; font-weight: 600;">Articles de la Commande</h6>
+                                                    </div>
+                                                    <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1 justify-content-center" id="datatable-buttons-header-middle"></div>
+                                                    <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end" id="datatable-buttons-header-right"></div>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table id="datatable-buttons" class="table table-striped table-bordered dt-responsive nowrap" style="border-collapse: collapse; border-spacing: 0; width: 100%; font-size: 14px;">
+                                            <thead>
+                                                
+                                            <tr>
+                                                
+                                               
+                                                <th>Référence Article</th>
+                                                <th>Désignation</th>
+                                                <th>CAB</th>
+                                                <th>N LOT</th>
+                                                <th>Quantité prévu</th>
+                                                {% if object.statut_commande != "En Preparation" and object.statut_commande != "Preparer" and object.statut_commande != "Livraison" and object.statut_commande != "Livrer" and object.statut_commande != "Archiver" %}
+                                                <th>Disponibilité</th>
+                                                {% endif %}
+                                                <th>Quantité preparer</th>
+                                                <th>Ecart</th>
+                        
+                                                
+                                                <th>Observation</th>
+                
+                                                <th>Statut</th>
+                                                {% if object.statut_commande == "Creer" or object.statut_commande == "En cours" %}
+                                                <th>Action</th>
+                                                {% endif %}
+                                            </tr>
+                                            </thead>
+        
+        
+                                            <tbody>
+                                                {% for item in products_with_stock %}
+                                                {% with product=item.product %}
+                                                <tr>
+                                                    
+                                                    <td>{{ product.reference_article}}</td>
+                                                    <td><span class="designation-ellipsis" data-full="{{ product.reference_article.designation_article }}">{{ product.reference_article.designation_article}}</span></td>
+                                                    <td>{{ product.reference_article.cod_bar1}}</td>
+                                                    <td>
+                                                    {{ product.nlot|default:"-" }}
+
+                                                    </td>
+                                                    <td>{{ product.quantite_prevue}}</td>
+                                                    
+                                                    <!-- Colonne Disponibilité (affichée uniquement avant le lancement de la préparation) -->
+                                                    {% if object.statut_commande != "En Preparation" and object.statut_commande != "Preparer" and object.statut_commande != "Livraison" and object.statut_commande != "Livrer" and object.statut_commande != "Archiver" %}
+                                                    <td>
+                                                        {% if item.has_stock %}
+                                                            {% if item.is_sufficient %}
+                                                                <div class="text-center">
+                                                                    <span class="badge bg-success fs-6 px-3 py-2">
+                                                                        <i class="mdi mdi-check-circle me-1"></i>
+                                                                        {{ item.stock_available }} disponible(s)
+                                                                    </span>
+                                                                </div>
+                                                            {% else %}
+                                                                <div class="text-center">
+                                                                    <span class="badge bg-danger fs-6 px-3 py-2">
+                                                                        <i class="mdi mdi-alert-circle me-1"></i>
+                                                                        {{ item.stock_available }} disponible(s)
+                                                                    </span>
+                                                                    <div class="mt-1">
+                                                                        <small class="text-danger fw-bold">
+                                                                            Écart: -{{ item.ecart_stock }}
+                                                                        </small>
+                                                                    </div>
+                                                                </div>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <div class="text-center">
+                                                                <span class="badge bg-secondary fs-6 px-3 py-2">
+                                                                    <i class="mdi mdi-close-circle me-1"></i>
+                                                                    Aucun stock
+                                                                </span>
+                                                            </div>
+                                                        {% endif %}
+                                                    </td>
+                                                    {% endif %}
+                                                    
+                                                    <td>{{ product.quantite_preparer}}</td>
+                                                    <td>{{ product.ecart}}</td>
+                                                   
+                                                    <td>{{ product.observation}}</td>
+                                                    <td>
+                                                        <span class="badge {% if product.statut_article == 'Creer' %}bg-secondary
+                                                                      {% elif product.statut_article == 'Valider' %}bg-success
+                                                                      {% elif product.statut_article == 'Suprimer' %}bg-danger
+                                                                      {% else %}bg-info{% endif %}">
+                                                            {{ product.statut_article }}
+                                                        </span>
+                                                    </td>
+                                                    
+                                                    {% if object.statut_commande == "Creer" or object.statut_commande == "En cours" %}
+                                                    <td>
+                                                        {% comment %} <a href="{% url 'article_update_commande' pk=product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Modifier" data-original-title="Edit"><i class="mdi mdi-pencil font-size-18"></i></a> {% endcomment %}
+                                                        <a onclick="fonction('{{product.id}}',
+                                                        '{{ product.reference_article}}',
+                                                        '{{ product.quantite_prevue}}',
+                                                        '{{ product.observation}}')"
+                                                         class="me-3 text-primary" data-toggle="tooltip" data-bs-toggle="modal" data-bs-target="#addnewmember_update" data-placement="top" title="Modifier" data-original-title="Edit"><i class="mdi mdi-pencil font-size-18"></i></a>
+                                                        {% if product.statut_article == "Creer" %}
+                                                            {% if object.statut_commande == "En cours" %}
+                                                            <a href="{% url 'update_statut_commande' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Valider" data-original-title="Edit"><i class="mdi mdi-check font-size-18"></i></a>
+                                                            {% endif %}
+                                                        <a href="{% url 'delete_statut_commande' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Suprimer" data-original-title="Delete"><i class="mdi mdi-trash-can font-size-18"></i></a>
+                                                        &nbsp;&nbsp;&nbsp;
+                                                        <a href="{% url 'dupliquer_detail_commande' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Dupliquer" data-original-title="Edite"><i class="mdi mdi-content-duplicate font-size-18"></i></a>
+                                                        {% elif product.statut_article == "Suprimer" %}
+                                                        <a href="{% url 'create_statut_commande' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Retour" data-original-title="Edit"><i class="mdi mdi-undo font-size-18"></i></a>
+                                                            {% endif %}
+                                                    </td>
+                                                        {% endif %}
+                                            </tr><!--article_update_preparation-->
+                                                {% endwith %}
+                                                    {% endfor %}
+                                            </tbody>
+                                        </table>
+                                        
+                                        {% if object.statut_commande == "En cours" %}
+                                        <hr class="my-3">
+                                        <div class="d-flex justify-content-end">
+                                            <a class="btn btn-primary btn-lg" href="{% url 'valider_detail_commande' commande.id %}" role="button" onclick="desactiverBouton(this)">
+                                                <i class="mdi mdi-check-all me-2"></i>Valider le détail de la commande
+                                            </a>
+                                        </div>
+                                        {% if messages %}
+                                            {% for message in messages %}
+                                                {% if message.tags == 'success' or 'success' in message.tags %}
+                                                    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                                                        <i class="mdi mdi-check-circle-outline me-2"></i>{{ message }}
+                                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                                    </div>
+                                                {% elif message.tags == 'error' or 'error' in message.tags %}
+                                                    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                                                        <i class="mdi mdi-alert-circle me-2"></i>{{ message }}
+                                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                                    </div>
+                                                {% elif message.tags == 'warning' or 'warning' in message.tags %}
+                                                    <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+                                                        <i class="mdi mdi-alert-outline me-2"></i>{{ message }}
+                                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="alert alert-info alert-dismissible fade show mt-3" role="alert">
+                                                        <i class="mdi mdi-information-outline me-2"></i>{{ message }}
+                                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                                    </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+<!-- Boutons d'action principaux -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body bg-light">
+                <div class="d-flex justify-content-center align-items-center flex-wrap gap-3">
+                    {% if object.statut_commande == "Creer" %}
+                    <a class="btn btn-success btn-lg px-5" href="{% url 'commande_valider' commande.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-check-circle-outline me-2"></i> Valider la commande
+                    </a>
+                    {% elif object.statut_commande == "En cours" %}
+                    <a class="btn btn-warning btn-lg px-5" href="{% url 'commande_cloturer' commande.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-chart-line me-2"></i> Lancer Analyse Pénurie
+                    </a>
+                    {% if messages %}
+                        {% for message in messages %}
+                            {% if message.tags == 'success' or 'success' in message.tags %}
+                                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                    <i class="mdi mdi-check-circle-outline me-2"></i>{{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                </div>
+                            {% elif message.tags == 'error' or 'error' in message.tags %}
+                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <i class="mdi mdi-alert-circle me-2"></i>{{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                </div>
+                            {% elif message.tags == 'warning' or 'warning' in message.tags %}
+                                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                    <i class="mdi mdi-alert-outline me-2"></i>{{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                                    <i class="mdi mdi-information-outline me-2"></i>{{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% endif%}
+                    {% if object.statut_commande == "Preparer" %}
+                    <a class="btn btn-info btn-lg px-5" href="{% url 'commande_livrer' pk=commande.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-truck-delivery me-2"></i> Livrer
+                    </a>
+                    {% endif%}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Section Livraison -->
+{% if object.statut_commande == "Livraison" or object.statut_commande == "Livrer" %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-primary">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="mdi mdi-truck-delivery me-2"></i>
+                    Informations de Livraison
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="mdi mdi-truck me-2 text-primary"></i>Transporteur</span>
+                                    <strong>{{object.nom_transporteur}}</strong>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="mdi mdi-package-variant me-2 text-info"></i>Nombre de cartons</span>
+                                    <strong>{{object.nbr_carton}}</strong>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="mdi mdi-account me-2 text-success"></i>Destinataire</span>
+                                    <strong>{{object.desinataire}}</strong>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="mdi mdi-calendar me-2 text-warning"></i>Date de chargement</span>
+                                    <strong>{{object.date_chargement}}</strong>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="mdi mdi-city me-2 text-info"></i>Ville</span>
+                                    <strong>{{object.ville}}</strong>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="mdi mdi-car-side me-2 text-primary"></i>Immatriculation</span>
+                                    <strong>{{object.immatriculation}}</strong>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="mdi mdi-file-document me-2 text-success"></i>N° BL Client</span>
+                                    <strong>{{object.n_bl}}</strong>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted"><i class="mdi mdi-stamp me-2 text-danger"></i>N° Déclaration</span>
+                                    <strong>{{object.n_declaration}}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="mdi mdi-cube-outline me-2"></i>Consommables</h5>
+                            </div>
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Carton 60×30×40</span>
+                                        <span class="badge bg-info">{{object.consomable1}} UVC</span>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Carton 40×30×30</span>
+                                        <span class="badge bg-info">{{object.consomable2}} UVC</span>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Carton 25×18×22</span>
+                                        <span class="badge bg-info">{{object.consomable3}} UVC</span>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Carton 22×10×15</span>
+                                        <span class="badge bg-info">{{object.consomable4}} UVC</span>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Carton 20×10×10</span>
+                                        <span class="badge bg-info">{{object.consomable5}} UVC</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if object.statut_commande == "Livraison" %}
+                <hr>
+                <div class="d-flex justify-content-end">
+                    <a class="btn btn-primary" href="{% url 'commande_livrer' pk=commande.id %}" role="button" onclick="desactiverBouton(this)">
+                        <i class="mdi mdi-pencil me-2"></i>Modifier
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+<!-- Clôturation -->
+{% if object.statut_commande == "Livraison" %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0">
+                    <i class="mdi mdi-lock-check me-2"></i>
+                    Clôturation de la Commande
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted">Une fois clôturée, la commande ne pourra plus être modifiée.</p>
+                <a class="btn btn-warning btn-lg" href="{% url 'commande_livrer_cloturer' commande.id %}" role="button" onclick="desactiverBouton(this)">
+                    <i class="mdi mdi-check-circle me-2"></i> Clôturer la Commande
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Document -->
+{% if object.statut_commande == "Livrer" %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="mdi mdi-file-document me-2"></i>
+                    Documents
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted mb-4">Téléchargez le bon de livraison</p>
+                <a class="btn btn-success btn-lg" href="{% url 'bon_livraison' commande.id %}" role="button" onclick="desactiverBouton(this)">
+                    <i class="mdi mdi-download me-2"></i> Télécharger le Bon de Livraison
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+            
+                    
+{% endblock content %}	
+
+{% block extra_javascript %}
+
+
+<script>
+    
+  function fonction(var1,var2, var3, var4){
+        $('#list_commande_id').val(var1);
+        $('#ref_ar1').val(var2);
+        $('#quantite_prevue1').val(var3);
+        $('#observation1').val(var4);
+
+    };
+
+    $(document).ready(function() { 
+
+      $('#submit_commande').on('click', function() {
+          var $btn = $(this);
+          $instance = $('#instance').val();
+          $ref_ar = $('#ref_ar').val();
+          $quantite_prevue = $('#quantite_prevue').val();
+          $observation = $('#observation').val() || '';
+          $nlot = $('#nlot').val() || '';
+
+          const selectedOption = document.querySelector(`#brow option[value="${$ref_ar}"]`);
+          const tracabilite = selectedOption ? selectedOption.dataset.tracabilite : '';
+
+          // Validation des champs
+          if ($quantite_prevue == "" || $ref_ar == "" ) {
+              showErrorToast(Messages.error.fieldsRequired);
+              return false;
+          } else if (tracabilite.includes('LOT') && $nlot === '') {
+              showErrorToast(Messages.error.lotRequired);
+              return false;
+          }
+          
+          // Désactiver le bouton et afficher le loading
+          var originalHtml = $btn.html();
+          $btn.prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin me-1"></i>Enregistrement...');
+          showLoading(Messages.info.saving);
+          
+          $.ajax({
+              type: "POST",
+              url: '/commande/new_commande',
+              dataType: 'json',
+              data: {
+                  instance: $instance,
+                  ref_ar: $ref_ar,
+                  quantite_prevue: $quantite_prevue,
+                  observation: $observation,
+                  nlot: $nlot,
+                  csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+              },
+              success: function(response) {
+                  console.log('Réponse complète du serveur:', response);
+                  hideLoading();
+                  
+                  // Vérifier si la réponse est JSON
+                  var data = typeof response === 'string' ? JSON.parse(response) : response;
+                  console.log('Données parsées:', data);
+                  console.log('row_html présent?', !!data.row_html);
+                  if (data.row_html) {
+                      console.log('Longueur du row_html:', data.row_html.length);
+                  }
+                  
+                  if (!data.success) {
+                      showErrorToast(data.message || Messages.error.actionFailed);
+                      $btn.prop('disabled', false).html(originalHtml);
+                      return;
+                  }
+                  
+                  // Afficher le message de succès avec les détails de l'article
+                  var successMessage = 'Article ajouté avec succès : ' + 
+                      data.product.reference + ' - ' + 
+                      data.product.designation + ' (Qté: ' + data.product.quantite_prevue + ')';
+                  
+                  if (typeof showSuccessToast === 'function') {
+                      showSuccessToast(successMessage);
+                  } else {
+                      console.warn('showSuccessToast non disponible');
+                  }
+                  
+                  // NE PAS fermer le modal - le garder ouvert
+                  // Le formulaire reste affiché pour ajouter un autre article
+                  
+                  // Réinitialiser le formulaire immédiatement
+                  var form = $('#addnewmember form')[0];
+                  if (form) {
+                      form.reset();
+                      console.log('Formulaire réinitialisé');
+                  }
+                  $('#article-details').hide();
+                  $('#nlot-field').hide();
+                  $('#nlot').removeAttr('required');
+                  
+                  // Réactiver le bouton
+                  $btn.prop('disabled', false).html(originalHtml);
+                  
+                  // Ajouter la nouvelle ligne au début du tableau
+                  if (data.row_html) {
+                      var $tbody = $('#datatable-buttons tbody');
+                      if ($tbody.length) {
+                          // Options DataTable (mêmes que dans datatables.init.js)
+                          var dtOptions = {
+                              stateSave: true,
+                              lengthChange: false,
+                              language: { 
+                                  paginate: { 
+                                      previous: "<i class='mdi mdi-chevron-left'>", 
+                                      next: "<i class='mdi mdi-chevron-right'>" 
+                                  } 
+                              },
+                              drawCallback: function() { 
+                                  $(".dataTables_paginate > .pagination").addClass("pagination-rounded") 
+                              },
+                              buttons: ["copy", "excel", "pdf", "colvis"],
+                              columnDefs: [ {
+                                  targets: [ 2 ],
+                                  orderData: [ 2, 4 ]
+                              }]
+                          };
+                          
+                          // Si DataTable est initialisé, le détruire
+                          if ($.fn.DataTable && $.fn.DataTable.isDataTable('#datatable-buttons')) {
+                              var table = $('#datatable-buttons').DataTable();
+                              table.destroy();
+                              console.log('DataTable détruit');
+                          }
+                          
+                          // Ajouter la nouvelle ligne au début
+                          $tbody.prepend(data.row_html);
+                          console.log('Nouvelle ligne ajoutée au tableau', data.row_html);
+                          console.log('Nombre de lignes dans tbody:', $tbody.find('tr').length);
+                          
+                          // Réinitialiser DataTable avec les mêmes options après un court délai
+                  setTimeout(function() {
+                              if ($.fn.DataTable) {
+                                  try {
+                                      var newTable = $('#datatable-buttons').DataTable(dtOptions);
+                                      newTable.buttons().container().appendTo("#datatable-buttons_wrapper .col-md-6:eq(0)");
+                                      $(".dataTables_length select").addClass("form-select form-select-sm");
+                                      console.log('DataTable réinitialisé avec succès');
+                                  } catch (e) {
+                                      console.error('Erreur lors de la réinitialisation de DataTable:', e);
+                                  }
+                              }
+                          }, 200);
+                      } else {
+                          console.error('Tbody non trouvé');
+                      }
+                  } else {
+                      console.warn('Pas de row_html dans la réponse', data);
+                      // Fallback: recharger la page
+                      setTimeout(function() {
+                          window.location.reload();
+                  }, 1000);
+                  }
+              },
+              error: function(xhr, status, error) {
+                  hideLoading();
+                  $btn.prop('disabled', false).html(originalHtml);
+                  // L'erreur sera gérée par ajax-error-handler.js
+              }
+          });
+         
+      });
+
+      $('#submit_commande_update').on('click', function() {
+          var $btn = $(this);
+          $id = $('#list_commande_id').val();
+          $instance = $('#instance1').val();
+          $ref_ar = $('#ref_ar1').val();
+          $quantite_prevue = $('#quantite_prevue1').val();
+          $observation = $('#observation1').val();
+          
+          // Validation des champs
+          if ($quantite_prevue == "" || $ref_ar == ""  ) {
+              showErrorToast(Messages.error.fieldsRequired);
+              return false;
+          }
+          
+          // Désactiver le bouton et afficher le loading
+          var originalHtml = $btn.html();
+          $btn.prop('disabled', true).html('<i class="mdi mdi-loading mdi-spin me-1"></i>Modification...');
+          showLoading(Messages.info.saving);
+          
+          $.ajax({
+              type: "POST",
+              url: '/commande/update_commande',
+              data: {
+                  list_commande_id : $id,
+                  instance: $instance,
+                  ref_ar: $ref_ar,
+                  quantite_prevue: $quantite_prevue,
+                  observation: $observation,
+                  csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+              },
+              success: function(response) {
+                  hideLoading();
+                  showSuccessToast(Messages.success.articleUpdated);
+                  // Redirection après un court délai
+                  setTimeout(function() {
+                      window.location = '/commande/'+$instance;
+                  }, 1000);
+              },
+              error: function(xhr, status, error) {
+                  hideLoading();
+                  $btn.prop('disabled', false).html(originalHtml);
+                  // L'erreur sera gérée par ajax-error-handler.js
+              }
+          });
+         
+      });
+
+      // Logique pour afficher les détails de l'article et gérer le champ N° LOT
+      $('#ref_ar').on('input', function() {
+        var val = $(this).val();
+        var option = $('#brow option[value="' + val + '"]');
+        if (option.length) {
+            $('#designation').text(option.data('designation') || '-');
+            $('#famille').text(option.data('famille') || '-');
+            $('#codbar').text(option.data('codbar') || '-');
+            $('#tracabilite').text(option.data('tracabilite') || '-');
+            $('#controle-lot').text(option.data('controle_lot') || '-');
+            $('#article-details').show();
+
+            // Affichage conditionnel du champ N° LOT
+            if ((option.data('tracabilite') || '').includes('LOT')) {
+                $('#nlot-field').show();
+                $('#nlot').prop('required', true);
+            } else {
+                $('#nlot-field').hide();
+                $('#nlot').prop('required', false).val('');
+            }
+        } else {
+            $('#designation').text('-');
+            $('#famille').text('-');
+            $('#codbar').text('-');
+            $('#tracabilite').text('-');
+            $('#controle-lot').text('-');
+            $('#article-details').hide();
+            $('#nlot-field').hide();
+            $('#nlot').prop('required', false).val('');
+        }
+    });
+  
+      
+      });
+  
+  
+          </script>
+
+
+
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        <!-- Required datatable js -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <!-- Buttons examples -->
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        
+        <!-- Responsive examples -->
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+        <!-- Datatable init js -->
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+
+<script>
+// Variable globale pour stocker les filtres personnalisés
+var commandeDetailCustomFilters = [];
+
+// Réorganiser les contrôles DataTables dans le header personnalisé
+function rearrangeCommandeDetailHeader() {
+    const wrapper = $('#datatable-buttons_wrapper');
+    const customHeader = $('#datatable-buttons-header-custom');
+    const topContainer = wrapper.find('div.top');
+    if (customHeader.length && topContainer.length) {
+        const lengthDiv = topContainer.find('.dataTables_length');
+        const filterDiv = topContainer.find('.dataTables_filter');
+        const buttonsDiv = topContainer.find('.dt-buttons');
+        const middle = $('#datatable-buttons-header-middle');
+        const right = $('#datatable-buttons-header-right');
+
+        if (middle.length) {
+            if (lengthDiv.length) { lengthDiv.appendTo(middle); }
+            if (filterDiv.length) { filterDiv.appendTo(middle); }
+        }
+        if (right.length && buttonsDiv.length) {
+            buttonsDiv.appendTo(right);
+        }
+
+        topContainer.hide();
+    }
+}
+
+// Détruire et réinitialiser la DataTable avec le layout custom
+function initCommandeDetailDataTable() {
+    if ($.fn.DataTable && $.fn.DataTable.isDataTable('#datatable-buttons')) {
+        $('#datatable-buttons').DataTable().destroy();
+        const wrapper = $('#datatable-buttons').closest('.dataTables_wrapper');
+        if (wrapper.length) {
+            wrapper.before($('#datatable-buttons'));
+            wrapper.remove();
+        }
+    }
+    $('#datatable-buttons').DataTable({
+        pagingType: 'full_numbers',
+        lengthChange: true,
+        lengthMenu: [[10, 25, 50, 100, 100000000], [10, 25, 50, 100, "All"]],
+        stateSave: true,
+        responsive: true,
+        dom: '<"top"lfB>rtip',
+        buttons: ["copy", "excel", "pdf", "colvis"],
+        drawCallback: function() {
+            rearrangeCommandeDetailHeader();
+        }
+    });
+    rearrangeCommandeDetailHeader();
+}
+
+function getColIndexByLabel(label) {
+    const headers = $('#datatable-buttons thead th').map(function() {
+        return $(this).text().trim().toLowerCase();
+    }).get();
+    return headers.indexOf(label.toLowerCase());
+}
+
+// Fonction pour initialiser les filtres de la DataTable
+function initCommandeDetailFilters() {
+    if ($.fn.DataTable && $.fn.DataTable.isDataTable('#datatable-buttons')) {
+        var commandeDetailTable = $('#datatable-buttons').DataTable();
+
+        rearrangeCommandeDetailHeader();
+
+        var idxRef = getColIndexByLabel('référence article');
+        var idxDesignation = getColIndexByLabel('désignation');
+        var idxCab = getColIndexByLabel('cab');
+        var idxLot = getColIndexByLabel('n lot');
+        var idxQtePrev = getColIndexByLabel('quantité prévu');
+        var idxDisponibilite = getColIndexByLabel('disponibilité');
+        var idxQtePreparee = getColIndexByLabel('quantité preparer');
+        var idxEcart = getColIndexByLabel('ecart');
+        var idxObservation = getColIndexByLabel('observation');
+        var idxStatut = getColIndexByLabel('statut');
+
+        $('#btn-apply-filters').off('click').on('click', function() {
+            $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(filter) {
+                return commandeDetailCustomFilters.indexOf(filter) === -1;
+            });
+            commandeDetailCustomFilters = [];
+
+            if (idxRef > -1) commandeDetailTable.column(idxRef).search($('#filter-reference').val());
+            if (idxDesignation > -1) commandeDetailTable.column(idxDesignation).search($('#filter-designation').val());
+            if (idxCab > -1) commandeDetailTable.column(idxCab).search($('#filter-cab').val());
+            if (idxLot > -1) commandeDetailTable.column(idxLot).search($('#filter-n-lot').val());
+
+            var qtePrevueMin = $('#filter-qte-prevue-min').val();
+            var qtePrevueMax = $('#filter-qte-prevue-max').val();
+            if ((qtePrevueMin || qtePrevueMax) && idxQtePrev > -1) {
+                var qtePrevueFilter = function(settings, data) {
+                    var qte = parseFloat(data[idxQtePrev]) || 0;
+                    if (qtePrevueMin && qte < parseFloat(qtePrevueMin)) return false;
+                    if (qtePrevueMax && qte > parseFloat(qtePrevueMax)) return false;
+                    return true;
+                };
+                $.fn.dataTable.ext.search.push(qtePrevueFilter);
+                commandeDetailCustomFilters.push(qtePrevueFilter);
+            }
+
+            {% if object.statut_commande != "En Preparation" and object.statut_commande != "Preparer" and object.statut_commande != "Livraison" and object.statut_commande != "Livrer" and object.statut_commande != "Archiver" %}
+            var disponibilite = $('#filter-disponibilite').val();
+            if (disponibilite && idxDisponibilite > -1) {
+                var disponibiliteFilter = function(settings, data) {
+                    var cellText = (data[idxDisponibilite] || '').toLowerCase();
+                    if (disponibilite === 'disponible' && !cellText.includes('disponible')) return false;
+                    if (disponibilite === 'insuffisant' && !cellText.includes('écart')) return false;
+                    if (disponibilite === 'aucun' && !cellText.includes('aucun stock')) return false;
+                    return true;
+                };
+                $.fn.dataTable.ext.search.push(disponibiliteFilter);
+                commandeDetailCustomFilters.push(disponibiliteFilter);
+            }
+            {% endif %}
+
+            var qtePrepareeMin = $('#filter-qte-preparee-min').val();
+            var qtePrepareeMax = $('#filter-qte-preparee-max').val();
+            if ((qtePrepareeMin || qtePrepareeMax) && idxQtePreparee > -1) {
+                var qtePrepareeFilter = function(settings, data) {
+                    var qte = parseFloat(data[idxQtePreparee]) || 0;
+                    if (qtePrepareeMin && qte < parseFloat(qtePrepareeMin)) return false;
+                    if (qtePrepareeMax && qte > parseFloat(qtePrepareeMax)) return false;
+                    return true;
+                };
+                $.fn.dataTable.ext.search.push(qtePrepareeFilter);
+                commandeDetailCustomFilters.push(qtePrepareeFilter);
+            }
+
+            var ecartMin = $('#filter-ecart-min').val();
+            var ecartMax = $('#filter-ecart-max').val();
+            if ((ecartMin || ecartMax) && idxEcart > -1) {
+                var ecartFilter = function(settings, data) {
+                    var ecart = parseFloat(data[idxEcart]) || 0;
+                    if (ecartMin && ecart < parseFloat(ecartMin)) return false;
+                    if (ecartMax && ecart > parseFloat(ecartMax)) return false;
+                    return true;
+                };
+                $.fn.dataTable.ext.search.push(ecartFilter);
+                commandeDetailCustomFilters.push(ecartFilter);
+            }
+
+            if (idxObservation > -1) commandeDetailTable.column(idxObservation).search($('#filter-observation').val());
+            if (idxStatut > -1) commandeDetailTable.column(idxStatut).search($('#filter-statut').val());
+
+            commandeDetailTable.draw();
+            rearrangeCommandeDetailHeader();
+        });
+
+        $('#btn-reset-filters').off('click').on('click', function() {
+            $('#filter-reference').val('');
+            $('#filter-designation').val('');
+            $('#filter-cab').val('');
+            $('#filter-n-lot').val('');
+            $('#filter-qte-prevue-min').val('');
+            $('#filter-qte-prevue-max').val('');
+            {% if object.statut_commande != "En Preparation" and object.statut_commande != "Preparer" and object.statut_commande != "Livraison" and object.statut_commande != "Livrer" and object.statut_commande != "Archiver" %}
+            $('#filter-disponibilite').val('');
+            {% endif %}
+            $('#filter-qte-preparee-min').val('');
+            $('#filter-qte-preparee-max').val('');
+            $('#filter-ecart-min').val('');
+            $('#filter-ecart-max').val('');
+            $('#filter-observation').val('');
+            $('#filter-statut').val('');
+
+            commandeDetailTable.columns().search('');
+
+            $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function(filter) {
+                return commandeDetailCustomFilters.indexOf(filter) === -1;
+            });
+            commandeDetailCustomFilters = [];
+
+            commandeDetailTable.draw();
+            rearrangeCommandeDetailHeader();
+        });
+    }
+}
+
+$(document).ready(function() {
+    initCommandeDetailDataTable();
+    initCommandeDetailFilters();
+    $('#datatable-buttons').on('draw.dt', rearrangeCommandeDetailHeader);
+});
+</script>
+{% endblock extra_javascript %}
+

@@ -1,0 +1,76 @@
+{% load static %}
+<tr>
+    <td>{{ product.reference_article }}</td>
+    <td><span class="designation-ellipsis" data-full="{{ product.reference_article.designation_article }}">{{ product.reference_article.designation_article }}</span></td>
+    <td>{{ product.reference_article.cod_bar1 }}</td>
+    <td>{{ product.nlot|default:"-" }}</td>
+    <td>{{ product.quantite_prevue }}</td>
+    
+    <!-- Colonne Disponibilité (affichée uniquement avant le lancement de la préparation) -->
+    {% if statut_commande != "En Preparation" and statut_commande != "Preparer" and statut_commande != "Livraison" and statut_commande != "Livrer" and statut_commande != "Archiver" %}
+    <td>
+        {% if item.has_stock %}
+            {% if item.is_sufficient %}
+                <div class="text-center">
+                    <span class="badge bg-success fs-6 px-3 py-2">
+                        <i class="mdi mdi-check-circle me-1"></i>
+                        {{ item.stock_available }} disponible(s)
+                    </span>
+                </div>
+            {% else %}
+                <div class="text-center">
+                    <span class="badge bg-danger fs-6 px-3 py-2">
+                        <i class="mdi mdi-alert-circle me-1"></i>
+                        {{ item.stock_available }} disponible(s)
+                    </span>
+                    <div class="mt-1">
+                        <small class="text-danger fw-bold">
+                            Écart: -{{ item.ecart_stock }}
+                        </small>
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center">
+                <span class="badge bg-secondary fs-6 px-3 py-2">
+                    <i class="mdi mdi-close-circle me-1"></i>
+                    Aucun stock
+                </span>
+            </div>
+        {% endif %}
+    </td>
+    {% endif %}
+    
+    <td>{{ product.quantite_preparer|default:0 }}</td>
+    <td>{{ product.ecart }}</td>
+    <td>{{ product.observation|default:"" }}</td>
+    <td>
+        <span class="badge {% if product.statut_article == 'Creer' %}bg-secondary
+                          {% elif product.statut_article == 'Valider' %}bg-success
+                          {% elif product.statut_article == 'Suprimer' %}bg-danger
+                          {% else %}bg-info{% endif %}">
+            {{ product.statut_article }}
+        </span>
+    </td>
+    
+    {% if statut_commande == "Creer" or statut_commande == "En cours" %}
+    <td>
+        <a onclick="fonction('{{product.id}}',
+        '{{ product.reference_article }}',
+        '{{ product.quantite_prevue }}',
+        '{{ product.observation|default:"" }}')"
+         class="me-3 text-primary" data-toggle="tooltip" data-bs-toggle="modal" data-bs-target="#addnewmember_update" data-placement="top" title="Modifier" data-original-title="Edit"><i class="mdi mdi-pencil font-size-18"></i></a>
+        {% if product.statut_article == "Creer" %}
+            {% if statut_commande == "En cours" %}
+            <a href="{% url 'update_statut_commande' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Valider" data-original-title="Edit"><i class="mdi mdi-check font-size-18"></i></a>
+            {% endif %}
+        <a href="{% url 'delete_statut_commande' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Suprimer" data-original-title="Delete"><i class="mdi mdi-trash-can font-size-18"></i></a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="{% url 'dupliquer_detail_commande' product.id   %}" class="text-danger" data-toggle="tooltip" data-placement="top" title="Dupliquer" data-original-title="Edite"><i class="mdi mdi-content-duplicate font-size-18"></i></a>
+        {% elif product.statut_article == "Suprimer" %}
+        <a href="{% url 'create_statut_commande' product.id   %}" class="me-3 text-primary" data-toggle="tooltip" data-placement="top" title="Retour" data-original-title="Edit"><i class="mdi mdi-undo font-size-18"></i></a>
+        {% endif %}
+    </td>
+    {% endif %}
+</tr>
+

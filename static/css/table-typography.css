@@ -1,0 +1,144 @@
+/* Standardisation de la typographie des tableaux selon l'analyse détaillée */
+
+/* 1. Taille de police standardisée pour les tableaux */
+.table {
+    font-size: 0.9rem; /* 14.4px - conforme WCAG */
+    width: 100%;
+}
+
+.table th {
+    font-size: 0.875rem; /* 14px */
+    font-weight: 600;
+    color: #495057;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.75rem;
+    vertical-align: middle;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.table td {
+    font-size: 0.9rem; /* 14.4px */
+    color: #212529;
+    padding: 0.75rem;
+    vertical-align: middle;
+}
+
+/* 2. Amélioration du contraste dans les tableaux */
+.table .text-muted {
+    color: #6c757d !important; /* Contraste 4.5:1 */
+}
+
+.table .text-secondary {
+    color: #6c757d;
+}
+
+/* 3. Badges dans les tableaux - contraste amélioré */
+.table .badge {
+    font-size: 0.875rem;
+    padding: 0.35em 0.65em;
+    font-weight: 500;
+}
+
+.table .badge.bg-light.text-dark {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+    border: 1px solid #dee2e6;
+}
+
+/* 4. Responsive pour mobile */
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.875rem; /* 14px sur mobile */
+    }
+    
+    .table th,
+    .table td {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .table th {
+        font-size: 0.8125rem; /* 13px sur mobile */
+    }
+    
+    /* Réduire l'espacement des colonnes sur mobile */
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* 5. Amélioration de la lisibilité des données */
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* 6. Colonnes importantes - mise en évidence */
+.table .column-important {
+    font-weight: 600;
+    color: #212529;
+}
+
+.table .column-secondary {
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+/* 7. Désignations tronquées dans les tableaux */
+.table .designation-ellipsis {
+    max-width: 250px;
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    position: relative;
+}
+
+.table .designation-ellipsis:hover {
+    max-width: 100%;
+    white-space: normal;
+    background-color: #f8f9fa;
+    padding: 2px 4px;
+    border-radius: 4px;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* 8. Amélioration des tooltips dans les tableaux */
+.table [data-bs-toggle="tooltip"] {
+    cursor: help;
+    border-bottom: 1px dotted #6c757d;
+}
+
+/* 9. Alignement du texte dans les tableaux */
+.table th.text-center,
+.table td.text-center {
+    text-align: center;
+}
+
+.table th.text-right,
+.table td.text-right {
+    text-align: right;
+}
+
+.table th.text-left,
+.table td.text-left {
+    text-align: left;
+}
+
+/* 10. Espacement des cellules */
+.table th:first-child,
+.table td:first-child {
+    padding-left: 1rem;
+}
+
+.table th:last-child,
+.table td:last-child {
+    padding-right: 1rem;
+}
+

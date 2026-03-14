@@ -1,0 +1,376 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block extra_css %}
+        <style>
+            .required-field:before {
+                content: "* ";
+                color: #dc3545;
+                font-weight: bold;
+                margin-right: 2px;
+            }
+            input[type="date"],
+            input[type="datetime-local"] {
+                position: relative;
+                cursor: pointer;
+            }
+            input[type="date"]::-webkit-calendar-picker-indicator,
+            input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+                cursor: pointer;
+                font-size: 18px;
+                opacity: 0.6;
+                padding: 4px;
+            }
+            input[type="date"]::-webkit-calendar-picker-indicator:hover,
+            input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+                opacity: 1;
+            }
+            input[type="date"]:hover,
+            input[type="datetime-local"]:hover {
+                border-color: #007bff;
+            }
+        </style>
+        <!-- DataTables (pas modifié) -->
+        <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-select-bs4/css//select.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+        <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />     
+{% endblock extra_css %}
+{% block preloader %}
+     {% include 'partials/preloader.html' %} 
+{% endblock preloader %}
+{% block content %}    
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-4">
+                    <h3 class="mb-1">
+                        <i class="mdi mdi-cart-arrow-down text-primary"></i>
+                        {% if object and object.statut_commande == "Livraison" %}
+                            Informations de Livraison
+                        {% elif object %}
+                            Modifier la Commande
+                        {% else %}
+                            Nouvelle Commande
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="alert alert-danger" role="alert">
+                <h5 class="alert-heading"><i class="mdi mdi-alert-circle mr-2"></i>Erreurs dans le formulaire</h5>
+                <hr>
+                {% for field, errors in form.errors.items %}
+                    <div class="mb-2"><strong>{{ field }}:</strong> {{ errors|join:", " }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="POST" class="needs-validation" novalidate id="commande-form">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <!-- Section: Informations de base (seulement pour nouvelle commande) -->
+                    {% if not object or object.statut_commande != "Livraison" %}
+                    <!-- Section: Référence -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-primary mb-4"><i class="mdi mdi-identifier mr-2"></i>Informations Commande</h5>
+                        
+                        {% if not object %}
+                        <div class="alert alert-info mb-3" role="alert">
+                            <h6 class="alert-heading">
+                                <i class="mdi mdi-information-outline mr-2"></i>
+                                Information importante
+                            </h6>
+                            <hr>
+                            <p class="mb-0">
+                                <strong>Référence de commande :</strong> La référence sera générée automatiquement au format <code>CMD-YYYY-XXXXX</code> (ex: CMD-2025-00001) lors de l'enregistrement.
+                            </p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row">
+                            {% if object %}
+                            <!-- Afficher le champ n_commande seulement pour les commandes existantes -->
+                            <div class="col-md-6 mb-3">
+                                <label for="id_n_commande" class="form-label">N° Commande</label>
+                                <input type="text" class="form-control" id="id_n_commande" name="n_commande" value="{{ form.n_commande.value|default:'' }}" readonly style="background-color: #f8f9fa; cursor: not-allowed;">
+                            </div>
+                            {% else %}
+                            <!-- Champ caché pour les nouvelles commandes -->
+                            {{ form.n_commande }}
+                            {% endif %}
+                            <div class="col-md-6 mb-3">
+                                <label for="id_n_commande_client" class="form-label">N° Commande Client</label>
+                                <input type="text" class="form-control" id="id_n_commande_client" name="n_commande_client" value="{{ form.n_commande_client.value|default:'' }}" placeholder="Numéro de commande fourni par le client (optionnel)">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_sous_client" class="form-label">Sous client</label>
+                                <input type="text" class="form-control" id="id_sous_client" name="sous_client" value="{{ form.sous_client.value|default:'' }}" placeholder="Sous client (optionnel)">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Section: Liés/Client/Compte -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-info mb-4"><i class="mdi mdi-account-group mr-2"></i>Liés à la Commande</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_client" class="form-label required-field">
+                                    Client
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <select class="form-control selectpicker" 
+                                        id="id_client" 
+                                        name="client" 
+                                        data-live-search="true" 
+                                        required
+                                        aria-required="true"
+                                        aria-describedby="client_help">
+                                    <option value="">-- Sélectionner un client --</option>
+                                    {% for option in form.client.field.queryset %}
+                                        <option value="{{ option.pk }}" {% if form.client.value == option.pk %}selected{% endif %}>{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                                <small id="client_help" class="form-text text-muted">
+                                    Sélectionnez le client pour cette commande
+                                </small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_compte_commande" class="form-label required-field">
+                                    Compte
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <select class="form-control selectpicker" 
+                                        id="id_compte_commande" 
+                                        name="compte_commande" 
+                                        data-live-search="true" 
+                                        required
+                                        aria-required="true"
+                                        aria-describedby="compte_help">
+                                    <option value="">-- Sélectionner un compte --</option>
+                                    {% for option in form.compte_commande.field.queryset %}
+                                        <option value="{{ option.pk }}" {% if form.compte_commande.value == option.pk %}selected{% endif %}>{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_magasin" class="form-label required-field">Entrepôt</label>
+                                <select class="form-control selectpicker" id="id_magasin" name="magasin" data-live-search="true" required>
+                                    <option value="">-- Sélectionner un entrepôt --</option>
+                                    {% for option in form.magasin.field.queryset %}
+                                        <option value="{{ option.pk }}" {% if form.magasin.value|stringformat:"s" == option.pk|stringformat:"s" %}selected{% endif %}>{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                                <small class="form-text text-muted">Choisissez l'entrepôt lié à la commande</small>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Section: Dates -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-secondary mb-4"><i class="mdi mdi-calendar-range mr-2"></i>Date prévue</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_date_prevu_commande" class="form-label required-field">
+                                    Date prévue
+                                    <span class="text-danger" aria-label="obligatoire">*</span>
+                                </label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="id_date_prevu_commande" 
+                                       name="date_prevu_commande" 
+                                       value="{{ form.date_prevu_commande.value|default:'' }}" 
+                                       required
+                                       aria-required="true"
+                                       aria-describedby="date_prevu_help">
+                                <small id="date_prevu_help" class="form-text text-muted">
+                                    Date prévue de livraison de la commande
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Section: Livraison (seulement pour livraison) -->
+                    {% if object and object.statut_commande == "Livraison" %}
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-warning mb-4"><i class="mdi mdi-truck-delivery mr-2"></i>Informations de Livraison</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_nom_transporteur" class="form-label">Transporteur</label>
+                                <select class="form-control selectpicker" id="id_nom_transporteur" name="nom_transporteur" data-live-search="true">
+                                    <option value="">-- Sélectionner un transporteur --</option>
+                                    {% for option in form.nom_transporteur.field.queryset %}
+                                        <option value="{{ option.pk }}" {% if form.nom_transporteur.value == option.pk %}selected{% endif %}>{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_nbr_carton" class="form-label">Nombre de cartons</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="id_nbr_carton" 
+                                       name="nbr_carton" 
+                                       value="{{ form.nbr_carton.value|default_if_none:'' }}" 
+                                       min="0" 
+                                       aria-describedby="nbr_carton_help"
+                                       placeholder="Nombre de cartons">
+                                <small id="nbr_carton_help" class="form-text text-muted">
+                                    Nombre total de cartons pour cette livraison
+                                </small>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_immatriculation" class="form-label">Immatriculation</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="id_immatriculation" 
+                                       name="immatriculation" 
+                                       value="{{ form.immatriculation.value|default:'' }}" 
+                                       aria-describedby="immatriculation_help"
+                                       placeholder="Immatriculation du véhicule">
+                                <small id="immatriculation_help" class="form-text text-muted">
+                                    Numéro d'immatriculation du véhicule de transport
+                                </small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_date_chargement" class="form-label">Date de chargement</label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="id_date_chargement" 
+                                       name="date_chargement" 
+                                       value="{{ form.date_chargement.value|default:'' }}"
+                                       aria-describedby="date_chargement_help">
+                                <small id="date_chargement_help" class="form-text text-muted">
+                                    Date prévue de chargement du véhicule
+                                </small>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_ville" class="form-label">Ville</label>
+                                <input type="text" class="form-control" id="id_ville" name="ville" value="{{ form.ville.value|default:'' }}" placeholder="Ville de livraison">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_desinataire" class="form-label">Destinataire</label>
+                                <input type="text" class="form-control" id="id_desinataire" name="desinataire" value="{{ form.desinataire.value|default:'' }}" placeholder="Nom du destinataire">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_n_bl" class="form-label">N° BL Client</label>
+                                <input type="text" class="form-control" id="id_n_bl" name="n_bl" value="{{ form.n_bl.value|default:'' }}" placeholder="Numéro de BL Client">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_n_declaration" class="form-label">N° Déclaration</label>
+                                <input type="text" class="form-control" id="id_n_declaration" name="n_declaration" value="{{ form.n_declaration.value|default:'' }}" placeholder="Numéro de déclaration">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_condition" class="form-label">Condition</label>
+                                <select class="form-control" id="id_condition" name="condition">
+                                    <option value="BL" {% if form.condition.value == 'BL' %}selected{% endif %}>BL</option>
+                                    <option value="CHEQUE" {% if form.condition.value == 'CHEQUE' %}selected{% endif %}>CHEQUE</option>
+                                    <option value="TRAITE" {% if form.condition.value == 'TRAITE' %}selected{% endif %}>TRAITE</option>
+                                    <option value="ESPECE" {% if form.condition.value == 'ESPECE' %}selected{% endif %}>ESPECE</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Section: Consommables (seulement pour livraison) -->
+                    <div class="card-body border-bottom pb-4">
+                        <h5 class="text-info mb-4"><i class="mdi mdi-package-variant mr-2"></i>Consommables</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_consomable1" class="form-label">Carton 60×30×40</label>
+                                <input type="number" class="form-control" id="id_consomable1" name="consomable1" value="{{ form.consomable1.value|default:'0' }}" min="0" placeholder="Quantité">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_consomable2" class="form-label">Carton 40×30×30</label>
+                                <input type="number" class="form-control" id="id_consomable2" name="consomable2" value="{{ form.consomable2.value|default:'0' }}" min="0" placeholder="Quantité">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_consomable3" class="form-label">Carton 25×18×22</label>
+                                <input type="number" class="form-control" id="id_consomable3" name="consomable3" value="{{ form.consomable3.value|default:'0' }}" min="0" placeholder="Quantité">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_consomable4" class="form-label">Carton 22×10×15</label>
+                                <input type="number" class="form-control" id="id_consomable4" name="consomable4" value="{{ form.consomable4.value|default:'0' }}" min="0" placeholder="Quantité">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="id_consomable5" class="form-label">Carton 20×10×10</label>
+                                <input type="number" class="form-control" id="id_consomable5" name="consomable5" value="{{ form.consomable5.value|default:'0' }}" min="0" placeholder="Quantité">
+                                            </div>
+                                    </div>
+                                </div>
+                    {% endif %}
+                    <!-- Boutons -->
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'commande' %}" class="btn btn-secondary btn-lg"><i class="mdi mdi-close mr-2"></i>Annuler</a>
+                            <button type="submit" class="btn btn-primary btn-lg"><i class="mdi mdi-content-save mr-2"></i>VALIDER</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+{% endblock content %}	
+
+{% block extra_javascript %}
+        <!-- bs custom file input plugin -->
+        <script src="{% static 'libs/bs-custom-file-input/bs-custom-file-input.min.js' %}"></script>
+        <script src="{% static 'js/pages/form-element.init.js' %}"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Bootstrap selectpicker
+                if (typeof $ !== 'undefined' && $.fn.selectpicker) {
+                    $('.selectpicker').selectpicker({
+                        dropupAuto: false,
+                        width: '100%'
+                    });
+                }
+                // Valeur par défaut pour la date si vide
+                var dateInput = document.getElementById('id_date_prevu_commande');
+                if (dateInput && !dateInput.value) {
+                    var today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    var dateStr = today.toISOString().split('T')[0];
+                    dateInput.value = dateStr;
+                }
+            });
+        </script>
+        <!-- Required datatable js et autres scripts existants -->
+        <script src="{% static 'libs/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/dataTables.buttons.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'libs/jszip/jszip.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/pdfmake.min.js' %}"></script>
+        <script src="{% static 'libs/pdfmake/build/vfs_fonts.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.html5.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.print.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-keytable/js/dataTables.keyTable.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-select/js/dataTables.select.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+        <script src="{% static 'libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+        <script src="{% static 'js/pages/datatables.init.js' %}"></script>
+{% endblock extra_javascript %}
+
